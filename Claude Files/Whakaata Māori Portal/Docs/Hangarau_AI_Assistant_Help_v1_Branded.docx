@@ -1,0 +1,646 @@
+**AI Platform Assistant**
+
+**& Help Centre**
+
+Hangarau Platform \| Whakaata Māori \| Module 16 \| Version 1.0
+
+  ---------------------- ------------------------------------------------
+  **Prepared by**        Martin Hale : Head of Facilities & Operations
+
+  **Date**               March 2026
+
+  **AI provider**        Anthropic Claude API (claude-sonnet)
+
+  **Classification**     Confidential \| Internal Use Only
+  ---------------------- ------------------------------------------------
+
+**1. Overview**
+
+Module 16 provides two connected capabilities: an AI Platform Assistant
+that any staff member can ask any platform question in plain language;
+and a structured Help Centre with step-by-step guides covering every
+workflow across all 16 modules.
+
+The AI assistant is not a general-purpose chatbot. It is a purpose-built
+platform guide that knows the Hangarau Platform in full, understands the
+user's role and current page context, and can walk any staff member
+through any process. When it cannot answer, it routes to the relevant
+Help Centre article or connects to an Admin.
+
+**2. AI Platform Assistant**
+
+**2a. What the AI Assistant Does**
+
+-   Answers any question about the platform in plain language - how to
+    use it, what a field means, what happens after you submit
+
+-   Walks staff step-by-step through any workflow without them needing
+    to read documentation
+
+-   Understands the user's role and tailors every answer to what they
+    can see and do
+
+-   Knows the current page context - if a staff member is on the Ops
+    Form page, the assistant answers in that context
+
+-   Explains approval workflows, notification triggers, and edit access
+    rules in plain language
+
+-   Helps staff draft content: booking notes, Ops Form descriptions,
+    call sheet briefings, glossary entries
+
+-   Available on every desktop page and on the mobile PWA (M13)
+
+-   Separate from the client portal AI assistant (M12) which is
+    studio-hire-focused
+
+-   When it cannot answer confidently, it says so clearly and links to
+    Help Centre or Admin
+
+**2b. Technical Implementation**
+
+  ---------------------- ------------------------------------------------
+  **Provider**           Anthropic Claude API : claude-sonnet model
+
+  **API proxy**          Calls routed via an Azure Functions proxy
+                         endpoint. The Anthropic API key never leaves the
+                         server. Browser calls the proxy; proxy calls
+                         Anthropic.
+
+  **System prompt**      Every request includes: (1) user's name and role
+                         from Entra ID token, (2) current page / module,
+                         (3) the platform knowledge base document. This
+                         gives the AI full context on every message.
+
+  **Conversation         Up to 20 turns of conversation history
+  memory**               maintained per session. New session on each page
+                         load.
+
+  **Knowledge base**     A structured markdown document covering all 16
+                         modules, all roles, all workflows, all approval
+                         chains, and all notification triggers.
+                         Maintained in the platform GitHub repo alongside
+                         the code.
+
+  **Knowledge sync**     When a Help Centre article is updated, the
+                         knowledge base is updated in the same commit. AI
+                         and Help Centre stay in sync.
+
+  **Logging**            Conversations logged to AIAssistantLogs
+                         SharePoint List: role, page context, question
+                         summary, timestamp. No personally identifiable
+                         content beyond role and session ID.
+
+  **Estimated cost**     NZD \$20--50/month at expected volumes. Shared
+                         cost envelope with M12 client portal AI.
+
+  **Escalation**         If the AI cannot answer, it presents a 'Message
+                         an Admin' button and links to the relevant Help
+                         Centre article.
+  ---------------------- ------------------------------------------------
+
+**2c. AI Assistant Interface**
+
+  ---------------------- ------------------------------------------------
+  **Desktop location**   Persistent help icon (?) in the top nav bar on
+                         every page. Opens a slide-in panel on the right
+                         side : does not cover the main content area.
+
+  **Mobile location**    Help button in the PWA bottom navigation bar.
+                         Opens a full-screen chat view.
+
+  **Suggested openers**  Context-aware prompts shown on first open.
+                         Examples on the Ops Form page: 'How do I add
+                         crew?' / 'What happens after I submit?'. On
+                         Resource Booking: 'Why is this asset
+                         unavailable?' / 'How do I make a pencil
+                         booking?'
+
+  **Help Centre link**   Every AI response includes a 'Read the full
+                         guide' link where a relevant article exists.
+
+  **Admin escalation**   A 'Message an Admin' button appears whenever the
+                         AI cannot resolve the query.
+  ---------------------- ------------------------------------------------
+
+**2d. Example AI Conversations**
+
+> ***"How do I request edit access to a production?"***
+>
+> AI: Go to the Events listing, open the production, and click 'Request
+> Edit Access' (top right). Choose your reason from the dropdown, add an
+> optional note, and submit. The production owner and Admins will be
+> notified. You'll hear back within 48 hours : sooner if the owner is
+> online. You'll get an in-app notification and email with the outcome.
+>
+> ***"Why is my asset showing as unavailable?"***
+>
+> AI: Two reasons this happens: the asset has a service due date within
+> the next 7 days, or it's already booked for another event during your
+> requested period. Open the Asset Register (M08), find the asset, and
+> check the 'Service Due' and 'Current Bookings' tabs. If it's a service
+> issue, contact your Technical Lead. If it's a booking conflict, you'll
+> need to find an alternative or speak to Facilities.
+>
+> ***"What's the difference between a pencil booking and a confirmed
+> booking for the studio?"***
+>
+> AI: A pencil booking is a hold - it reserves the studio on the
+> calendar (shown in amber) when a quote is issued to a client. It
+> doesn't lock the dates until the client signs the contract. If the
+> contract isn't signed within the hold period, the pencil booking
+> releases automatically and the dates open up again. A confirmed
+> booking (shown green) means the contract is signed and the studio is
+> locked in.
+>
+> ***"I need to create a per diem for a crew member but I can't see the
+> button."***
+>
+> AI: Per diems in M07 are generated automatically from a confirmed call
+> sheet. You don't create them manually. Once the call sheet is approved
+> and the destination and travel dates are set, the platform calculates
+> the per diem allowance and sends it to the crew member to acknowledge.
+> If a call sheet is confirmed and no per diem has appeared, check that
+> the destination field is filled in on the Ops Form. Still stuck?
+> Message an Admin using the button below.
+
+**3. Help Centre**
+
+The Help Centre is a structured library of step-by-step guides covering
+every workflow in the Hangarau Platform. It is accessible from the Help
+icon on any page and is the source of truth that the AI assistant draws
+from.
+
+**3a. Help Centre Structure**
+
+  ---------------------- ------------------------------------------------
+  **Location**           Dedicated Help Centre page, accessible from any
+                         page via the ? icon : 'Browse all guides' link
+
+  **Organisation**       Guides grouped by module. Searchable by keyword.
+                         Filterable by role.
+
+  **Article types**      Step-by-step task guides, concept explainers
+                         (what is X?), role-specific quick-start guides,
+                         video walkthroughs (future addition).
+
+  **Maintenance**        Maintained by Admin. Staff can flag an article
+                         as outdated. Admins notified in-app.
+
+  **AI linkage**         Every article has a unique ID. The AI assistant
+                         links to the article ID when it references a
+                         guide.
+  ---------------------- ------------------------------------------------
+
+**3b. Step-by-Step Guides : All Modules**
+
+**Module 01 : Event Operations Form**
+
+  -----------------------------------------------------------------------
+  **How to create a new Ops Form**
+
+  **1.** Log in to the Hangarau Platform \| staff.whakaatamaori.co.nz
+
+  **2.** From the dashboard, click 'New Event' or navigate to Module 01
+  (Ops Form)
+
+  **3.** Fill in the Event Name, Production Type, and Series fields
+
+  **4.** Set the Start Date, End Date, and all Location fields
+
+  **5.** Add Crew: click 'Add Crew Member', search by name, assign role.
+  Repeat for each person.
+
+  **6.** Add Equipment: click 'Add Equipment', select from the asset
+  register, set dates
+
+  **7.** Add Vehicle requirements if needed: type, dates, pickup/dropoff
+
+  **8.** Set the Budget Code(s) : this feeds Module 09 automatically
+
+  **9.** Review all fields, then click 'Submit for Approval'
+
+  **10.** You'll receive a confirmation in-app. The production is now
+  visible to all staff.
+  -----------------------------------------------------------------------
+
+  -----------------------------------------------------------------------
+  **How to edit an approved Ops Form**
+
+  **1.** Open the production from the Events listing
+
+  **2.** If you are the creator or have edit access, an 'Edit' button
+  appears at the top right
+
+  **3.** If you do not see the Edit button, click 'Request Edit Access'
+  and wait for approval
+
+  **4.** Make your changes. Fields that affect the call sheet will be
+  flagged.
+
+  **5.** Click 'Save Changes' : the platform will warn you if the change
+  affects assigned crew or bookings
+
+  **6.** All assigned crew receive a notification that the Ops Form has
+  been updated
+  -----------------------------------------------------------------------
+
+**Module 02 : Resource Booking**
+
+  -----------------------------------------------------------------------
+  **How to book a resource (vehicle, equipment, studio)**
+
+  **1.** Navigate to Module 02 (Resource Booking)
+
+  **2.** Click 'New Booking'
+
+  **3.** Select Resource Type: Vehicle / Equipment / Studio / Edit Suite
+
+  **4.** Choose the specific resource from the dropdown : unavailable
+  items are greyed out with a reason shown
+
+  **5.** Set the dates and times required
+
+  **6.** Link to a production: select from the Ops Form dropdown
+  (required field)
+
+  **7.** Add any special requirements in the Notes field
+
+  **8.** Click 'Check Availability' : the platform confirms no conflicts
+
+  **9.** Click 'Confirm Booking' : Facilities team is notified
+  automatically
+  -----------------------------------------------------------------------
+
+  -----------------------------------------------------------------------
+  **How to submit an equipment or vehicle request from mobile (M13)**
+
+  **1.** Open the Hangarau PWA on your phone (tap the icon on your home
+  screen)
+
+  **2.** Tap 'Request' in the bottom navigation bar
+
+  **3.** Select Equipment Request or Vehicle Request
+
+  **4.** Fill in: what you need, dates, production it relates to, any
+  notes
+
+  **5.** Tap 'Submit Request'
+
+  **6.** You'll receive a notification when Facilities confirms or
+  queries your request
+  -----------------------------------------------------------------------
+
+**Module 04 : Call Sheet**
+
+  -----------------------------------------------------------------------
+  **How to view your call sheet (desktop and mobile)**
+
+  **1.** Desktop: navigate to Module 04, Call Sheet, select the
+  production from the list
+
+  **2.** Mobile: open the Hangarau PWA and tap 'Call Sheet' in the bottom
+  nav
+
+  **3.** Your current and upcoming call sheets are listed. Tap to open.
+
+  **4.** The call sheet loads fully on mobile and is available offline
+  once loaded : useful on location with no signal
+
+  **5.** To print or save as PDF: desktop only. Open the call sheet,
+  click 'Export PDF' at the top right.
+  -----------------------------------------------------------------------
+
+  -----------------------------------------------------------------------
+  **How to add a crew member to a call sheet**
+
+  **1.** Open the call sheet in Module 04
+
+  **2.** Click 'Edit Call Sheet' (requires edit access to the production)
+
+  **3.** Scroll to the Crew section and click 'Add Crew Member'
+
+  **4.** Search by name from the Staff & Contacts directory (M03)
+
+  **5.** Select the person, assign their role on this call, set their
+  call time
+
+  **6.** Click 'Save' : the new crew member receives an in-app and email
+  notification
+  -----------------------------------------------------------------------
+
+**Module 05 : Travel & Accommodation**
+
+  -----------------------------------------------------------------------
+  **How to create a travel booking**
+
+  **1.** Navigate to Module 05 (Travel & Accommodation)
+
+  **2.** Click 'New Travel Booking' and link it to a production (Ops
+  Form)
+
+  **3.** Enter the destination, departure date, return date, and number
+  of travellers
+
+  **4.** The AI assistant suggests flight options and accommodation.
+  Review the suggestions
+
+  **5.** Select preferred options or enter your own in the free-text
+  fields
+
+  **6.** Set the transfer requirements (airport pickup, rental vehicle,
+  etc.)
+
+  **7.** Save : the destination and dates feed Module 07 (Per Diem)
+  automatically
+  -----------------------------------------------------------------------
+
+**Module 07 : Per Diem & Expenses**
+
+  -----------------------------------------------------------------------
+  **How to acknowledge your per diem**
+
+  **1.** When a call sheet with travel is confirmed, you'll receive an
+  in-app notification and email: 'Your per diem is ready to review'
+
+  **2.** Open the notification or navigate to Module 07 (Per Diem
+
+  **3.** Review the per diem details: destination, dates, daily rate,
+  total amount
+
+  **4.** If details are correct, click 'Acknowledge' : this is your
+  digital sign-off
+
+  **5.** If there is an error, click 'Query' and add a note : the
+  Production Lead is notified
+
+  **6.** Once acknowledged, the per diem is locked and flows to the
+  Finance export
+  -----------------------------------------------------------------------
+
+**Module 10 : Studio Hire**
+
+  -----------------------------------------------------------------------
+  **How to create a studio hire quote**
+
+  **1.** Navigate to Module 10 : Studio Hire
+
+  **2.** Open an existing enquiry or create a new one ('New Enquiry')
+
+  **3.** On the client record, click 'Create Quote'
+
+  **4.** Select the spaces required: TV Studio, Audio Studio, Edit Suite.
+  Set the dates and session lengths
+
+  **5.** Click 'Add from Rate Card' to insert standard line items, or
+  'Add Custom Line' for bespoke items
+
+  **6.** For each line item, check or uncheck the Discountable tick as
+  appropriate
+
+  **7.** To apply a discount: Mode A - enter a percentage. Mode B - enter
+  the target final total and the platform back-calculates the percentage.
+
+  **8.** Review the totals panel: Subtotal, Discount, Net Total, GST,
+  Invoice Total
+
+  **9.** Click 'Preview Quote', then 'Issue Quote' : a pencil booking is
+  placed automatically in M02
+  -----------------------------------------------------------------------
+
+  -----------------------------------------------------------------------
+  **How to send a contract for signing (Adobe Sign)**
+
+  **1.** On the studio job record, confirm the client has accepted the
+  quote
+
+  **2.** Click 'Generate Contract' : the hire agreement is auto-populated
+  from the template
+
+  **3.** Review the pre-filled contract fields: client name, spaces,
+  dates, total, GST
+
+  **4.** Edit any fields if needed, then click 'Send for Signing via
+  Adobe Sign'
+
+  **5.** The client receives an email from Adobe Sign with the document
+  to sign
+
+  **6.** When signed, Adobe Sign sends a webhook back to the platform
+  automatically
+
+  **7.** The signed PDF is saved to the booking's File Vault (M11)
+  without any manual action
+
+  **8.** The pencil booking converts to a confirmed booking in M02
+  -----------------------------------------------------------------------
+
+**Module 11 : File Vault**
+
+  -----------------------------------------------------------------------
+  **How to find and share a document**
+
+  **1.** Navigate to Module 11 : File Vault
+
+  **2.** Use the search bar to search by client name, production name,
+  document type, or keyword
+
+  **3.** Open the booking or production folder to browse
+
+  **4.** To view a document: click its name to preview in-platform
+
+  **5.** To share: click 'Send', enter the recipient's email address, add
+  a covering note if needed, click 'Send via M365 Email'
+
+  **6.** To download or print: click 'Export PDF' or 'Print'
+  -----------------------------------------------------------------------
+
+**Module 12 : Client Portal**
+
+  -----------------------------------------------------------------------
+  **How to set up a client portal account for a new booking**
+
+  **1.** Navigate to Module 12 : Client Portal
+
+  **2.** Open the confirmed booking record (contract must be signed
+  before portal access is enabled)
+
+  **3.** Click 'Add Portal User'
+
+  **4.** Enter the client's email address and name. Up to 5 users per
+  booking.
+
+  **5.** Click 'Send Invitation' : the client receives an email from
+  Azure B2C with a password-setup link
+
+  **6.** Once they set their password, they can access the portal at
+  hire.whakaatamaori.co.nz
+
+  **7.** Portal access is automatically revoked when the booking
+  concludes
+  -----------------------------------------------------------------------
+
+**Module 13 : Mobile PWA**
+
+  -----------------------------------------------------------------------
+  **How to install the Hangarau PWA on your phone**
+
+  **1.** iOS (iPhone / iPad): Open Safari and go to
+  staff.whakaatamaori.co.nz
+
+  **2.** Tap the Share button (the box with an arrow pointing up) at the
+  bottom of the screen
+
+  **3.** Scroll down and tap 'Add to Home Screen'
+
+  **4.** Give it a name (e.g. Hangarau) and tap 'Add'
+
+  **5.** Android: Open Chrome and go to staff.whakaatamaori.co.nz
+
+  **6.** Tap the three-dot menu at the top right and select 'Add to Home
+  Screen' or 'Install App'
+
+  **7.** Tap 'Install' in the confirmation prompt
+
+  **8.** Log in with your Whakaata Māori Microsoft account (same as Teams
+  and Outlook)
+
+  **9.** The app icon appears on your home screen and works like a native
+  app
+  -----------------------------------------------------------------------
+
+**Module 14 : WM Glossary**
+
+  -----------------------------------------------------------------------
+  **How to propose a new glossary term**
+
+  **1.** Navigate to Module 14 : WM Glossary, or open the glossary
+  sidebar on any page
+
+  **2.** Click 'Propose New Term'
+
+  **3.** Enter the Te Reo term, the English definition, and select a
+  category
+
+  **4.** Add a pronunciation guide if you know it (optional but
+  encouraged)
+
+  **5.** Add any context notes in the Notes field
+
+  **6.** Click 'Submit for Review'
+
+  **7.** An Admin or Technical Lead will review and publish the term
+
+  **8.** You'll receive a notification when it goes live
+  -----------------------------------------------------------------------
+
+**Module 15 : Notifications & Messaging**
+
+  -----------------------------------------------------------------------
+  **How to manage your notification preferences**
+
+  **1.** Click your name or avatar in the top right of any page
+
+  **2.** Select 'Notification Preferences'
+
+  **3.** For each notification category, choose your preferred channels:
+  In-app only, In-app + Email, In-app + Teams, All channels
+
+  **4.** Set informational notifications to 'Daily Digest' if you prefer
+  one summary email per day instead of real-time
+
+  **5.** Note: Action-required notifications always fire in-app and email
+  regardless of preferences
+
+  **6.** Click 'Save Preferences' : changes take effect immediately
+  -----------------------------------------------------------------------
+
+**Module 16 : AI Assistant & Help Centre**
+
+  -----------------------------------------------------------------------
+  **How to use the AI Assistant**
+
+  **1.** Click the ? icon in the top navigation bar on any page (or tap
+  Help in the mobile PWA)
+
+  **2.** A chat panel opens on the right side of the screen
+
+  **3.** Type your question in plain language : no special commands
+  needed
+
+  **4.** The assistant knows what page you're on and your role, so be as
+  specific as you like
+
+  **5.** Follow-up questions work naturally : the assistant remembers the
+  conversation
+
+  **6.** If the assistant links to a Help Centre article, click it to
+  read the full step-by-step guide
+
+  **7.** If the assistant can't resolve your question, click 'Message an
+  Admin' in the response
+
+  **8.** Your conversation is not saved after you close the panel or
+  navigate away
+  -----------------------------------------------------------------------
+
+**4. Help Centre Management**
+
+**4a. Who Manages the Help Centre**
+
+  ---------------------- ------------------------------------------------
+  **Owner**              Platform Admin (Martin Hale or nominated deputy)
+
+  **Contributors**       Any staff member can flag an article as
+                         outdated. Admins review and update.
+
+  **Knowledge base       Admins update the AI knowledge base markdown
+  sync**                 file in GitHub when articles change. Deployed
+                         automatically.
+
+  **Review cycle**       Full review of all articles recommended at start
+                         of each quarter, or after any major platform
+                         update.
+  ---------------------- ------------------------------------------------
+
+**4b. Adding a New Help Article**
+
+1.  Navigate to Module 16 : Help Centre in the Admin view
+
+2.  Click 'New Article'
+
+3.  Select the module it belongs to and the article type (Step-by-step /
+    Concept / Role guide)
+
+4.  Write the article content using the structured editor
+
+5.  Assign a unique article ID (auto-generated) and a clear searchable
+    title
+
+6.  Click 'Publish' : the article is immediately live and searchable
+
+7.  Update the AI knowledge base markdown file in GitHub to include a
+    summary of the new article
+
+**4c. Article Storage**
+
+  ---------------------- ------------------------------------------------
+  **Storage**            Help articles stored in the HelpCentreArticles
+                         SharePoint List
+
+  **Fields**             Article ID, Title, Module, Type, Content (rich
+                         text), Last Updated, Updated By, Status
+
+  **AI knowledge base**  Separate markdown document in the platform
+                         GitHub repository. Referenced in the AI system
+                         prompt.
+
+  **Search index**       Articles are indexed on publish. Search runs
+                         client-side on title and content fields.
+  ---------------------- ------------------------------------------------
+
+> *The AI knowledge base and the Help Centre article library are two
+> separate but synchronised things. The Help Centre is what staff read
+> step-by-step. The knowledge base is a condensed, structured version of
+> the same information that the AI reads on every message. Both must be
+> kept in sync for the AI to give accurate answers.*

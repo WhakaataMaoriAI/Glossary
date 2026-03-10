@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MĀORI+ Issue Reporter — Design System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════
+   DESIGN SYSTEM SHELL — not app CSS
+══════════════════════════════════════════ */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#080a0f;color:#e8eaf2;font-family:'Work Sans',sans-serif;min-height:100vh}
+
+/* NAV */
+.ds-shell{display:flex;min-height:100vh}
+.ds-nav{width:210px;min-width:210px;background:#0a0c12;border-right:1px solid #181c26;position:sticky;top:0;height:100vh;overflow-y:auto;flex-shrink:0}
+.ds-nav-head{padding:22px 16px 16px;border-bottom:1px solid #181c26}
+.ds-brand{font-size:18px;font-weight:800;color:#e8eaf2;line-height:1.1;margin-bottom:2px}
+.ds-brand span{color:#CD4325}
+.ds-ver{font-size:10px;color:#6b7599;letter-spacing:.1em}
+.ds-nav-sec{padding:16px 10px 4px}
+.ds-nav-lbl{font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:#3d4868;padding:0 6px;margin-bottom:8px}
+.ds-nav a{display:block;padding:6px 8px;border-radius:5px;font-size:12px;color:#6b7599;text-decoration:none;transition:all .12s;margin-bottom:1px}
+.ds-nav a:hover{background:#181c26;color:#a8b0cc}
+.ds-nav a.active{color:#e8eaf2;background:#1e2334}
+
+/* MAIN */
+.ds-main{flex:1;overflow-y:auto}
+.ds-hero{background:linear-gradient(135deg,#0a0c12 0%,#0f1117 50%,#14101a 100%);padding:56px 52px 48px;border-bottom:1px solid #181c26;position:relative;overflow:hidden}
+.ds-hero::after{content:'';position:absolute;top:-100px;right:-60px;width:400px;height:400px;background:radial-gradient(circle,rgba(205,67,37,.1) 0%,transparent 65%);pointer-events:none}
+.ds-hero-eye{font-size:9px;color:#6b7599;letter-spacing:.24em;text-transform:uppercase;margin-bottom:12px}
+.ds-hero h1{font-size:38px;font-weight:800;line-height:1.1;margin-bottom:10px}
+.ds-hero h1 em{color:#CD4325;font-style:normal}
+.ds-hero-sub{font-size:14px;color:#a8b0cc;line-height:1.7;max-width:540px;margin-bottom:28px}
+.ds-chips{display:flex;flex-wrap:wrap;gap:8px}
+.ds-chip{background:#0f1117;border:1px solid #252c40;border-radius:20px;padding:5px 13px;font-size:11px;color:#a8b0cc}
+.ds-chip strong{color:#e8eaf2}
+
+/* SECTIONS */
+.ds-sec{padding:48px 52px;border-bottom:1px solid #0f1117}
+.ds-sec:last-child{border:none}
+.ds-sec-title{font-size:20px;font-weight:800;color:#e8eaf2;margin-bottom:4px;display:flex;align-items:center;gap:14px}
+.ds-sec-title::after{content:'';flex:1;height:1px;background:#1a1f2e;max-width:360px}
+.ds-sec-sub{font-size:13px;color:#6b7599;margin-bottom:32px;line-height:1.6;max-width:640px}
+.ds-sub{margin-bottom:36px}
+.ds-sub:last-child{margin-bottom:0}
+.ds-sub-label{font-size:10px;font-weight:700;color:#3d4868;text-transform:uppercase;letter-spacing:.14em;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid #0f1117}
+
+/* CANVAS */
+.canvas{background:#0f1117;border:1px solid #1e2334;border-radius:12px;padding:28px;margin-bottom:10px}
+.canvas.light{background:#f0f0f0}
+.canvas-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.canvas-row:last-child{margin-bottom:0}
+
+/* CODE */
+.code{background:#05070c;border:1px solid #141824;border-radius:8px;padding:16px 18px;font-family:monospace;font-size:11px;color:#6b7599;line-height:1.8;overflow-x:auto;margin-top:10px;white-space:pre}
+.code .v{color:#CD4325}
+.code .k{color:#4ade80}
+.code .p{color:#60a5fa}
+.code .s{color:#fbbf24}
+.code .c{color:#3d4868;font-style:italic}
+
+/* NOTES */
+.note{background:rgba(58,123,213,.07);border:1px solid rgba(58,123,213,.2);border-radius:8px;padding:12px 16px;font-size:12px;color:#a8b0cc;line-height:1.6;margin-top:10px}
+.note strong{color:#60a5fa}
+.warn-note{background:rgba(212,172,13,.07);border:1px solid rgba(212,172,13,.2);border-radius:8px;padding:12px 16px;font-size:12px;color:#a8b0cc;line-height:1.6;margin-top:10px}
+.warn-note strong{color:#fbbf24}
+.crit-note{background:rgba(205,67,37,.07);border:1px solid rgba(205,67,37,.2);border-radius:8px;padding:12px 16px;font-size:12px;color:#a8b0cc;line-height:1.6;margin-top:10px}
+.crit-note strong{color:#f87171}
+
+/* GRID HELPERS */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}
+.g4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px}
+
+/* TOKEN SWATCH */
+.swatch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.swatch{background:#0f1117;border:1px solid #1e2334;border-radius:10px;overflow:hidden}
+.swatch-color{height:52px}
+.swatch-info{padding:9px 11px}
+.swatch-name{font-size:11px;font-weight:700;color:#e8eaf2;font-family:monospace;margin-bottom:2px}
+.swatch-hex{font-size:10px;color:#6b7599;font-family:monospace}
+.swatch-use{font-size:10px;color:#a8b0cc;margin-top:3px}
+
+/* COLOR STRIP */
+.strip{display:flex;border-radius:8px;overflow:hidden;margin-bottom:16px;height:52px}
+.strip-cell{flex:1;position:relative;cursor:default}
+.strip-cell:hover .strip-tip{opacity:1}
+.strip-tip{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.6);font-size:9px;font-family:monospace;color:#fff;padding:2px 5px;opacity:0;transition:opacity .15s;pointer-events:none}
+
+/* RADIUS DEMO */
+.r-row{display:flex;align-items:center;gap:14px;padding:8px 0}
+.r-box{width:40px;height:40px;background:#CD4325;flex-shrink:0}
+.r-label{font-family:monospace;font-size:11px;color:#e8eaf2;width:50px;flex-shrink:0}
+.r-use{font-size:11px;color:#6b7599}
+
+/* SPACING DEMO */
+.sp-row{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.sp-bar{background:linear-gradient(90deg,#CD4325,#b33a1e);border-radius:2px;height:8px;flex-shrink:0}
+.sp-label{font-family:monospace;font-size:11px;color:#a8b0cc;width:50px;flex-shrink:0}
+.sp-use{font-size:11px;color:#6b7599}
+
+/* TYPE SCALE */
+.type-row{display:flex;align-items:baseline;gap:20px;padding:12px 0;border-bottom:1px solid #0f1117}
+.type-row:last-child{border:none}
+.type-meta{width:140px;flex-shrink:0}
+.type-name{font-size:10px;font-weight:700;color:#6b7599;text-transform:uppercase;letter-spacing:.1em;margin-bottom:2px}
+.type-spec{font-size:10px;color:#3d4868;font-family:monospace;line-height:1.6}
+.type-sample{flex:1;color:#e8eaf2}
+
+/* SHADOW DEMOS */
+.shadow-item{background:#141824;border:1px solid #252c40;border-radius:10px;padding:18px;text-align:center}
+.shadow-box{width:64px;height:64px;background:#1e2334;border-radius:8px;margin:0 auto 10px}
+.shadow-name{font-size:11px;font-weight:700;color:#a8b0cc;margin-bottom:3px}
+.shadow-val{font-size:10px;color:#6b7599;font-family:monospace}
+
+/* ══════════════════════════════════════════
+   APP CSS — exact tokens used in every build
+══════════════════════════════════════════ */
+.ap{
+  --bg:#0f1117;--s1:#181c26;--s2:#1e2334;--s3:#252c40;
+  --b1:#2e3650;--b2:#3d4868;
+  --accent:#CD4325;--a2:#b33a1e;--aRgb:205,67,37;
+  --teal:#1a8a7a;--teal2:#15705e;
+  --text:#e8eaf2;--t2:#a8b0cc;--t3:#6b7599;
+  --danger:#e74c3c;--ok:#1a8a7a;--warn:#d4ac0d;--info:#3a7bd5;--purple:#8b5cf6;
+  --card:#141824;--card2:#1a2030;--border:#252c40;
+  font-family:'Work Sans',sans-serif;color:var(--text)
+}
+.ap.light{
+  --bg:#f5f5f5;--card:#ffffff;--card2:#fafafa;
+  --s1:#f0f0f0;--s2:#e8e8e8;--s3:#e0e0e0;
+  --b1:#d1d1d1;--b2:#bdbdbd;--border:#e0e0e0;
+  --text:#242424;--t2:#424242;--t3:#707070;
+  --accent:#c4314b;--teal:#027150;--teal2:#025339;
+  --warn:#a37f00;--purple:#6b2fa0
+}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:11px 20px;border-radius:8px;border:none;font-family:'Work Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:all .15s;white-space:nowrap}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:var(--a2)}
+.btn-ghost{background:transparent;border:1px solid var(--b1);color:var(--t2)}.btn-ghost:hover{background:var(--s2);color:var(--text);border-color:var(--b2)}
+.btn-teal{background:var(--teal);color:#fff}.btn-teal:hover{background:var(--teal2)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-sm{padding:7px 14px;font-size:12px;border-radius:6px}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.badge-new{background:rgba(58,123,213,.2);color:#60a5fa}
+.badge-genuine{background:rgba(26,138,122,.2);color:#34d399}
+.badge-user-error{background:rgba(212,172,13,.2);color:#fbbf24}
+.badge-duplicate{background:rgba(139,92,246,.2);color:#a78bfa}
+.badge-wontfix{background:rgba(107,117,153,.2);color:#9ca3af}
+.badge-critical{background:rgba(231,76,60,.2);color:#f87171}
+.badge-high{background:rgba(234,88,12,.2);color:#fb923c}
+.badge-medium{background:rgba(212,172,13,.2);color:#fbbf24}
+.badge-low{background:rgba(26,138,122,.2);color:#4ade80}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.card-head{padding:18px 22px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.card-head h3{font-size:15px;font-weight:700;flex:1;color:var(--text)}
+.card-body{padding:22px}
+
+/* STAT TILES */
+.stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px 20px;position:relative;overflow:hidden}
+.stat::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.stat.red::before{background:var(--accent)}.stat.teal::before{background:var(--teal)}.stat.warn::before{background:var(--warn)}.stat.purple::before{background:var(--purple)}
+.stat-clickable{cursor:pointer;transition:transform .15s,box-shadow .15s}
+.stat-clickable:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.stat-label{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.12em;margin-bottom:8px}
+.stat-value{font-size:28px;font-weight:800;color:var(--text);line-height:1}
+.stat-sub{font-size:11px;color:var(--t3);margin-top:5px}
+
+/* FORMS */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-grid.full{grid-template-columns:1fr}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group.span2{grid-column:span 2}
+label{font-size:12px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.06em}
+label .req{color:var(--accent);margin-left:2px}
+input,select,textarea{background:var(--s2);border:1px solid var(--b1);border-radius:8px;padding:10px 14px;color:var(--text);font-family:'Work Sans',sans-serif;font-size:13px;width:100%;outline:none;transition:border-color .15s}
+input::placeholder,textarea::placeholder{color:var(--t3)}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);background:var(--s3)}
+select option{background:var(--s2)}
+textarea{resize:vertical;min-height:100px}
+.field-hint{font-size:11px;color:var(--t3);margin-top:2px}
+
+/* SEVERITY */
+.severity-group{display:flex;gap:8px;flex-wrap:wrap}
+.severity-opt{display:none}
+.severity-opt+label{padding:8px 16px;border-radius:7px;border:1px solid var(--b1);font-size:12px;font-weight:600;cursor:pointer;text-transform:uppercase;letter-spacing:.06em;transition:all .15s;color:var(--t2);background:var(--s2)}
+.severity-opt:checked+label{border-color:transparent}
+.severity-opt[value="low"]:checked+label{background:#1a3a2a;color:#4ade80;border-color:#1a8a7a}
+.severity-opt[value="medium"]:checked+label{background:#3a2e0a;color:#fbbf24;border-color:#d4ac0d}
+.severity-opt[value="high"]:checked+label{background:#3a1a0a;color:#fb923c;border-color:#c2410c}
+.severity-opt[value="critical"]:checked+label{background:#3a0a0a;color:#f87171;border-color:#991b1b}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.1em;padding:10px 16px;border-bottom:1px solid var(--border)}
+td{padding:12px 16px;border-bottom:1px solid rgba(37,44,64,.6);font-size:13px;color:var(--t2);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(37,44,64,.4);color:var(--text)}
+.td-title{color:var(--text);font-weight:500;max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.td-meta{font-size:11px;color:var(--t3);margin-top:2px}
+
+/* FILTER BAR */
+.filter-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:20px}
+
+/* MODAL */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;align-items:center;justify-content:center;padding:20px}
+.modal-bg.open{display:flex}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:14px;width:100%;max-width:640px;max-height:90vh;overflow-y:auto}
+.modal-head{padding:20px 24px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.modal-head h3{flex:1;font-size:17px;font-weight:700}
+.modal-body{padding:24px}
+.modal-foot{padding:16px 24px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px}
+
+/* DETAIL ROWS */
+.detail-row{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid rgba(37,44,64,.5)}
+.detail-row:last-child{border:none}
+.detail-key{font-size:11px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.06em;width:130px;flex-shrink:0;padding-top:1px}
+.detail-val{font-size:13px;color:var(--text);flex:1}
+
+/* FEEDBACK */
+.feedback-thread{display:flex;flex-direction:column;gap:12px;margin-bottom:16px}
+.feedback-msg{padding:12px 14px;border-radius:8px;font-size:13px;line-height:1.5}
+.feedback-msg.admin{background:var(--s2);border-left:3px solid var(--accent)}
+.feedback-msg.reporter{background:var(--s1);border-left:3px solid var(--teal)}
+.msg-meta{font-size:10px;color:var(--t3);margin-top:5px}
+
+/* SECTION DIVIDER */
+.section-divider{display:flex;align-items:center;gap:12px;margin:20px 0 16px;color:var(--t3);font-size:11px;text-transform:uppercase;letter-spacing:.12em}
+.section-divider::before,.section-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* TOAST */
+.toast-demo{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 18px;display:inline-flex;align-items:center;gap:10px;font-size:13px;color:var(--text);box-shadow:0 8px 32px rgba(0,0,0,.4)}
+.toast-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* TABS */
+.tabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--border);padding:4px;border-radius:10px;width:fit-content;margin-bottom:22px}
+.tab{padding:8px 18px;border-radius:7px;font-size:13px;font-weight:500;cursor:pointer;color:var(--t2);border:none;background:transparent;font-family:'Work Sans',sans-serif;transition:all .15s}
+.tab.on{background:var(--accent);color:#fff;font-weight:600}
+.tab:not(.on):hover{color:var(--text);background:var(--s3)}
+
+/* STEPPER */
+.step-circle{width:30px;height:30px;border-radius:50%;border:2px solid var(--b1);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--t3);flex-shrink:0;transition:all .2s;background:var(--card)}
+.step-circle.done{background:var(--teal);border-color:var(--teal);color:#fff}
+.step-circle.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.step-line{flex:1;height:2px;background:var(--border);margin:0 8px}
+.step-line.done{background:var(--teal)}
+
+/* UPLOAD */
+.upload-zone{border:2px dashed var(--b1);border-radius:10px;padding:32px;text-align:center;cursor:pointer;transition:all .2s;background:var(--s1);display:block}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--accent);background:rgba(205,67,37,.06)}
+
+/* SYSTEM CHECK */
+.check-item{background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:16px 18px;display:flex;align-items:flex-start;gap:14px}
+.check-item.pass{border-color:rgba(26,138,122,.5);background:rgba(26,138,122,.06)}
+.check-item.fail{border-color:rgba(205,67,37,.5);background:rgba(205,67,37,.06)}
+.check-item.wi{border-color:rgba(212,172,13,.5);background:rgba(212,172,13,.06)}
+.check-icon{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.check-icon.pass{background:rgba(26,138,122,.2);color:#34d399}
+.check-icon.fail{background:rgba(205,67,37,.2);color:#f87171}
+.check-icon.wi{background:rgba(212,172,13,.2);color:#fbbf24}
+.check-label{font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px}
+.check-note{font-size:11px;color:var(--t3);line-height:1.4}
+.overall-banner{border-radius:10px;padding:16px 20px;display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.overall-banner.pass{background:rgba(26,138,122,.12);border:1px solid rgba(26,138,122,.4)}
+.overall-banner.fail{background:rgba(205,67,37,.1);border:1px solid rgba(205,67,37,.4)}
+.overall-banner.wi{background:rgba(212,172,13,.1);border:1px solid rgba(212,172,13,.4)}
+.overall-title{font-size:15px;font-weight:700;color:var(--text)}
+.overall-sub{font-size:12px;color:var(--t2);margin-top:3px}
+
+/* REPORTER CARD */
+.reporter-card{display:flex;align-items:center;gap:14px;background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.reporter-avatar{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:#fff;flex-shrink:0;letter-spacing:.5px}
+.reporter-info{flex:1;min-width:0}
+.reporter-name{font-size:14px;font-weight:700;color:var(--text);margin-bottom:2px}
+.reporter-meta{font-size:11px;color:var(--t3);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.reporter-badge{background:var(--s2);border:1px solid var(--border);border-radius:4px;padding:1px 6px;font-size:10px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.04em}
+.reporter-dept{color:var(--teal);font-weight:600}
+
+/* TEAMS IDENTITY BANNER */
+.teams-identity{display:flex;align-items:center;gap:10px;background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:10px 14px}
+.ti-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;flex-shrink:0}
+.ti-name{font-size:13px;font-weight:700;color:var(--text)}
+.ti-sub{font-size:11px;color:var(--t3)}
+.ti-verified{font-size:10px;color:var(--teal);font-weight:600;margin-left:auto;display:flex;align-items:center;gap:4px}
+
+/* EMPTY STATE */
+.empty{text-align:center;padding:60px 20px;color:var(--t3)}
+.empty-icon{font-size:40px;margin-bottom:12px;opacity:.4}
+.empty h4{font-size:15px;font-weight:600;color:var(--t2);margin-bottom:6px}
+
+/* SIDEBAR */
+.sidebar-preview{width:230px;background:var(--card);border-right:1px solid var(--border);display:flex;flex-direction:column}
+.sb-logo{padding:20px 18px 16px;border-bottom:1px solid var(--border)}
+.sb-eyebrow{font-size:9px;color:var(--t3);letter-spacing:.2em;text-transform:uppercase;margin-bottom:8px}
+.sb-title{font-size:20px;font-weight:800;line-height:1.15;color:var(--text)}
+.sb-title span{color:var(--accent)}
+.sb-subtitle{font-size:11px;color:var(--t3);margin-top:3px}
+.sb-section{padding:16px 10px 6px}
+.sb-lbl{font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--t3);padding:0 8px;margin-bottom:6px}
+.sb-btn{display:flex;align-items:center;gap:9px;width:100%;padding:9px 10px;border-radius:7px;border:none;background:transparent;color:var(--t2);font-family:'Work Sans',sans-serif;font-size:13px;cursor:pointer;transition:all .15s;text-align:left}
+.sb-btn:hover{background:var(--s3);color:var(--text)}
+.sb-btn.on{background:var(--accent);color:#fff;font-weight:600}
+.sb-num{margin-left:auto;font-size:9px;background:var(--s3);color:var(--t2);padding:1px 7px;border-radius:10px}
+.sb-btn.on .sb-num{background:rgba(255,255,255,.2);color:#fff}
+
+/* TOPBAR */
+.topbar-preview{background:var(--card);border-bottom:1px solid var(--border);padding:16px 26px;display:flex;align-items:center;gap:12px}
+.topbar-preview h2{font-size:20px;font-weight:700;flex:1;color:var(--text)}
+
+/* UTILS */
+.hidden{display:none!important}
+.row{display:flex;align-items:center;gap:10px}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#2e3650;border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:#3d4868}
+</style>
+</head>
+<body>
+<div class="ds-shell">
+
+<!-- ════════════════════ NAV ════════════════════ -->
+<nav class="ds-nav">
+  <div class="ds-nav-head">
+    <div class="ds-brand">MĀORI<span>+</span></div>
+    <div class="ds-ver">Design System · v1.0</div>
+  </div>
+  <div class="ds-nav-sec">
+    <div class="ds-nav-lbl">Foundation</div>
+    <a href="#colours">Colour Tokens</a>
+    <a href="#typography">Typography</a>
+    <a href="#spacing">Spacing &amp; Radius</a>
+    <a href="#shadows">Shadows</a>
+    <a href="#themes">Themes</a>
+  </div>
+  <div class="ds-nav-sec">
+    <div class="ds-nav-lbl">Components</div>
+    <a href="#layout">App Layout</a>
+    <a href="#buttons">Buttons</a>
+    <a href="#badges">Badges</a>
+    <a href="#cards">Cards</a>
+    <a href="#stats">Stat Tiles</a>
+    <a href="#forms">Forms</a>
+    <a href="#severity">Severity Selector</a>
+    <a href="#tables">Tables</a>
+    <a href="#modals">Modals</a>
+    <a href="#feedback">Feedback Thread</a>
+    <a href="#reporter">Reporter Card</a>
+    <a href="#identity">Teams Identity</a>
+    <a href="#checks">System Check</a>
+    <a href="#stepper">Form Stepper</a>
+    <a href="#upload">Upload Zone</a>
+    <a href="#tabs">Tabs</a>
+    <a href="#toast">Toast</a>
+    <a href="#empty">Empty State</a>
+  </div>
+  <div class="ds-nav-sec">
+    <div class="ds-nav-lbl">Claude Code</div>
+    <a href="#copyblock">CSS Copy Block</a>
+    <a href="#rules">Build Rules</a>
+  </div>
+</nav>
+
+<!-- ════════════════════ MAIN ════════════════════ -->
+<main class="ds-main">
+
+<!-- HERO -->
+<div class="ds-hero">
+  <div class="ds-hero-eye">MĀORI+ Issue Reporter</div>
+  <h1 class="ds-hero">Design System <em>v1.0</em></h1>
+  <p class="ds-hero-sub">Single source of truth for every visual decision in the MĀORI+ Issue Reporter Teams app. Paste the CSS Copy Block into Claude Code at the start of every build. Never deviate from these tokens.</p>
+  <div class="ds-chips">
+    <span class="ds-chip"><strong>Scope:</strong> MĀORI+ Issue Reporter only</span>
+    <span class="ds-chip"><strong>Themes:</strong> Dark (primary) · Light</span>
+    <span class="ds-chip"><strong>Font:</strong> Work Sans — Google Fonts CDN</span>
+    <span class="ds-chip"><strong>Icons:</strong> Inline SVG only — no library</span>
+    <span class="ds-chip"><strong>Sidebar:</strong> Fixed 230px</span>
+    <span class="ds-chip"><strong>Platform:</strong> Microsoft Teams Tab</span>
+  </div>
+</div>
+
+
+<!-- ════════════ COLOUR TOKENS ════════════ -->
+<section class="ds-sec" id="colours">
+  <h2 class="ds-sec-title">Colour Tokens</h2>
+  <p class="ds-sec-sub">All colours are CSS custom properties on <code>:root</code>. Never hardcode a hex value in component code. Reference a token every time. The MĀORI+ brand colour is the accent orange.</p>
+
+  <div class="ds-sub">
+    <div class="ds-sub-label">Brand Colours</div>
+    <div class="swatch-grid">
+      <div class="swatch"><div class="swatch-color" style="background:#CD4325"></div><div class="swatch-info"><div class="swatch-name">--accent</div><div class="swatch-hex">#CD4325</div><div class="swatch-use">Primary brand orange. CTAs, active states, highlights.</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#b33a1e"></div><div class="swatch-info"><div class="swatch-name">--a2</div><div class="swatch-hex">#b33a1e</div><div class="swatch-use">Accent hover / pressed state.</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#1a8a7a"></div><div class="swatch-info"><div class="swatch-name">--teal</div><div class="swatch-hex">#1a8a7a</div><div class="swatch-use">Secondary action. Save, confirm, success.</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#15705e"></div><div class="swatch-info"><div class="swatch-name">--teal2</div><div class="swatch-hex">#15705e</div><div class="swatch-use">Teal hover / pressed state.</div></div></div>
+    </div>
+  </div>
+
+  <div class="ds-sub">
+    <div class="ds-sub-label">Background &amp; Surface Scale — Dark Theme</div>
+    <p style="font-size:12px;color:#6b7599;margin-bottom:14px;line-height:1.6">Layered depth system. --bg is the deepest. s1 → s2 → s3 get progressively lighter. Never skip a level. Use adjacent layers to create depth between elements.</p>
+    <div class="strip">
+      <div class="strip-cell" style="background:#0f1117"><div class="strip-tip">--bg #0f1117</div></div>
+      <div class="strip-cell" style="background:#141824"><div class="strip-tip">--card #141824</div></div>
+      <div class="strip-cell" style="background:#1a2030"><div class="strip-tip">--card2 #1a2030</div></div>
+      <div class="strip-cell" style="background:#181c26"><div class="strip-tip">--s1 #181c26</div></div>
+      <div class="strip-cell" style="background:#1e2334"><div class="strip-tip">--s2 #1e2334</div></div>
+      <div class="strip-cell" style="background:#252c40"><div class="strip-tip">--s3 #252c40</div></div>
+    </div>
+    <div class="swatch-grid">
+      <div class="swatch"><div class="swatch-color" style="background:#0f1117"></div><div class="swatch-info"><div class="swatch-name">--bg</div><div class="swatch-hex">#0f1117</div><div class="swatch-use">Page background. Deepest layer.</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#141824"></div><div class="swatch-info"><div class="swatch-name">--card</div><div class="swatch-hex">#141824</div><div class="swatch-use">Card, sidebar, modal backgrounds.</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#1a2030"></div><div class="swatch-info"><div class="swatch-name">--card2</div><div class="swatch-hex">#1a2030</div><div class="swatch-use">Nested card, alternate card.</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#181c26"></div><div class="swatch-info"><div class="swatch-name">--s1</div><div class="swatch-hex">#181c26</div><div class="swatch-use">First surface lift. Input bg, info boxes.</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#1e2334"></div><div class="swatch-info"><div class="swatch-name">--s2</div><div class="swatch-hex">#1e2334</div><div class="swatch-use">Second lift. Hover states, select options.</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#252c40"></div><div class="swatch-info"><div class="swatch-name">--s3</div><div class="swatch-hex">#252c40</div><div class="swatch-use">Third lift. Focus state backgrounds.</div></div></div>
+    </div>
+  </div>
+
+  <div class="ds-sub">
+    <div class="ds-sub-label">Border Scale</div>
+    <div class="swatch-grid">
+      <div class="swatch"><div class="swatch-color" style="background:#252c40"></div><div class="swatch-info"><div class="swatch-name">--border</div><div class="swatch-hex">#252c40</div><div class="swatch-use">Default border. Cards, dividers, inputs at rest.</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#2e3650"></div><div class="swatch-info"><div class="swatch-name">--b1</div><div class="swatch-hex">#2e3650</div><div class="swatch-use">Stronger border. Input borders, ghost button border.</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#3d4868"></div><div class="swatch-info"><div class="swatch-name">--b2</div><div class="swatch-hex">#3d4868</div><div class="swatch-use">Hover border. Input hover, ghost button hover.</div></div></div>
+    </div>
+  </div>
+
+  <div class="ds-sub">
+    <div class="ds-sub-label">Text Scale</div>
+    <div class="swatch-grid">
+      <div class="swatch"><div class="swatch-color" style="background:#e8eaf2;border-bottom:1px solid #252c40"></div><div class="swatch-info"><div class="swatch-name">--text</div><div class="swatch-hex">#e8eaf2</div><div class="swatch-use">Primary text. Headings, body, important labels.</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#a8b0cc;border-bottom:1px solid #252c40"></div><div class="swatch-info"><div class="swatch-name">--t2</div><div class="swatch-hex">#a8b0cc</div><div class="swatch-use">Secondary text. Table cells, field labels.</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#6b7599;border-bottom:1px solid #252c40"></div><div class="swatch-info"><div class="swatch-name">--t3</div><div class="swatch-hex">#6b7599</div><div class="swatch-use">Muted / decorative. Hints, timestamps, eyebrows.</div></div></div>
+    </div>
+    <div class="note"><strong>Contrast:</strong> --text on --card passes WCAG AA. --t2 on --card is borderline — secondary use only. --t3 is decorative — never use for critical info.</div>
+  </div>
+
+  <div class="ds-sub">
+    <div class="ds-sub-label">Semantic / Functional</div>
+    <div class="swatch-grid">
+      <div class="swatch"><div class="swatch-color" style="background:#e74c3c"></div><div class="swatch-info"><div class="swatch-name">--danger</div><div class="swatch-hex">#e74c3c</div><div class="swatch-use">Destructive actions. Delete button.</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#1a8a7a"></div><div class="swatch-info"><div class="swatch-name">--ok</div><div class="swatch-hex">#1a8a7a</div><div class="swatch-use">Success. Toast dot, pass indicators.</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#d4ac0d"></div><div class="swatch-info"><div class="swatch-name">--warn</div><div class="swatch-hex">#d4ac0d</div><div class="swatch-use">Warning. Medium severity, caution states.</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#3a7bd5"></div><div class="swatch-info"><div class="swatch-name">--info</div><div class="swatch-hex">#3a7bd5</div><div class="swatch-use">Info. New badge background tint.</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#8b5cf6"></div><div class="swatch-info"><div class="swatch-name">--purple</div><div class="swatch-hex">#8b5cf6</div><div class="swatch-use">Duplicate classification. Stat accent.</div></div></div>
+    </div>
+  </div>
+
+  <div class="ds-sub">
+    <div class="ds-sub-label">Special — Accent RGB</div>
+    <div class="code"><span class="c">/* Used for tinted overlays without hardcoding hex */</span>
+<span class="v">--aRgb</span>: <span class="k">205,67,37</span>;
+
+<span class="c">/* Usage examples */</span>
+background: <span class="p">rgba</span>(<span class="p">var</span>(<span class="v">--aRgb</span>), .08);   <span class="c">/* subtle tinted card bg */</span>
+background: <span class="p">rgba</span>(<span class="p">var</span>(<span class="v">--aRgb</span>), .14);   <span class="c">/* hover tinted card bg */</span>
+box-shadow: 0 12px 40px <span class="p">rgba</span>(<span class="p">var</span>(<span class="v">--aRgb</span>), .2); <span class="c">/* accent glow */</span></div>
+  </div>
+
+  <div class="crit-note"><strong>Rule:</strong> Never hardcode a hex value in component CSS. Always use a token. If you need a tinted background, use rgba(var(--aRgb), opacity) or rgba(r,g,b,opacity) on the closest semantic token.</div>
+</section>
+
+
+<!-- ════════════ TYPOGRAPHY ════════════ -->
+<section class="ds-sec" id="typography">
+  <h2 class="ds-sec-title">Typography</h2>
+  <p class="ds-sec-sub">Work Sans is the sole typeface. Loaded from Google Fonts CDN. Weights used: 300, 400, 500, 600, 700, 800. Never fall back to Inter, Roboto, or system-ui intentionally.</p>
+
+  <div class="ds-sub">
+    <div class="ds-sub-label">Font Load — paste in &lt;head&gt;</div>
+    <div class="code">&lt;<span class="p">link</span> rel=<span class="s">"preconnect"</span> href=<span class="s">"https://fonts.googleapis.com"</span>&gt;
+&lt;<span class="p">link</span> rel=<span class="s">"preconnect"</span> href=<span class="s">"https://fonts.gstatic.com"</span> crossorigin&gt;
+&lt;<span class="p">link</span> href=<span class="s">"https://fonts.googleapis.com/css2?family=Work+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap"</span> rel=<span class="s">"stylesheet"</span>&gt;
+
+<span class="c">/* In CSS */</span>
+<span class="p">body</span> { <span class="v">font-family</span>: <span class="s">'Work Sans'</span>, sans-serif; }</div>
+  </div>
+
+  <div class="ds-sub">
+    <div class="ds-sub-label">Type Scale</div>
+    <div class="canvas" style="background:#0a0c12;padding:32px">
+      <div class="type-row"><div class="type-meta"><div class="type-name">Display</div><div class="type-spec">38–40px / 800<br>line-height 1.1<br>Hero headings</div></div><div class="type-sample" style="font-size:38px;font-weight:800;line-height:1.1;color:#e8eaf2">MĀORI+</div></div>
+      <div class="type-row"><div class="type-meta"><div class="type-name">Page Title</div><div class="type-spec">26px / 800<br>home-title</div></div><div class="type-sample" style="font-size:26px;font-weight:800;color:#e8eaf2">Admin Dashboard</div></div>
+      <div class="type-row"><div class="type-meta"><div class="type-name">Section H2</div><div class="type-spec">20px / 700<br>topbar h2</div></div><div class="type-sample" style="font-size:20px;font-weight:700;color:#e8eaf2">Issue Reports</div></div>
+      <div class="type-row"><div class="type-meta"><div class="type-name">Modal Title</div><div class="type-spec">17px / 700<br>modal-head h3</div></div><div class="type-sample" style="font-size:17px;font-weight:700;color:#e8eaf2">Issue Report Detail</div></div>
+      <div class="type-row"><div class="type-meta"><div class="type-name">Card Title</div><div class="type-spec">15px / 700<br>card-head h3</div></div><div class="type-sample" style="font-size:15px;font-weight:700;color:#e8eaf2">Recent Reports</div></div>
+      <div class="type-row"><div class="type-meta"><div class="type-name">Button</div><div class="type-spec">14px / 500</div></div><div class="type-sample" style="font-size:14px;font-weight:500;color:#e8eaf2">Submit Report</div></div>
+      <div class="type-row"><div class="type-meta"><div class="type-name">Body</div><div class="type-spec">13px / 400<br>td, detail-val</div></div><div class="type-sample" style="font-size:13px;color:#a8b0cc">Audio drops out during video lessons after approximately 3 minutes of playback on mobile devices.</div></div>
+      <div class="type-row"><div class="type-meta"><div class="type-name">Field Label</div><div class="type-spec">12px / 600<br>uppercase<br>ls .06em</div></div><div class="type-sample" style="font-size:12px;font-weight:600;color:#a8b0cc;text-transform:uppercase;letter-spacing:.06em">Device Type</div></div>
+      <div class="type-row"><div class="type-meta"><div class="type-name">Stat Value</div><div class="type-spec">28px / 800<br>line-height 1</div></div><div class="type-sample" style="font-size:28px;font-weight:800;line-height:1;color:#e8eaf2">42</div></div>
+      <div class="type-row"><div class="type-meta"><div class="type-name">Eyebrow / Cap</div><div class="type-spec">8–10px / 700<br>uppercase<br>ls .12–.2em<br>color --t3</div></div><div class="type-sample" style="font-size:9px;font-weight:700;color:#6b7599;text-transform:uppercase;letter-spacing:.2em">Navigation</div></div>
+      <div class="type-row"><div class="type-meta"><div class="type-name">Meta / Hint</div><div class="type-spec">11px / 400<br>color --t3</div></div><div class="type-sample" style="font-size:11px;color:#6b7599">Submitted 2025-02-21 · MP-0012</div></div>
+      <div class="type-row"><div class="type-meta"><div class="type-name">Monospace</div><div class="type-spec">11px monospace<br>IDs, UAs, code</div></div><div class="type-sample" style="font-size:11px;font-family:monospace;color:#a8b0cc">MP-0012 · demo.user@manaaki.nz</div></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════ SPACING + RADIUS ════════════ -->
+<section class="ds-sec" id="spacing">
+  <h2 class="ds-sec-title">Spacing &amp; Radius</h2>
+  <p class="ds-sec-sub">Base-4 spacing scale. Border radii are fixed per component type — do not improvise. The right radius for the right component is listed below.</p>
+
+  <div class="g2">
+    <div class="ds-sub">
+      <div class="ds-sub-label">Spacing Scale</div>
+      <div class="sp-row"><div class="sp-label">4px</div><div class="sp-bar" style="width:4px"></div><div class="sp-use">Icon gap, tight inline spacing</div></div>
+      <div class="sp-row"><div class="sp-label">6px</div><div class="sp-bar" style="width:6px"></div><div class="sp-use">Label margin, badge padding</div></div>
+      <div class="sp-row"><div class="sp-label">8px</div><div class="sp-bar" style="width:8px"></div><div class="sp-use">Sidebar nav item gap</div></div>
+      <div class="sp-row"><div class="sp-label">9px</div><div class="sp-bar" style="width:9px"></div><div class="sp-use">sb-btn gap (icon + label)</div></div>
+      <div class="sp-row"><div class="sp-label">10px</div><div class="sp-bar" style="width:10px"></div><div class="sp-use">Grid gap small, cell padding</div></div>
+      <div class="sp-row"><div class="sp-label">12px</div><div class="sp-bar" style="width:12px"></div><div class="sp-use">Detail row gap, feedback gap</div></div>
+      <div class="sp-row"><div class="sp-label">14px</div><div class="sp-bar" style="width:14px"></div><div class="sp-use">Reporter card gap, stat grid gap</div></div>
+      <div class="sp-row"><div class="sp-label">16px</div><div class="sp-bar" style="width:16px"></div><div class="sp-use">Form group gap, standard gap</div></div>
+      <div class="sp-row"><div class="sp-label">18px</div><div class="sp-bar" style="width:18px"></div><div class="sp-use">card-head padding v</div></div>
+      <div class="sp-row"><div class="sp-label">20px</div><div class="sp-bar" style="width:20px"></div><div class="sp-use">Stat card padding h</div></div>
+      <div class="sp-row"><div class="sp-label">22px</div><div class="sp-bar" style="width:22px"></div><div class="sp-use">card-head padding h, card-body padding</div></div>
+      <div class="sp-row"><div class="sp-label">24px</div><div class="sp-bar" style="width:24px"></div><div class="sp-use">Stat grid gap, modal body padding</div></div>
+      <div class="sp-row"><div class="sp-label">26px</div><div class="sp-bar" style="width:26px"></div><div class="sp-use">Content area padding (.content)</div></div>
+      <div class="sp-row"><div class="sp-label">32px</div><div class="sp-bar" style="width:32px"></div><div class="sp-use">Upload zone padding</div></div>
+    </div>
+
+    <div class="ds-sub">
+      <div class="ds-sub-label">Border Radius</div>
+      <div class="r-row"><div class="r-box" style="border-radius:4px"></div><div class="r-label">4px</div><div class="r-use">preview-del, tiny tags</div></div>
+      <div class="r-row"><div class="r-box" style="border-radius:6px;background:#1a8a7a"></div><div class="r-label">6px</div><div class="r-use">btn-sm, role-sel dropdown</div></div>
+      <div class="r-row"><div class="r-box" style="border-radius:7px;background:#3a7bd5"></div><div class="r-label">7px</div><div class="r-use">sb-btn, severity labels, tab inner</div></div>
+      <div class="r-row"><div class="r-box" style="border-radius:8px;background:#8b5cf6"></div><div class="r-label">8px</div><div class="r-use">btn (default), inputs, feedback-msg</div></div>
+      <div class="r-row"><div class="r-box" style="border-radius:10px;background:#d4ac0d"></div><div class="r-label">10px</div><div class="r-use">reporter-card, tabs wrapper, toast, upload-zone, check-item, overall-banner, home-stat</div></div>
+      <div class="r-row"><div class="r-box" style="border-radius:12px"></div><div class="r-label">12px</div><div class="r-use">card, stat tile, modal</div></div>
+      <div class="r-row"><div class="r-box" style="border-radius:14px;background:#1a8a7a"></div><div class="r-label">14px</div><div class="r-use">modal dialog (.modal)</div></div>
+      <div class="r-row"><div class="r-box" style="border-radius:16px;background:#3a7bd5"></div><div class="r-label">16px</div><div class="r-use">home action buttons</div></div>
+      <div class="r-row"><div class="r-box" style="border-radius:50%;background:#CD4325"></div><div class="r-label">50%</div><div class="r-use">avatars, step-circle, toast-dot, badges</div></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════ SHADOWS ════════════ -->
+<section class="ds-sec" id="shadows">
+  <h2 class="ds-sec-title">Shadows</h2>
+  <p class="ds-sec-sub">Used sparingly. Shadows reinforce elevation, not decoration. Always dark-tinted — never default grey.</p>
+  <div class="g4" style="gap:16px">
+    <div class="shadow-item"><div class="shadow-box" style="box-shadow:none"></div><div class="shadow-name">None</div><div class="shadow-val">Cards at rest</div></div>
+    <div class="shadow-item"><div class="shadow-box" style="box-shadow:0 8px 24px rgba(0,0,0,.3)"></div><div class="shadow-name">Hover Lift</div><div class="shadow-val">0 8px 24px rgba(0,0,0,.3)</div><div class="shadow-val" style="margin-top:4px;color:#a8b0cc">Stat tile hover</div></div>
+    <div class="shadow-item"><div class="shadow-box" style="box-shadow:0 12px 40px rgba(0,0,0,.3)"></div><div class="shadow-name">Card Float</div><div class="shadow-val">0 12px 40px rgba(0,0,0,.3)</div><div class="shadow-val" style="margin-top:4px;color:#a8b0cc">Home btn hover</div></div>
+    <div class="shadow-item"><div class="shadow-box" style="box-shadow:0 12px 40px rgba(205,67,37,.2)"></div><div class="shadow-name">Accent Glow</div><div class="shadow-val">0 12px 40px rgba(205,67,37,.2)</div><div class="shadow-val" style="margin-top:4px;color:#a8b0cc">Primary CTA hover</div></div>
+    <div class="shadow-item"><div class="shadow-box" style="box-shadow:0 8px 32px rgba(0,0,0,.4)"></div><div class="shadow-name">Toast</div><div class="shadow-val">0 8px 32px rgba(0,0,0,.4)</div><div class="shadow-val" style="margin-top:4px;color:#a8b0cc">Toast notification</div></div>
+  </div>
+</section>
+
+
+<!-- ════════════ THEMES ════════════ -->
+<section class="ds-sec" id="themes">
+  <h2 class="ds-sec-title">Themes</h2>
+  <p class="ds-sec-sub">Two themes: Dark (default) and Light. Teams high-contrast is handled by the Teams integration layer — not in base app CSS. Theme switches by adding a class to &lt;body&gt;.</p>
+
+  <div class="ds-sub">
+    <div class="ds-sub-label">Theme CSS — include both blocks in every build</div>
+    <div class="code"><span class="c">/* ── DARK (default) ── */</span>
+<span class="p">:root</span> {
+  <span class="v">--bg</span>:<span class="k">#0f1117</span>; <span class="v">--card</span>:<span class="k">#141824</span>; <span class="v">--card2</span>:<span class="k">#1a2030</span>;
+  <span class="v">--s1</span>:<span class="k">#181c26</span>; <span class="v">--s2</span>:<span class="k">#1e2334</span>; <span class="v">--s3</span>:<span class="k">#252c40</span>;
+  <span class="v">--b1</span>:<span class="k">#2e3650</span>; <span class="v">--b2</span>:<span class="k">#3d4868</span>; <span class="v">--border</span>:<span class="k">#252c40</span>;
+  <span class="v">--accent</span>:<span class="k">#CD4325</span>; <span class="v">--a2</span>:<span class="k">#b33a1e</span>; <span class="v">--aRgb</span>:<span class="k">205,67,37</span>;
+  <span class="v">--teal</span>:<span class="k">#1a8a7a</span>; <span class="v">--teal2</span>:<span class="k">#15705e</span>;
+  <span class="v">--text</span>:<span class="k">#e8eaf2</span>; <span class="v">--t2</span>:<span class="k">#a8b0cc</span>; <span class="v">--t3</span>:<span class="k">#6b7599</span>;
+  <span class="v">--danger</span>:<span class="k">#e74c3c</span>; <span class="v">--ok</span>:<span class="k">#1a8a7a</span>; <span class="v">--warn</span>:<span class="k">#d4ac0d</span>;
+  <span class="v">--info</span>:<span class="k">#3a7bd5</span>; <span class="v">--purple</span>:<span class="k">#8b5cf6</span>;
+}
+
+<span class="c">/* ── LIGHT — add class="light" to &lt;body&gt; ── */</span>
+<span class="p">body.light</span> {
+  <span class="v">--bg</span>:<span class="k">#f5f5f5</span>; <span class="v">--card</span>:<span class="k">#ffffff</span>; <span class="v">--card2</span>:<span class="k">#fafafa</span>;
+  <span class="v">--s1</span>:<span class="k">#f0f0f0</span>; <span class="v">--s2</span>:<span class="k">#e8e8e8</span>; <span class="v">--s3</span>:<span class="k">#e0e0e0</span>;
+  <span class="v">--b1</span>:<span class="k">#d1d1d1</span>; <span class="v">--b2</span>:<span class="k">#bdbdbd</span>; <span class="v">--border</span>:<span class="k">#e0e0e0</span>;
+  <span class="v">--text</span>:<span class="k">#242424</span>; <span class="v">--t2</span>:<span class="k">#424242</span>; <span class="v">--t3</span>:<span class="k">#707070</span>;
+  <span class="v">--accent</span>:<span class="k">#c4314b</span>; <span class="v">--teal</span>:<span class="k">#027150</span>; <span class="v">--teal2</span>:<span class="k">#025339</span>;
+  <span class="v">--warn</span>:<span class="k">#a37f00</span>; <span class="v">--purple</span>:<span class="k">#6b2fa0</span>;
+}
+
+<span class="c">/* ── TEAMS THEMES — applied by applyTeamsTheme(theme) in JS ── */</span>
+<span class="p">body.teams-theme-default</span>  { <span class="c">/* dark-ish, Teams brand */</span> }
+<span class="p">body.teams-theme-light</span>    { <span class="c">/* same overrides as body.light */</span> }
+<span class="p">body.teams-theme-contrast</span> { <span class="c">/* high contrast — auto from Teams only */</span> }</div>
+  </div>
+
+  <div class="ds-sub">
+    <div class="ds-sub-label">Light Theme Preview</div>
+    <div class="canvas light">
+      <div class="ap light" style="background:transparent">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+          <button class="btn btn-primary">Submit Report</button>
+          <button class="btn btn-ghost">Cancel</button>
+          <button class="btn btn-teal">Save Changes</button>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+          <span class="badge badge-genuine">Genuine Fault</span>
+          <span class="badge badge-user-error">User Error</span>
+          <span class="badge badge-new">New</span>
+          <span class="badge badge-critical">Critical</span>
+        </div>
+        <div class="card" style="max-width:380px">
+          <div class="card-head"><h3>Light Theme Card</h3></div>
+          <div class="card-body">
+            <div class="detail-row"><div class="detail-key">Report ID</div><div class="detail-val" style="font-family:monospace">MP-0012</div></div>
+            <div class="detail-row"><div class="detail-key">Status</div><div class="detail-val"><span class="badge badge-genuine">In Progress</span></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════ APP LAYOUT ════════════ -->
+<section class="ds-sec" id="layout">
+  <h2 class="ds-sec-title">App Layout</h2>
+  <p class="ds-sec-sub">Fixed 230px sidebar + flex main area. Sidebar hidden on mobile, replaced by sticky hamburger bar. Content padding is 26px. Topbar is sticky at top of main.</p>
+
+  <div class="ds-sub">
+    <div class="ds-sub-label">Sidebar Preview</div>
+    <div class="canvas" style="padding:0;overflow:hidden;max-width:240px">
+      <div class="ap" style="background:var(--bg)">
+        <div class="sidebar-preview">
+          <div class="sb-logo">
+            <div class="sb-eyebrow">Māori+ Support</div>
+            <div class="sb-title">MĀORI<span>+</span></div>
+            <div class="sb-subtitle">Issue Reporter</div>
+          </div>
+          <div class="sb-section">
+            <div class="sb-lbl">Menu</div>
+            <button class="sb-btn on">
+              <svg class="ico" viewBox="0 0 15 15" fill="currentColor"><rect x="1" y="1" width="5" height="5" rx="1"/><rect x="9" y="1" width="5" height="5" rx="1"/><rect x="1" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>
+              Home
+            </button>
+            <button class="sb-btn">
+              <svg class="ico" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="7.5" cy="7.5" r="5.5"/><line x1="7.5" y1="5" x2="7.5" y2="8"/><circle cx="7.5" cy="10" r=".5" fill="currentColor"/></svg>
+              Submit Report
+            </button>
+            <button class="sb-btn">
+              <svg class="ico" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.5" y="2.5" width="12" height="10" rx="1.5"/><line x1="4" y1="6" x2="11" y2="6"/><line x1="4" y1="9" x2="8" y2="9"/></svg>
+              My Reports
+              <span class="sb-num">3</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ds-sub">
+    <div class="ds-sub-label">Shell Structure</div>
+    <div class="code">&lt;<span class="p">div</span> class=<span class="s">"app"</span>&gt;               <span class="c">/* display:flex; height:100vh */</span>
+  &lt;<span class="p">aside</span> class=<span class="s">"sidebar"</span>&gt;        <span class="c">/* width:230px; fixed */</span>
+    &lt;<span class="p">div</span> class=<span class="s">"sb-logo"</span>&gt;…&lt;/<span class="p">div</span>&gt;
+    &lt;<span class="p">div</span> class=<span class="s">"sb-section"</span>&gt;
+      &lt;<span class="p">div</span> class=<span class="s">"sb-lbl"</span>&gt;Label&lt;/<span class="p">div</span>&gt;
+      &lt;<span class="p">button</span> class=<span class="s">"sb-btn on"</span> onclick=<span class="s">"nav(this,'viewId')"</span>&gt;
+        &lt;<span class="p">svg</span> class=<span class="s">"ico"</span>&gt;…&lt;/<span class="p">svg</span>&gt;
+        Nav Item
+        &lt;<span class="p">span</span> class=<span class="s">"sb-num"</span>&gt;3&lt;/<span class="p">span</span>&gt;  <span class="c">/* optional badge */</span>
+      &lt;/<span class="p">button</span>&gt;
+    &lt;/<span class="p">div</span>&gt;
+    &lt;<span class="p">div</span> class=<span class="s">"role-wrap"</span>&gt;…&lt;/<span class="p">div</span>&gt;   <span class="c">/* role switcher, margin-top:auto */</span>
+  &lt;/<span class="p">aside</span>&gt;
+  &lt;<span class="p">div</span> class=<span class="s">"main"</span>&gt;              <span class="c">/* flex:1; overflow-y:auto */</span>
+    &lt;<span class="p">div</span> class=<span class="s">"mob-bar"</span>&gt;…&lt;/<span class="p">div</span>&gt;   <span class="c">/* mobile hamburger — hidden desktop */</span>
+    &lt;<span class="p">div</span> class=<span class="s">"topbar"</span>&gt;…&lt;/<span class="p">div</span>&gt;   <span class="c">/* sticky top */</span>
+    &lt;<span class="p">div</span> class=<span class="s">"content"</span>&gt;…&lt;/<span class="p">div</span>&gt;  <span class="c">/* padding:26px; flex:1 */</span>
+  &lt;/<span class="p">div</span>&gt;
+&lt;/<span class="p">div</span>&gt;</div>
+    <div class="note"><strong>Views:</strong> Each view is a <code>&lt;div id="view-X" class="hidden"&gt;</code> inside .content. The nav() function clears .hidden from the active view and sets .on on the active sb-btn. Only one view visible at a time.</div>
+  </div>
+</section>
+
+
+<!-- ════════════ BUTTONS ════════════ -->
+<section class="ds-sec" id="buttons">
+  <h2 class="ds-sec-title">Buttons</h2>
+  <p class="ds-sec-sub">Four variants. One primary CTA per screen max. btn-teal for save/confirm. btn-ghost for secondary/cancel. btn-danger for destructive only.</p>
+
+  <div class="canvas ap">
+    <div class="canvas-row">
+      <button class="btn btn-primary">Submit Report</button>
+      <button class="btn btn-teal">Save Changes</button>
+      <button class="btn btn-ghost">Cancel</button>
+      <button class="btn btn-danger">Delete</button>
+    </div>
+    <div class="canvas-row">
+      <button class="btn btn-primary btn-sm">Next →</button>
+      <button class="btn btn-teal btn-sm">Send Feedback</button>
+      <button class="btn btn-ghost btn-sm">← Back</button>
+      <button class="btn btn-ghost btn-sm">View All</button>
+    </div>
+  </div>
+
+  <div class="code">&lt;<span class="p">button</span> class=<span class="s">"btn btn-primary"</span>&gt;Submit Report&lt;/<span class="p">button</span>&gt;
+&lt;<span class="p">button</span> class=<span class="s">"btn btn-teal"</span>&gt;Save Changes&lt;/<span class="p">button</span>&gt;
+&lt;<span class="p">button</span> class=<span class="s">"btn btn-ghost"</span>&gt;Cancel&lt;/<span class="p">button</span>&gt;
+&lt;<span class="p">button</span> class=<span class="s">"btn btn-danger"</span>&gt;Delete&lt;/<span class="p">button</span>&gt;
+
+<span class="c">/* Small modifier — add to any variant */</span>
+&lt;<span class="p">button</span> class=<span class="s">"btn btn-primary btn-sm"</span>&gt;Next →&lt;/<span class="p">button</span>&gt;
+
+<span class="c">/* ALWAYS use type="button" inside forms to prevent accidental submit */</span>
+&lt;<span class="p">button</span> type=<span class="s">"button"</span> class=<span class="s">"btn btn-ghost btn-sm"</span>&gt;← Back&lt;/<span class="p">button</span>&gt;</div>
+</section>
+
+
+<!-- ════════════ BADGES ════════════ -->
+<section class="ds-sec" id="badges">
+  <h2 class="ds-sec-title">Badges</h2>
+  <p class="ds-sec-sub">Two families: Classification (workflow state set by admin) and Severity (impact level set by reporter). Never mix them in the same context.</p>
+
+  <div class="canvas ap">
+    <div style="margin-bottom:16px">
+      <div style="font-size:10px;color:#6b7599;text-transform:uppercase;letter-spacing:.12em;margin-bottom:10px">Classification</div>
+      <div class="canvas-row">
+        <span class="badge badge-new">New</span>
+        <span class="badge badge-genuine">Genuine Fault</span>
+        <span class="badge badge-user-error">User Error</span>
+        <span class="badge badge-duplicate">Duplicate</span>
+        <span class="badge badge-wontfix">Won't Fix</span>
+      </div>
+    </div>
+    <div>
+      <div style="font-size:10px;color:#6b7599;text-transform:uppercase;letter-spacing:.12em;margin-bottom:10px">Severity</div>
+      <div class="canvas-row">
+        <span class="badge badge-low">Low</span>
+        <span class="badge badge-medium">Medium</span>
+        <span class="badge badge-high">High</span>
+        <span class="badge badge-critical">Critical</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="code"><span class="c">&lt;!-- Classification --&gt;</span>
+&lt;<span class="p">span</span> class=<span class="s">"badge badge-new"</span>&gt;New&lt;/<span class="p">span</span>&gt;
+&lt;<span class="p">span</span> class=<span class="s">"badge badge-genuine"</span>&gt;Genuine Fault&lt;/<span class="p">span</span>&gt;
+&lt;<span class="p">span</span> class=<span class="s">"badge badge-user-error"</span>&gt;User Error&lt;/<span class="p">span</span>&gt;
+&lt;<span class="p">span</span> class=<span class="s">"badge badge-duplicate"</span>&gt;Duplicate&lt;/<span class="p">span</span>&gt;
+&lt;<span class="p">span</span> class=<span class="s">"badge badge-wontfix"</span>&gt;Won't Fix&lt;/<span class="p">span</span>&gt;
+
+<span class="c">&lt;!-- Severity --&gt;</span>
+&lt;<span class="p">span</span> class=<span class="s">"badge badge-low"</span>&gt;Low&lt;/<span class="p">span</span>&gt;
+&lt;<span class="p">span</span> class=<span class="s">"badge badge-medium"</span>&gt;Medium&lt;/<span class="p">span</span>&gt;
+&lt;<span class="p">span</span> class=<span class="s">"badge badge-high"</span>&gt;High&lt;/<span class="p">span</span>&gt;
+&lt;<span class="p">span</span> class=<span class="s">"badge badge-critical"</span>&gt;Critical&lt;/<span class="p">span</span>&gt;</div>
+</section>
+
+
+<!-- ════════════ CARDS ════════════ -->
+<section class="ds-sec" id="cards">
+  <h2 class="ds-sec-title">Cards</h2>
+  <p class="ds-sec-sub">Primary content container. Always use card-head + card-body. Never put content directly inside .card without these children. Detail rows go inside card-body for structured data.</p>
+
+  <div class="canvas ap" style="background:var(--bg)">
+    <div class="card" style="max-width:420px">
+      <div class="card-head">
+        <h3>Recent Reports</h3>
+        <button class="btn btn-ghost btn-sm">View All</button>
+      </div>
+      <div class="card-body">
+        <div class="detail-row"><div class="detail-key">Report ID</div><div class="detail-val" style="font-family:monospace">MP-0012</div></div>
+        <div class="detail-row"><div class="detail-key">Severity</div><div class="detail-val"><span class="badge badge-high">High</span></div></div>
+        <div class="detail-row"><div class="detail-key">Status</div><div class="detail-val"><span class="badge badge-genuine">In Progress</span></div></div>
+        <div class="detail-row"><div class="detail-key">Submitted</div><div class="detail-val" style="font-size:11px;color:#6b7599">2025-02-21 09:43</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="code">&lt;<span class="p">div</span> class=<span class="s">"card"</span>&gt;
+  &lt;<span class="p">div</span> class=<span class="s">"card-head"</span>&gt;
+    &lt;<span class="p">h3</span>&gt;Card Title&lt;/<span class="p">h3</span>&gt;
+    <span class="c">&lt;!-- optional right-aligned actions --&gt;</span>
+    &lt;<span class="p">button</span> class=<span class="s">"btn btn-ghost btn-sm"</span>&gt;Action&lt;/<span class="p">button</span>&gt;
+  &lt;/<span class="p">div</span>&gt;
+  &lt;<span class="p">div</span> class=<span class="s">"card-body"</span>&gt;
+    &lt;<span class="p">div</span> class=<span class="s">"detail-row"</span>&gt;
+      &lt;<span class="p">div</span> class=<span class="s">"detail-key"</span>&gt;Field Name&lt;/<span class="p">div</span>&gt;
+      &lt;<span class="p">div</span> class=<span class="s">"detail-val"</span>&gt;Value&lt;/<span class="p">div</span>&gt;
+    &lt;/<span class="p">div</span>&gt;
+  &lt;/<span class="p">div</span>&gt;
+&lt;/<span class="p">div</span>&gt;</div>
+</section>
+
+
+<!-- ════════════ STAT TILES ════════════ -->
+<section class="ds-sec" id="stats">
+  <h2 class="ds-sec-title">Stat Tiles</h2>
+  <p class="ds-sec-sub">Admin dashboard counters. Coloured 3px top border from modifier class. Clickable tiles add stat-clickable. Always in a 4-column .stats grid.</p>
+
+  <div class="canvas ap" style="background:var(--bg)">
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">
+      <div class="stat red stat-clickable"><div class="stat-label">Total Reports</div><div class="stat-value">12</div><div class="stat-sub">All time →</div></div>
+      <div class="stat red stat-clickable"><div class="stat-label">New / Unread</div><div class="stat-value">3</div><div class="stat-sub">Needs review →</div></div>
+      <div class="stat teal stat-clickable"><div class="stat-label">Genuine Faults</div><div class="stat-value">6</div><div class="stat-sub">Confirmed →</div></div>
+      <div class="stat purple stat-clickable"><div class="stat-label">Duplicates</div><div class="stat-value">2</div><div class="stat-sub">Closed →</div></div>
+    </div>
+  </div>
+
+  <div class="code">&lt;<span class="p">div</span> class=<span class="s">"stats"</span>&gt;  <span class="c">&lt;!-- display:grid; 4-col; gap:14px --&gt;</span>
+  &lt;<span class="p">div</span> class=<span class="s">"stat red stat-clickable"</span> onclick=<span class="s">"navToFilteredReports('__status__New')"</span>&gt;
+    &lt;<span class="p">div</span> class=<span class="s">"stat-label"</span>&gt;Total Reports&lt;/<span class="p">div</span>&gt;
+    &lt;<span class="p">div</span> class=<span class="s">"stat-value"</span> id=<span class="s">"statTotal"</span>&gt;—&lt;/<span class="p">div</span>&gt;
+    &lt;<span class="p">div</span> class=<span class="s">"stat-sub"</span>&gt;All time →&lt;/<span class="p">div</span>&gt;
+  &lt;/<span class="p">div</span>&gt;
+&lt;/<span class="p">div</span>&gt;
+
+<span class="c">/* Colour modifiers: .red .teal .warn .purple */</span></div>
+</section>
+
+
+<!-- ════════════ FORMS ════════════ -->
+<section class="ds-sec" id="forms">
+  <h2 class="ds-sec-title">Forms &amp; Inputs</h2>
+  <p class="ds-sec-sub">2-column grid by default. span2 forces full width. Labels are 12px / 600 / uppercase / ls .06em. Focus state is always --accent border + --s3 background. Required marker uses --accent.</p>
+
+  <div class="canvas ap" style="background:var(--bg)">
+    <div class="form-grid" style="max-width:560px">
+      <div class="form-group">
+        <label>Issue Title <span class="req">*</span></label>
+        <input type="text" placeholder="Brief description of the issue">
+      </div>
+      <div class="form-group">
+        <label>App Area <span class="req">*</span></label>
+        <select><option>— Select area —</option><option>Video / Audio</option><option>Login / Account</option></select>
+      </div>
+      <div class="form-group span2">
+        <label>Description <span class="req">*</span></label>
+        <textarea placeholder="Describe what happened…" style="min-height:80px"></textarea>
+        <span class="field-hint">Be specific — include what you were doing when the issue occurred.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="code">&lt;<span class="p">div</span> class=<span class="s">"form-grid"</span>&gt;  <span class="c">&lt;!-- 1fr 1fr, gap:16px --&gt;</span>
+  &lt;<span class="p">div</span> class=<span class="s">"form-group"</span>&gt;
+    &lt;<span class="p">label</span>&gt;Issue Title &lt;<span class="p">span</span> class=<span class="s">"req"</span>&gt;*&lt;/<span class="p">span</span>&gt;&lt;/<span class="p">label</span>&gt;
+    &lt;<span class="p">input</span> type=<span class="s">"text"</span> id=<span class="s">"f-title"</span> placeholder=<span class="s">"…"</span>&gt;
+    &lt;<span class="p">span</span> class=<span class="s">"field-hint"</span>&gt;Hint text here&lt;/<span class="p">span</span>&gt;
+  &lt;/<span class="p">div</span>&gt;
+  &lt;<span class="p">div</span> class=<span class="s">"form-group span2"</span>&gt;  <span class="c">&lt;!-- full width --&gt;</span>
+    &lt;<span class="p">label</span>&gt;Description&lt;/<span class="p">label</span>&gt;
+    &lt;<span class="p">textarea</span> id=<span class="s">"f-desc"</span>&gt;&lt;/<span class="p">textarea</span>&gt;
+  &lt;/<span class="p">div</span>&gt;
+&lt;/<span class="p">div</span>&gt;</div>
+</section>
+
+
+<!-- ════════════ SEVERITY SELECTOR ════════════ -->
+<section class="ds-sec" id="severity">
+  <h2 class="ds-sec-title">Severity Selector</h2>
+  <p class="ds-sec-sub">Custom radio group. Hidden inputs + styled labels. Each severity level has its own checked-state colour. All four options must always appear in this exact order.</p>
+
+  <div class="canvas ap" style="background:var(--bg)">
+    <label style="font-size:12px;font-weight:600;color:#a8b0cc;text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:12px">Severity <span class="req">*</span></label>
+    <div class="severity-group">
+      <input class="severity-opt" type="radio" name="sev-ds" id="ds-low" value="low">
+      <label for="ds-low">Low</label>
+      <input class="severity-opt" type="radio" name="sev-ds" id="ds-med" value="medium" checked>
+      <label for="ds-med">Medium</label>
+      <input class="severity-opt" type="radio" name="sev-ds" id="ds-high" value="high">
+      <label for="ds-high">High</label>
+      <input class="severity-opt" type="radio" name="sev-ds" id="ds-crit" value="critical">
+      <label for="ds-crit">Critical</label>
+    </div>
+  </div>
+
+  <div class="code">&lt;<span class="p">div</span> class=<span class="s">"severity-group"</span>&gt;
+  &lt;<span class="p">input</span> class=<span class="s">"severity-opt"</span> type=<span class="s">"radio"</span> name=<span class="s">"severity"</span> id=<span class="s">"sev-low"</span>  value=<span class="s">"low"</span>&gt;
+  &lt;<span class="p">label</span> for=<span class="s">"sev-low"</span>&gt;Low&lt;/<span class="p">label</span>&gt;
+  &lt;<span class="p">input</span> class=<span class="s">"severity-opt"</span> type=<span class="s">"radio"</span> name=<span class="s">"severity"</span> id=<span class="s">"sev-med"</span>  value=<span class="s">"medium"</span>&gt;
+  &lt;<span class="p">label</span> for=<span class="s">"sev-med"</span>&gt;Medium&lt;/<span class="p">label</span>&gt;
+  &lt;<span class="p">input</span> class=<span class="s">"severity-opt"</span> type=<span class="s">"radio"</span> name=<span class="s">"severity"</span> id=<span class="s">"sev-high"</span> value=<span class="s">"high"</span>&gt;
+  &lt;<span class="p">label</span> for=<span class="s">"sev-high"</span>&gt;High&lt;/<span class="p">label</span>&gt;
+  &lt;<span class="p">input</span> class=<span class="s">"severity-opt"</span> type=<span class="s">"radio"</span> name=<span class="s">"severity"</span> id=<span class="s">"sev-crit"</span> value=<span class="s">"critical"</span>&gt;
+  &lt;<span class="p">label</span> for=<span class="s">"sev-crit"</span>&gt;Critical&lt;/<span class="p">label</span>&gt;
+&lt;/<span class="p">div</span>&gt;</div>
+</section>
+
+
+<!-- ════════════ TABLES ════════════ -->
+<section class="ds-sec" id="tables">
+  <h2 class="ds-sec-title">Tables</h2>
+  <p class="ds-sec-sub">Always inside a .tbl-wrap for horizontal scroll on small screens. th is 10px / uppercase / --t3. td is 13px / --t2. Hover row shifts to --text. td-title class for truncated primary column.</p>
+
+  <div class="canvas ap" style="background:var(--bg)">
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Report</th>
+            <th>Severity</th>
+            <th>Status</th>
+            <th>Submitted</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><div class="td-title">Audio drops out after 3 minutes</div><div class="td-meta">MP-0012 · Video / Audio</div></td>
+            <td><span class="badge badge-high">High</span></td>
+            <td><span class="badge badge-genuine">In Progress</span></td>
+            <td style="font-size:11px;color:#6b7599">2025-02-21</td>
+          </tr>
+          <tr>
+            <td><div class="td-title">Login loop on iOS Safari</div><div class="td-meta">MP-0011 · Login</div></td>
+            <td><span class="badge badge-critical">Critical</span></td>
+            <td><span class="badge badge-new">New</span></td>
+            <td style="font-size:11px;color:#6b7599">2025-02-20</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════ MODALS ════════════ -->
+<section class="ds-sec" id="modals">
+  <h2 class="ds-sec-title">Modals</h2>
+  <p class="ds-sec-sub">Single modal instance per page. Show by adding .open to .modal-bg. Max-width 640px. 90vh max-height, scrollable. Footer actions are right-aligned. Click outside to close.</p>
+
+  <div class="canvas ap" style="background:rgba(0,0,0,.6);padding:20px">
+    <div class="modal" style="max-width:520px;margin:0 auto">
+      <div class="modal-head">
+        <h3>Issue Report Detail</h3>
+        <span class="badge badge-high">High</span>
+        <button style="background:transparent;border:none;color:#6b7599;font-size:18px;cursor:pointer;line-height:1;margin-left:8px">✕</button>
+      </div>
+      <div class="modal-body" style="padding:20px">
+        <div style="background:#181c26;border:1px solid #252c40;border-radius:10px;padding:14px 16px;margin-bottom:16px">
+          <div style="font-size:11px;font-weight:700;color:#6b7599;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px">Admin Controls</div>
+          <div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap">
+            <div><div style="font-size:11px;color:#6b7599;margin-bottom:5px">Status</div><select style="padding:7px 10px;width:auto"><option>In Progress</option></select></div>
+            <div><div style="font-size:11px;color:#6b7599;margin-bottom:5px">Classification</div><select style="padding:7px 10px;width:auto"><option>Genuine Fault</option></select></div>
+            <button class="btn btn-teal btn-sm">Save Changes</button>
+          </div>
+        </div>
+        <div class="section-divider">Issue Details</div>
+        <div class="detail-row"><div class="detail-key">Report ID</div><div class="detail-val" style="font-family:monospace">MP-0012</div></div>
+        <div class="detail-row"><div class="detail-key">Area</div><div class="detail-val">Video / Audio</div></div>
+        <div class="detail-row"><div class="detail-key">Device</div><div class="detail-val">iPhone 16 Pro Max · iOS 18.3</div></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost btn-sm">Close</button>
+        <button class="btn btn-primary btn-sm">Send Feedback</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="code">&lt;<span class="p">div</span> class=<span class="s">"modal-bg"</span> id=<span class="s">"reportModal"</span> onclick=<span class="s">"if(e.target===this)closeModal()"</span>&gt;
+  &lt;<span class="p">div</span> class=<span class="s">"modal"</span>&gt;
+    &lt;<span class="p">div</span> class=<span class="s">"modal-head"</span>&gt;
+      &lt;<span class="p">h3</span>&gt;Title&lt;/<span class="p">h3</span>&gt;
+    &lt;/<span class="p">div</span>&gt;
+    &lt;<span class="p">div</span> class=<span class="s">"modal-body"</span> id=<span class="s">"modalBody"</span>&gt;&lt;/<span class="p">div</span>&gt;
+    &lt;<span class="p">div</span> class=<span class="s">"modal-foot"</span>&gt;
+      &lt;<span class="p">button</span> class=<span class="s">"btn btn-ghost btn-sm"</span>&gt;Close&lt;/<span class="p">button</span>&gt;
+    &lt;/<span class="p">div</span>&gt;
+  &lt;/<span class="p">div</span>&gt;
+&lt;/<span class="p">div</span>&gt;
+
+<span class="c">/* Open/close */</span>
+<span class="p">document</span>.getElementById(<span class="s">'reportModal'</span>).classList.add(<span class="s">'open'</span>);
+<span class="p">document</span>.getElementById(<span class="s">'reportModal'</span>).classList.remove(<span class="s">'open'</span>);</div>
+</section>
+
+
+<!-- ════════════ FEEDBACK THREAD ════════════ -->
+<section class="ds-sec" id="feedback">
+  <h2 class="ds-sec-title">Feedback Thread</h2>
+  <p class="ds-sec-sub">Two message types inside .feedback-thread. admin = accent left border. reporter = teal left border. msg-meta shows sender + timestamp at 10px --t3.</p>
+
+  <div class="canvas ap" style="background:var(--bg);max-width:500px">
+    <div class="feedback-thread">
+      <div class="feedback-msg reporter">
+        The audio cuts out after about 3 minutes every time I play a video lesson. Happens on both WiFi and mobile data.
+        <div class="msg-meta">Reporter · 2025-02-21 09:43</div>
+      </div>
+      <div class="feedback-msg admin">
+        We've confirmed this on iOS 18.3. A fix is coming in v2.4.2 — estimated next week. Thank you for the detailed report.
+        <div class="msg-meta">Support Team · 2025-02-24 14:12</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="code">&lt;<span class="p">div</span> class=<span class="s">"feedback-thread"</span>&gt;  <span class="c">&lt;!-- flex-col; gap:12px --&gt;</span>
+  &lt;<span class="p">div</span> class=<span class="s">"feedback-msg reporter"</span>&gt;
+    Message text
+    &lt;<span class="p">div</span> class=<span class="s">"msg-meta"</span>&gt;Reporter · 2025-02-21&lt;/<span class="p">div</span>&gt;
+  &lt;/<span class="p">div</span>&gt;
+  &lt;<span class="p">div</span> class=<span class="s">"feedback-msg admin"</span>&gt;
+    Reply text
+    &lt;<span class="p">div</span> class=<span class="s">"msg-meta"</span>&gt;Support Team · 2025-02-24&lt;/<span class="p">div</span>&gt;
+  &lt;/<span class="p">div</span>&gt;
+&lt;/<span class="p">div</span>&gt;</div>
+</section>
+
+
+<!-- ════════════ REPORTER CARD ════════════ -->
+<section class="ds-sec" id="reporter">
+  <h2 class="ds-sec-title">Reporter Card</h2>
+  <p class="ds-sec-sub">Displays AD user identity. Used in modal detail view and admin dashboard. Avatar colour comes from the AD_DIRECTORY colour map. reporter-dept uses --teal. reporter-badge uses --s2 background.</p>
+
+  <div class="canvas ap" style="background:var(--bg);max-width:460px">
+    <div class="reporter-card">
+      <div class="reporter-avatar" style="background:#6366f1">TW</div>
+      <div class="reporter-info">
+        <div class="reporter-name">Te Ariki Whare</div>
+        <div class="reporter-meta">
+          <span class="reporter-dept">Curriculum</span>
+          <span class="reporter-badge">Kaiako</span>
+          <span>Manaaki Digital</span>
+        </div>
+        <div class="reporter-meta" style="margin-top:4px">
+          <span style="color:#6b7599">✉</span>
+          <span>twhare@manaaki.nz</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="code"><span class="c">/* Avatar colour comes from AD_DIRECTORY[userId].color */</span>
+&lt;<span class="p">div</span> class=<span class="s">"reporter-card"</span>&gt;
+  &lt;<span class="p">div</span> class=<span class="s">"reporter-avatar"</span> style=<span class="s">"background:${u.color}"</span>&gt;${u.initials}&lt;/<span class="p">div</span>&gt;
+  &lt;<span class="p">div</span> class=<span class="s">"reporter-info"</span>&gt;
+    &lt;<span class="p">div</span> class=<span class="s">"reporter-name"</span>&gt;${u.name}&lt;/<span class="p">div</span>&gt;
+    &lt;<span class="p">div</span> class=<span class="s">"reporter-meta"</span>&gt;
+      &lt;<span class="p">span</span> class=<span class="s">"reporter-dept"</span>&gt;${u.dept}&lt;/<span class="p">span</span>&gt;
+      &lt;<span class="p">span</span> class=<span class="s">"reporter-badge"</span>&gt;${u.role}&lt;/<span class="p">span</span>&gt;
+      &lt;<span class="p">span</span>&gt;${u.org}&lt;/<span class="p">span</span>&gt;
+    &lt;/<span class="p">div</span>&gt;
+  &lt;/<span class="p">div</span>&gt;
+&lt;/<span class="p">div</span>&gt;</div>
+</section>
+
+
+<!-- ════════════ TEAMS IDENTITY ════════════ -->
+<section class="ds-sec" id="identity">
+  <h2 class="ds-sec-title">Teams Identity Banner</h2>
+  <p class="ds-sec-sub">Injected into the report form on Step 2 by injectTeamsIdentity(). Shows the current user from Teams SSO context. The "Verified via Teams" badge uses --teal. Always rendered before the form fields.</p>
+
+  <div class="canvas ap" style="background:var(--bg);max-width:480px">
+    <div style="font-size:12px;font-weight:600;color:#6b7599;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">Reporting As (from Teams / Active Directory)</div>
+    <div class="teams-identity">
+      <div class="ti-avatar" style="background:#6366f1">DU</div>
+      <div>
+        <div class="ti-name">Demo User</div>
+        <div class="ti-sub">Kaiako · Curriculum · Manaaki Digital</div>
+        <div class="ti-sub">demo.user@manaaki.nz</div>
+      </div>
+      <div class="ti-verified">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="6" fill="#0d9488"/><path d="M3.5 6.1l1.7 1.7 3.3-3.3" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Verified via Teams
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════ SYSTEM CHECK ════════════ -->
+<section class="ds-sec" id="checks">
+  <h2 class="ds-sec-title">System Check Items</h2>
+  <p class="ds-sec-sub">Used post-submit in Step 5. Three states: pass (teal), fail (red), warn (amber). overall-banner summarises the result. Check items sit in a 2-col .check-grid.</p>
+
+  <div class="canvas ap" style="background:var(--bg)">
+    <div class="overall-banner pass">
+      <div style="font-size:28px">✅</div>
+      <div><div class="overall-title">Device Meets Requirements</div><div class="overall-sub">All checks passed — MĀORI+ should run on your device.</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      <div class="check-item pass"><div class="check-icon pass">✓</div><div><div class="check-label">iOS Version</div><div class="check-note">iOS 18.3 — meets requirement (iOS 15+)</div></div></div>
+      <div class="check-item wi"><div class="check-icon wi">⚠</div><div><div class="check-label">Connection</div><div class="check-note">3G — SD only, HD may buffer.</div></div></div>
+      <div class="check-item fail"><div class="check-icon fail">✕</div><div><div class="check-label">Storage</div><div class="check-note">1.2 GB free — low. Downloads may fail.</div></div></div>
+      <div class="check-item pass"><div class="check-icon pass">✓</div><div><div class="check-label">Browser</div><div class="check-note">Safari — fully supported.</div></div></div>
+    </div>
+  </div>
+
+  <div class="code">&lt;<span class="p">div</span> class=<span class="s">"overall-banner pass"</span>&gt;  <span class="c">&lt;!-- .pass .fail .wi --&gt;</span>
+  &lt;<span class="p">div</span>&gt;…icon…&lt;/<span class="p">div</span>&gt;
+  &lt;<span class="p">div</span>&gt;
+    &lt;<span class="p">div</span> class=<span class="s">"overall-title"</span>&gt;Result heading&lt;/<span class="p">div</span>&gt;
+    &lt;<span class="p">div</span> class=<span class="s">"overall-sub"</span>&gt;Summary text&lt;/<span class="p">div</span>&gt;
+  &lt;/<span class="p">div</span>&gt;
+&lt;/<span class="p">div</span>&gt;
+
+&lt;<span class="p">div</span> class=<span class="s">"check-item pass"</span>&gt;  <span class="c">&lt;!-- .pass .fail .wi --&gt;</span>
+  &lt;<span class="p">div</span> class=<span class="s">"check-icon pass"</span>&gt;✓&lt;/<span class="p">div</span>&gt;
+  &lt;<span class="p">div</span>&gt;
+    &lt;<span class="p">div</span> class=<span class="s">"check-label"</span>&gt;Label&lt;/<span class="p">div</span>&gt;
+    &lt;<span class="p">div</span> class=<span class="s">"check-note"</span>&gt;Detail&lt;/<span class="p">div</span>&gt;
+  &lt;/<span class="p">div</span>&gt;
+&lt;/<span class="p">div</span>&gt;</div>
+</section>
+
+
+<!-- ════════════ FORM STEPPER ════════════ -->
+<section class="ds-sec" id="stepper">
+  <h2 class="ds-sec-title">Form Stepper</h2>
+  <p class="ds-sec-sub">5-step report form progress. Circles: default (empty/border), active (accent), done (teal + ✓). Lines between steps fill teal as steps complete. updateStepper(n) drives state via JS.</p>
+
+  <div class="canvas ap" style="background:var(--bg)">
+    <div style="display:flex;align-items:center">
+      <div style="display:flex;align-items:center;gap:8px"><div class="step-circle done">✓</div><span style="font-size:11px;color:#6b7599">Issue</span></div>
+      <div class="step-line done" style="max-width:50px"></div>
+      <div style="display:flex;align-items:center;gap:8px"><div class="step-circle done">✓</div><span style="font-size:11px;color:#6b7599">Device</span></div>
+      <div class="step-line done" style="max-width:50px"></div>
+      <div style="display:flex;align-items:center;gap:8px"><div class="step-circle active">3</div><span style="font-size:11px;color:#e8eaf2;font-weight:600">Screenshots</span></div>
+      <div class="step-line" style="max-width:50px"></div>
+      <div style="display:flex;align-items:center;gap:8px"><div class="step-circle">4</div><span style="font-size:11px;color:#6b7599">Review</span></div>
+      <div class="step-line" style="max-width:50px"></div>
+      <div style="display:flex;align-items:center;gap:8px"><div class="step-circle">5</div><span style="font-size:11px;color:#6b7599">Done</span></div>
+    </div>
+  </div>
+
+  <div class="code"><span class="c">/* State classes applied via JS updateStepper(activeStep) */</span>
+&lt;<span class="p">div</span> id=<span class="s">"sc1"</span> class=<span class="s">"step-circle done"</span>&gt;✓&lt;/<span class="p">div</span>&gt;
+&lt;<span class="p">div</span> id=<span class="s">"sl1"</span> class=<span class="s">"step-line done"</span>&gt;&lt;/<span class="p">div</span>&gt;
+&lt;<span class="p">div</span> id=<span class="s">"sc2"</span> class=<span class="s">"step-circle active"</span>&gt;2&lt;/<span class="p">div</span>&gt;
+&lt;<span class="p">div</span> id=<span class="s">"sl2"</span> class=<span class="s">"step-line"</span>&gt;&lt;/<span class="p">div</span>&gt;
+&lt;<span class="p">div</span> id=<span class="s">"sc3"</span> class=<span class="s">"step-circle"</span>&gt;3&lt;/<span class="p">div</span>&gt;</div>
+</section>
+
+
+<!-- ════════════ UPLOAD ZONE ════════════ -->
+<section class="ds-sec" id="upload">
+  <h2 class="ds-sec-title">Upload Zone</h2>
+  <p class="ds-sec-sub">Must always be a &lt;label&gt; wrapping a hidden file input. The input lives inside the label with pointer-events:none. This prevents event conflicts with navigation buttons. Never use a div + onclick.</p>
+
+  <div class="canvas ap" style="background:var(--bg);max-width:460px">
+    <label class="upload-zone">
+      <input type="file" style="position:absolute;width:0;height:0;opacity:0;pointer-events:none">
+      <div style="font-size:30px;margin-bottom:8px;opacity:.5">📎</div>
+      <div style="font-size:13px;color:#a8b0cc;margin-bottom:4px">Drop files here or click to browse</div>
+      <div style="font-size:11px;color:#6b7599">PNG, JPG, GIF, MP4, MOV — max 20 MB</div>
+    </label>
+  </div>
+
+  <div class="code"><span class="c">&lt;!-- CRITICAL: &lt;label&gt; not &lt;div&gt;. Input INSIDE label. pointer-events:none on input. --&gt;</span>
+&lt;<span class="p">label</span> class=<span class="s">"upload-zone"</span> id=<span class="s">"dropzone"</span>
+  ondragover=<span class="s">"event.preventDefault();this.classList.add('drag')"</span>
+  ondragleave=<span class="s">"this.classList.remove('drag')"</span>
+  ondrop=<span class="s">"handleDrop(event)"</span>&gt;
+  &lt;<span class="p">input</span> type=<span class="s">"file"</span> id=<span class="s">"fileInput"</span> accept=<span class="s">"image/*,video/*"</span> multiple
+    onchange=<span class="s">"handleFiles(this.files)"</span>
+    style=<span class="s">"position:absolute;width:0;height:0;opacity:0;pointer-events:none"</span>&gt;
+  &lt;<span class="p">div</span> class=<span class="s">"upload-icon"</span>&gt;📎&lt;/<span class="p">div</span>&gt;
+  &lt;<span class="p">div</span> class=<span class="s">"upload-text"</span>&gt;Drop or click to browse&lt;/<span class="p">div</span>&gt;
+  &lt;<span class="p">div</span> class=<span class="s">"upload-hint"</span>&gt;PNG, JPG, MP4 — max 20 MB&lt;/<span class="p">div</span>&gt;
+&lt;/<span class="p">label</span>&gt;</div>
+  <div class="crit-note"><strong>Never use &lt;div onclick&gt; for the upload zone.</strong> It breaks on mobile and causes navigation button interference. The label+input pattern is required — no exceptions.</div>
+</section>
+
+
+<!-- ════════════ TABS + TOAST ════════════ -->
+<section class="ds-sec" id="tabs">
+  <h2 class="ds-sec-title">Tabs &amp; Toast</h2>
+
+  <div class="g2">
+    <div class="ds-sub">
+      <div class="ds-sub-label">Tabs</div>
+      <div class="canvas ap" style="background:var(--bg)">
+        <div class="tabs" style="margin-bottom:0">
+          <button class="tab on">All Reports</button>
+          <button class="tab">New</button>
+          <button class="tab">In Progress</button>
+        </div>
+      </div>
+      <div class="code">&lt;<span class="p">div</span> class=<span class="s">"tabs"</span>&gt;
+  &lt;<span class="p">button</span> class=<span class="s">"tab on"</span>&gt;All&lt;/<span class="p">button</span>&gt;
+  &lt;<span class="p">button</span> class=<span class="s">"tab"</span>&gt;New&lt;/<span class="p">button</span>&gt;
+&lt;/<span class="p">div</span>&gt;</div>
+    </div>
+
+    <div class="ds-sub">
+      <div class="ds-sub-label">Toast</div>
+      <div class="canvas ap" style="background:var(--bg)">
+        <div class="toast-demo"><div class="toast-dot" style="background:#1a8a7a"></div>Report MP-0013 submitted successfully</div>
+        <div class="toast-demo" style="margin-top:10px"><div class="toast-dot" style="background:#d4ac0d"></div>Please fill in all required fields</div>
+      </div>
+      <div class="code"><span class="c">/* showToast(msg, type='ok'|'warn') */</span>
+<span class="c">/* Animates in from bottom-right */</span>
+<span class="c">/* .toast + .show = visible */</span></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════ EMPTY STATE ════════════ -->
+<section class="ds-sec" id="empty">
+  <h2 class="ds-sec-title">Empty State</h2>
+  <p class="ds-sec-sub">Used when a view has no data. Centred, muted. Icon at 40% opacity. h4 in --t2. Supporting text in --t3.</p>
+
+  <div class="canvas ap" style="background:var(--bg)">
+    <div class="empty">
+      <div class="empty-icon">📋</div>
+      <h4>No Reports Yet</h4>
+      <p style="font-size:13px;color:#6b7599;margin-top:4px">Reports you submit will appear here.</p>
+    </div>
+  </div>
+
+  <div class="code">&lt;<span class="p">div</span> class=<span class="s">"empty"</span>&gt;
+  &lt;<span class="p">div</span> class=<span class="s">"empty-icon"</span>&gt;📋&lt;/<span class="p">div</span>&gt;
+  &lt;<span class="p">h4</span>&gt;No Reports Yet&lt;/<span class="p">h4</span>&gt;
+  &lt;<span class="p">p</span>&gt;Reports you submit will appear here.&lt;/<span class="p">p</span>&gt;
+&lt;/<span class="p">div</span>&gt;</div>
+</section>
+
+
+<!-- ════════════ CSS COPY BLOCK ════════════ -->
+<section class="ds-sec" id="copyblock">
+  <h2 class="ds-sec-title">CSS Copy Block</h2>
+  <p class="ds-sec-sub">Paste this entire block at the very top of the &lt;style&gt; tag in every Claude Code build for this app. Do not modify the values. Do not add new colours outside this block.</p>
+
+  <div class="code"><span class="c">/* ═══════════════════════════════════════════════════════
+   MĀORI+ ISSUE REPORTER — Design System Tokens v1.0
+   Paste at top of every build. Do not modify.
+═══════════════════════════════════════════════════════ */</span>
+
+<span class="c">/* Font — paste preconnect links in &lt;head&gt; */</span>
+<span class="p">@import</span> url(<span class="s">'https://fonts.googleapis.com/css2?family=Work+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap'</span>);
+
+<span class="c">/* Dark theme (default) */</span>
+<span class="p">:root</span> {
+  <span class="v">--bg</span>:<span class="k">#0f1117</span>; <span class="v">--card</span>:<span class="k">#141824</span>; <span class="v">--card2</span>:<span class="k">#1a2030</span>;
+  <span class="v">--s1</span>:<span class="k">#181c26</span>; <span class="v">--s2</span>:<span class="k">#1e2334</span>; <span class="v">--s3</span>:<span class="k">#252c40</span>;
+  <span class="v">--b1</span>:<span class="k">#2e3650</span>; <span class="v">--b2</span>:<span class="k">#3d4868</span>; <span class="v">--border</span>:<span class="k">#252c40</span>;
+  <span class="v">--accent</span>:<span class="k">#CD4325</span>; <span class="v">--a2</span>:<span class="k">#b33a1e</span>; <span class="v">--aRgb</span>:<span class="k">205,67,37</span>;
+  <span class="v">--teal</span>:<span class="k">#1a8a7a</span>; <span class="v">--teal2</span>:<span class="k">#15705e</span>;
+  <span class="v">--text</span>:<span class="k">#e8eaf2</span>; <span class="v">--t2</span>:<span class="k">#a8b0cc</span>; <span class="v">--t3</span>:<span class="k">#6b7599</span>;
+  <span class="v">--danger</span>:<span class="k">#e74c3c</span>; <span class="v">--ok</span>:<span class="k">#1a8a7a</span>; <span class="v">--warn</span>:<span class="k">#d4ac0d</span>;
+  <span class="v">--info</span>:<span class="k">#3a7bd5</span>; <span class="v">--purple</span>:<span class="k">#8b5cf6</span>;
+}
+
+<span class="c">/* Light theme — body.light */</span>
+<span class="p">body.light</span> {
+  <span class="v">--bg</span>:<span class="k">#f5f5f5</span>; <span class="v">--card</span>:<span class="k">#ffffff</span>; <span class="v">--card2</span>:<span class="k">#fafafa</span>;
+  <span class="v">--s1</span>:<span class="k">#f0f0f0</span>; <span class="v">--s2</span>:<span class="k">#e8e8e8</span>; <span class="v">--s3</span>:<span class="k">#e0e0e0</span>;
+  <span class="v">--b1</span>:<span class="k">#d1d1d1</span>; <span class="v">--b2</span>:<span class="k">#bdbdbd</span>; <span class="v">--border</span>:<span class="k">#e0e0e0</span>;
+  <span class="v">--text</span>:<span class="k">#242424</span>; <span class="v">--t2</span>:<span class="k">#424242</span>; <span class="v">--t3</span>:<span class="k">#707070</span>;
+  <span class="v">--accent</span>:<span class="k">#c4314b</span>; <span class="v">--teal</span>:<span class="k">#027150</span>; <span class="v">--teal2</span>:<span class="k">#025339</span>;
+  <span class="v">--warn</span>:<span class="k">#a37f00</span>; <span class="v">--purple</span>:<span class="k">#6b2fa0</span>;
+}
+
+<span class="c">/* Teams themes — applied by applyTeamsTheme() in Teams integration JS */</span>
+<span class="p">body.teams-theme-default</span>  { <span class="v">--bg</span>:<span class="k">#1f1f1f</span>; <span class="v">--card</span>:<span class="k">#2d2c2c</span>; <span class="v">--card2</span>:<span class="k">#292929</span>; <span class="v">--s1</span>:<span class="k">#292929</span>; <span class="v">--s2</span>:<span class="k">#313131</span>; <span class="v">--s3</span>:<span class="k">#3d3d3d</span>; <span class="v">--b1</span>:<span class="k">#484848</span>; <span class="v">--b2</span>:<span class="k">#5c5c5c</span>; <span class="v">--border</span>:<span class="k">#3d3d3d</span>; <span class="v">--text</span>:<span class="k">#ffffff</span>; <span class="v">--t2</span>:<span class="k">#c7c7c7</span>; <span class="v">--t3</span>:<span class="k">#8e8e8e</span>; }
+<span class="p">body.teams-theme-light</span>    { <span class="v">--bg</span>:<span class="k">#f5f5f5</span>; <span class="v">--card</span>:<span class="k">#ffffff</span>; <span class="v">--s1</span>:<span class="k">#f0f0f0</span>; <span class="v">--s2</span>:<span class="k">#e8e8e8</span>; <span class="v">--s3</span>:<span class="k">#e0e0e0</span>; <span class="v">--b1</span>:<span class="k">#d1d1d1</span>; <span class="v">--b2</span>:<span class="k">#bdbdbd</span>; <span class="v">--border</span>:<span class="k">#e0e0e0</span>; <span class="v">--text</span>:<span class="k">#242424</span>; <span class="v">--t2</span>:<span class="k">#424242</span>; <span class="v">--t3</span>:<span class="k">#707070</span>; <span class="v">--accent</span>:<span class="k">#c4314b</span>; }
+<span class="p">body.teams-theme-contrast</span> { <span class="v">--bg</span>:<span class="k">#000000</span>; <span class="v">--card</span>:<span class="k">#000000</span>; <span class="v">--s1</span>:<span class="k">#0d0d0d</span>; <span class="v">--s2</span>:<span class="k">#1a1a1a</span>; <span class="v">--s3</span>:<span class="k">#262626</span>; <span class="v">--b1</span>:<span class="k">#ffffff</span>; <span class="v">--border</span>:<span class="k">#ffffff</span>; <span class="v">--text</span>:<span class="k">#ffffff</span>; <span class="v">--t2</span>:<span class="k">#ffff01</span>; <span class="v">--t3</span>:<span class="k">#ffffff</span>; <span class="v">--accent</span>:<span class="k">#ffff01</span>; <span class="v">--teal</span>:<span class="k">#1aebff</span>; }
+
+<span class="c">/* Base */</span>
+<span class="p">*</span>{box-sizing:border-box;margin:0;padding:0}
+<span class="p">body</span>{font-family:<span class="s">'Work Sans'</span>,sans-serif;background:var(<span class="v">--bg</span>);color:var(<span class="v">--text</span>);min-height:100vh;overflow-x:hidden}</div>
+</section>
+
+
+<!-- ════════════ BUILD RULES ════════════ -->
+<section class="ds-sec" id="rules">
+  <h2 class="ds-sec-title">Claude Code Build Rules</h2>
+  <p class="ds-sec-sub">Non-negotiable rules for every build session. These prevent the most common regressions.</p>
+
+  <div class="ds-sub">
+    <div class="ds-sub-label">Rules — read before every build</div>
+
+    <div style="display:flex;flex-direction:column;gap:10px">
+
+      <div style="background:#0f1117;border:1px solid #1e2334;border-left:3px solid #CD4325;border-radius:8px;padding:14px 16px">
+        <div style="font-size:12px;font-weight:700;color:#e8eaf2;margin-bottom:4px">1. Read this file first</div>
+        <div style="font-size:12px;color:#6b7599;line-height:1.6">Read ~/Desktop/hangarau/waharoa-design-system.html before making any visual decisions. Confirm: primary colour, font, sidebar width. Do not start coding until confirmed.</div>
+      </div>
+
+      <div style="background:#0f1117;border:1px solid #1e2334;border-left:3px solid #CD4325;border-radius:8px;padding:14px 16px">
+        <div style="font-size:12px;font-weight:700;color:#e8eaf2;margin-bottom:4px">2. No hardcoded hex values</div>
+        <div style="font-size:12px;color:#6b7599;line-height:1.6">Every colour must be a CSS token from :root. Use rgba(var(--aRgb), opacity) for tinted accent backgrounds. If a colour is not in the token list, use the closest token — do not add new ones.</div>
+      </div>
+
+      <div style="background:#0f1117;border:1px solid #1e2334;border-left:3px solid #CD4325;border-radius:8px;padding:14px 16px">
+        <div style="font-size:12px;font-weight:700;color:#e8eaf2;margin-bottom:4px">3. Upload zone must be &lt;label&gt;</div>
+        <div style="font-size:12px;color:#6b7599;line-height:1.6">The file upload zone must always be a &lt;label&gt; wrapping the hidden &lt;input type="file"&gt;. Input has pointer-events:none. Navigation buttons are siblings outside the label, not children inside it.</div>
+      </div>
+
+      <div style="background:#0f1117;border:1px solid #1e2334;border-left:3px solid #CD4325;border-radius:8px;padding:14px 16px">
+        <div style="font-size:12px;font-weight:700;color:#e8eaf2;margin-bottom:4px">4. type="button" on all navigation buttons</div>
+        <div style="font-size:12px;color:#6b7599;line-height:1.6">Any button inside or adjacent to a form that is not the final submit action must have type="button". Omitting this causes accidental form submission.</div>
+      </div>
+
+      <div style="background:#0f1117;border:1px solid #1e2334;border-left:3px solid #CD4325;border-radius:8px;padding:14px 16px">
+        <div style="font-size:12px;font-weight:700;color:#e8eaf2;margin-bottom:4px">5. Run node --check after every significant change</div>
+        <div style="font-size:12px;color:#6b7599;line-height:1.6">Syntax errors in JS cascade and break the entire app silently. After any JS edit, run: <code style="background:#141824;padding:1px 6px;border-radius:4px;font-size:11px">node --check filename.html</code></div>
+      </div>
+
+      <div style="background:#0f1117;border:1px solid #1e2334;border-left:3px solid #CD4325;border-radius:8px;padding:14px 16px">
+        <div style="font-size:12px;font-weight:700;color:#e8eaf2;margin-bottom:4px">6. Use gv(id) helper for all form field reads</div>
+        <div style="font-size:12px;color:#6b7599;line-height:1.6">Never use document.getElementById(id).value directly in submitReport() or buildReview(). Use gv(id) which safely returns '—' if element is null. Prevents null crash on missing fields.</div>
+      </div>
+
+      <div style="background:#0f1117;border:1px solid #1e2334;border-left:3px solid #CD4325;border-radius:8px;padding:14px 16px">
+        <div style="font-size:12px;font-weight:700;color:#e8eaf2;margin-bottom:4px">7. SEED_VERSION on all localStorage data</div>
+        <div style="font-size:12px;color:#6b7599;line-height:1.6">Always version seed data. When seed data changes, increment SEED_VERSION to force a fresh load. Stale seeded data causes silent bugs that are hard to reproduce.</div>
+      </div>
+
+      <div style="background:#0f1117;border:1px solid #1e2334;border-left:3px solid #CD4325;border-radius:8px;padding:14px 16px">
+        <div style="font-size:12px;font-weight:700;color:#e8eaf2;margin-bottom:4px">8. Sidebar is fixed 230px — do not change</div>
+        <div style="font-size:12px;color:#6b7599;line-height:1.6">Sidebar width is locked at 230px. Do not introduce collapsing, resizing, or icon-only modes. On mobile it hides and is replaced by the mob-bar hamburger.</div>
+      </div>
+
+      <div style="background:#0f1117;border:1px solid #1e2334;border-left:3px solid #CD4325;border-radius:8px;padding:14px 16px">
+        <div style="font-size:12px;font-weight:700;color:#e8eaf2;margin-bottom:4px">9. Icons are inline SVG only</div>
+        <div style="font-size:12px;color:#6b7599;line-height:1.6">No icon library CDN. All icons are inline SVG. Use currentColor so they respond to parent text colour. Standard icon size in sb-btn is 15×15px with class="ico".</div>
+      </div>
+
+      <div style="background:#0f1117;border:1px solid #1e2334;border-left:3px solid #CD4325;border-radius:8px;padding:14px 16px">
+        <div style="font-size:12px;font-weight:700;color:#e8eaf2;margin-bottom:4px">10. Single-file HTML architecture</div>
+        <div style="font-size:12px;color:#6b7599;line-height:1.6">All CSS, JS, and HTML in one .html file. No external stylesheets. No JS modules. localStorage for persistence. No backend dependency. This is the established pattern — do not deviate.</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+</main>
+</div>
+</body>
+</html>

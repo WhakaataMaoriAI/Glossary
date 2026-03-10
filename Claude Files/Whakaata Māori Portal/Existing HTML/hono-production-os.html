@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HONO — Whakaata Māori Production OS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg0: #0B0C0E; --bg1: #121416; --bg2: #1A1C20; --bg3: #232629;
+  --border: #2C2F35; --border-hi: #3D4148;
+  --amber: #E8A020; --amber-dim: #7A5510; --amber-faint: #1F1608;
+  --green: #3DBE7A; --green-dim: #1A4A33;
+  --red: #E85040; --red-dim: #4A1A18;
+  --blue: #4A9EF5; --blue-dim: #1A3254;
+  --purple: #9B72CF; --purple-dim: #2A1F3D;
+  --text: #E2DDD6; --text-dim: #8A8880; --text-faint: #4A4845;
+  --font-head: 'Syne', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg0);color:var(--text);font-family:var(--font-body);font-size:14px}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg1)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--border-hi)}
+input,textarea,select,button{font-family:var(--font-body)}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+
+/* Layout */
+#app{display:flex;min-height:100vh}
+#sidebar{width:210px;min-height:100vh;background:var(--bg1);border-right:1px solid var(--border);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto;flex-shrink:0}
+#main{flex:1;padding:28px 32px;overflow-y:auto;min-height:100vh}
+
+/* Sidebar */
+.sidebar-logo{padding:20px 18px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.logo-icon{width:36px;height:36px;border-radius:8px;background:var(--amber);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.logo-name{font-family:var(--font-head);font-weight:800;font-size:17px;color:var(--text);letter-spacing:-.01em}
+.logo-sub{font-size:9px;color:var(--amber-dim);font-weight:600;letter-spacing:.12em;text-transform:uppercase;margin-top:1px}
+nav{padding:10px;flex:1}
+.nav-item{width:100%;display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:7px;margin-bottom:2px;background:transparent;border:1px solid transparent;color:var(--text-dim);cursor:pointer;transition:all .15s;text-align:left}
+.nav-item:hover{background:var(--bg2);color:var(--text)}
+.nav-item.active{background:var(--amber-faint);border-color:var(--amber-dim);color:var(--amber)}
+.nav-icon{font-size:14px;flex-shrink:0;width:18px;text-align:center}
+.nav-label{font-size:12px;font-weight:600}
+.nav-sub{font-size:10px;opacity:.6;margin-top:1px}
+.sidebar-footer{padding:14px 18px;border-top:1px solid var(--border);display:flex;align-items:center;gap:8px}
+
+/* Animations */
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.fadein{animation:fadein .25s ease}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.pulse{animation:pulse 2s infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Views */
+.view{display:none}
+.view.active{display:block}
+
+/* Components */
+.section-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:20px}
+.section-title{font-family:var(--font-head);font-size:22px;font-weight:700;color:var(--text);letter-spacing:-.01em}
+.section-sub{font-size:13px;color:var(--text-dim);margin-top:3px}
+
+.card{background:var(--bg1);border:1px solid var(--border);border-radius:10px;padding:20px}
+.card-title{font-size:11px;font-weight:700;color:var(--text-dim);letter-spacing:.08em;text-transform:uppercase;margin-bottom:14px}
+
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.badge-amber{background:var(--amber-faint);border:1px solid var(--amber-dim);color:var(--amber)}
+.badge-green{background:var(--green-dim);border:1px solid #2A6644;color:var(--green)}
+.badge-red{background:var(--red-dim);border:1px solid #6A2A28;color:var(--red)}
+.badge-blue{background:var(--blue-dim);border:1px solid #2A4A7A;color:var(--blue)}
+.badge-grey{background:var(--bg3);border:1px solid var(--border);color:var(--text-dim)}
+.badge-purple{background:var(--purple-dim);border:1px solid #5A3D8A;color:var(--purple)}
+
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:6px;font-size:13px;font-weight:600;letter-spacing:.02em;border:none;transition:all .15s;cursor:pointer}
+.btn-primary{background:var(--amber);color:#0B0C0E;border:1px solid var(--amber)}
+.btn-primary:hover{background:#f0aa28}
+.btn-secondary{background:transparent;color:var(--text);border:1px solid var(--border)}
+.btn-secondary:hover{border-color:var(--border-hi);background:var(--bg2)}
+.btn-ghost{background:transparent;color:var(--text-dim);border:1px solid transparent}
+.btn-ghost:hover{color:var(--text);background:var(--bg2)}
+.btn-success{background:var(--green-dim);color:var(--green);border:1px solid #2A6644}
+.btn-success:hover{background:#224D3A}
+.btn-danger{background:transparent;color:var(--red);border:1px solid var(--red-dim)}
+.btn-danger:hover{background:var(--red-dim)}
+.btn-sm{padding:5px 12px;font-size:12px}
+
+.input-wrap{display:flex;flex-direction:column;gap:5px}
+.input-label{font-size:11px;font-weight:600;color:var(--text-dim);letter-spacing:.06em;text-transform:uppercase}
+input[type=text],input[type=email],input[type=date],textarea,select{background:var(--bg2);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:8px 12px;font-size:13px;outline:none;width:100%}
+input[type=text]:focus,input[type=email]:focus,input[type=date]:focus,textarea:focus,select:focus{border-color:var(--amber-dim)}
+select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238A8880'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px}
+
+.avatar{border-radius:50%;background:#7A551044;border:1px solid var(--amber-dim);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--amber);flex-shrink:0;font-family:var(--font-head)}
+
+table{width:100%;border-collapse:collapse}
+th{padding:12px 16px;font-size:10px;font-weight:700;color:var(--text-faint);letter-spacing:.1em;text-transform:uppercase;text-align:left;background:var(--bg1)}
+td{padding:12px 16px;border-bottom:1px solid var(--border)}
+tr:hover td{background:#1F2126}
+thead tr{border-bottom:1px solid var(--border)}
+
+.tabs{display:flex;gap:4px;margin-bottom:16px}
+.tab-btn{padding:7px 16px;border-radius:6px;font-size:12px;font-weight:600;border:1px solid var(--border);background:transparent;color:var(--text-dim);cursor:pointer;text-transform:capitalize;transition:all .15s}
+.tab-btn:hover{color:var(--text);border-color:var(--border-hi)}
+.tab-btn.active{background:var(--amber-faint);border-color:var(--amber-dim);color:var(--amber)}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+.filter-bar{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
+.filter-btn{padding:6px 14px;border-radius:6px;font-size:12px;font-weight:600;border:1px solid var(--border);background:transparent;color:var(--text-dim);cursor:pointer;transition:all .15s}
+.filter-btn.active{background:var(--amber-faint);border-color:var(--amber-dim);color:var(--amber)}
+
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.grid-auto{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+
+.row{display:flex;align-items:center;gap:12px}
+.col{display:flex;flex-direction:column;gap:8px}
+.spacer{flex:1}
+
+.stat-card{flex:1;min-width:140px}
+.stat-val{font-size:32px;font-weight:800;font-family:var(--font-head)}
+.stat-label{font-size:11px;color:var(--text-dim);font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+.stat-sub{font-size:11px;color:var(--text-dim);margin-top:4px}
+
+.table-wrap{overflow-x:auto}
+.sticky-col{position:sticky;left:0;z-index:2}
+
+/* Sidebar OB list */
+.ob-list-item{padding:14px;border-radius:8px;margin-bottom:8px;cursor:pointer;border:1px solid var(--border);background:var(--bg2);transition:all .15s}
+.ob-list-item:hover{border-color:var(--border-hi)}
+.ob-list-item.active{background:var(--amber-faint);border-color:var(--amber-dim)}
+.ob-list-item.active .ob-item-title{color:var(--amber)}
+
+/* Call times */
+.call-time{font-family:var(--font-mono);color:var(--amber);font-weight:600;font-size:12px;min-width:52px}
+
+/* Approval cards */
+.approval-card{border-radius:10px;padding:18px;margin-bottom:12px;background:var(--bg1);transition:all .2s}
+
+/* Crew card */
+.crew-card{background:var(--bg1);border:1px solid var(--border);border-radius:10px;padding:18px;transition:all .15s}
+.crew-card:hover{border-color:var(--border-hi)}
+.skill-chip{font-size:10px;padding:2px 7px;border-radius:4px;background:var(--bg3);border:1px solid var(--border);color:var(--text-dim)}
+
+/* Email modal */
+.modal-overlay{position:fixed;inset:0;background:#000000BB;display:flex;align-items:center;justify-content:center;z-index:200}
+.modal{width:520px;background:var(--bg1);border:1px solid var(--amber-dim);border-radius:12px;padding:24px}
+
+/* OB day calendar */
+.day-cell{width:100%;height:22px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;font-family:var(--font-mono);letter-spacing:.04em}
+
+/* AI panel */
+.ai-row{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.ai-icon{font-size:18px;margin-top:2px}
+.ai-key{font-size:11px;font-weight:700;color:var(--text-dim);letter-spacing:.06em;text-transform:uppercase}
+.ai-val{font-size:13px;font-weight:600;color:var(--text);margin-top:2px}
+.ai-note{font-size:11px;color:var(--text-dim);margin-top:2px}
+
+/* Drop zone */
+.drop-zone{border:2px dashed var(--border);border-radius:8px;padding:28px 20px;text-align:center;transition:all .2s;cursor:pointer}
+.drop-zone:hover{border-color:var(--amber-dim);background:var(--amber-faint)}
+
+/* Progress bar */
+.progress-bar{height:4px;background:var(--bg3);border-radius:2px;overflow:hidden;margin-top:6px}
+.progress-fill{height:100%;background:var(--amber);border-radius:2px;transition:width .6s ease}
+
+/* Skills matrix */
+.skill-dot{width:18px;height:18px;border-radius:3px;margin:0 auto;background:#3DBE7A22;border:1px solid #3DBE7A66;display:flex;align-items:center;justify-content:center}
+.skill-dot-inner{width:8px;height:8px;border-radius:2px;background:var(--green)}
+
+/* Toast */
+#toast{position:fixed;bottom:28px;right:28px;background:var(--bg2);border:1px solid var(--green-dim);color:var(--green);padding:12px 18px;border-radius:8px;font-size:13px;font-weight:600;z-index:999;transform:translateY(80px);opacity:0;transition:all .3s;pointer-events:none}
+#toast.show{transform:translateY(0);opacity:1}
+
+/* Scrollable schedule */
+.schedule-outer{overflow-x:auto;border:1px solid var(--border);border-radius:10px}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- SIDEBAR -->
+  <div id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">◈</div>
+      <div>
+        <div class="logo-name">HONO</div>
+        <div class="logo-sub">Production OS</div>
+      </div>
+    </div>
+    <nav id="nav"></nav>
+    <div class="sidebar-footer">
+      <div class="avatar" style="width:30px;height:30px;font-size:11px">MH</div>
+      <div>
+        <div style="font-size:11px;font-weight:600;color:var(--text)">Martin Hale</div>
+        <div style="font-size:10px;color:var(--text-dim)">Head of Ops</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <main id="main">
+
+    <!-- ══ DASHBOARD ══════════════════════════════════════════════ -->
+    <div id="view-dashboard" class="view active fadein">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Kāinga</div>
+          <div class="section-sub" id="dash-date"></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:14px;margin-bottom:22px;flex-wrap:wrap">
+        <div class="card stat-card">
+          <div class="stat-label">Active Productions</div>
+          <div class="stat-val" style="color:var(--amber)">3</div>
+          <div class="stat-sub">2 studio · 1 OB</div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-label">Crew Scheduled</div>
+          <div class="stat-val" style="color:var(--blue)">6</div>
+          <div class="stat-sub">2 on leave</div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-label">Pending Approvals</div>
+          <div class="stat-val" style="color:var(--red)">2</div>
+          <div class="stat-sub">Requires action</div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-label">Change Requests</div>
+          <div class="stat-val" style="color:var(--purple)">1</div>
+          <div class="stat-sub">Awaiting review</div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-label">Call Sheets Out</div>
+          <div class="stat-val" style="color:var(--green)">1</div>
+          <div class="stat-sub">This week</div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Active Productions</div>
+          <div id="dash-productions"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Upcoming OB Events</div>
+          <div id="dash-obs"></div>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;margin-bottom:14px">
+            <div class="card-title" style="margin:0">Pending Approvals</div>
+            <button class="btn btn-ghost btn-sm" onclick="navigate('approvals')">View all →</button>
+          </div>
+          <div id="dash-approvals"></div>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;margin-bottom:14px">
+            <div class="card-title" style="margin:0">Change Requests</div>
+            <button class="btn btn-ghost btn-sm" onclick="navigate('changes')">View all →</button>
+          </div>
+          <div id="dash-changes"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PRODUCTIONS ══════════════════════════════════════════════ -->
+    <div id="view-productions" class="view fadein">
+      <div class="section-header">
+        <div><div class="section-title">Hanga — Productions</div><div class="section-sub">All current and upcoming productions</div></div>
+        <button class="btn btn-primary" onclick="toggleNewProd()">+ New Production</button>
+      </div>
+      <div id="new-prod-form" style="display:none;margin-bottom:18px">
+        <div class="card" style="border-color:var(--amber-dim)">
+          <div style="font-size:13px;font-weight:700;color:var(--amber);margin-bottom:14px">+ New Production</div>
+          <div class="grid-3" style="margin-bottom:14px">
+            <div class="input-wrap"><label class="input-label">Production Title</label><input type="text" id="np-title" placeholder="e.g. Te Kāea Live"></div>
+            <div class="input-wrap"><label class="input-label">Producer</label><input type="text" id="np-producer" placeholder="Producer name"></div>
+            <div class="input-wrap"><label class="input-label">Type</label><select id="np-type"><option>Studio</option><option>OB</option><option>Documentary</option><option>Live Event</option><option>News</option></select></div>
+            <div class="input-wrap"><label class="input-label">Production Manager</label><input type="text" id="np-pm" placeholder="PM name"></div>
+            <div class="input-wrap"><label class="input-label">Start Date</label><input type="date" id="np-start"></div>
+            <div class="input-wrap"><label class="input-label">Episodes</label><input type="text" id="np-eps" placeholder="e.g. 12"></div>
+          </div>
+          <div style="display:flex;gap:10px">
+            <button class="btn btn-primary" onclick="createProduction()">Create Production</button>
+            <button class="btn btn-secondary" onclick="toggleNewProd()">Cancel</button>
+          </div>
+        </div>
+      </div>
+      <div class="filter-bar" id="prod-filters"></div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <div class="table-wrap">
+          <table id="prod-table">
+            <thead><tr>
+              <th>ID</th><th>Title</th><th>Type</th><th>Producer</th><th>PM</th><th>Start</th><th style="text-align:center">Eps</th><th>Status</th><th>Approved</th><th></th>
+            </tr></thead>
+            <tbody id="prod-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SCHEDULE ══════════════════════════════════════════════ -->
+    <div id="view-schedule" class="view fadein">
+      <div class="section-header">
+        <div><div class="section-title">Whakarite — Resource Schedule</div><div class="section-sub">March 2026 — crew allocation overview</div></div>
+        <div style="display:flex;gap:8px;align-items:center" id="sched-legend"></div>
+      </div>
+      <div class="schedule-outer">
+        <table id="sched-table" style="min-width:900px">
+          <thead id="sched-thead"></thead>
+          <tbody id="sched-tbody"></tbody>
+        </table>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:14px">
+        <button class="btn btn-secondary">+ Book Resource</button>
+        <button class="btn btn-secondary">⊘ Mark Leave</button>
+        <button class="btn btn-ghost">⬡ Export Schedule</button>
+      </div>
+    </div>
+
+    <!-- ══ OB PLANNER ══════════════════════════════════════════════ -->
+    <div id="view-ob" class="view fadein">
+      <div class="section-header">
+        <div><div class="section-title">OB Planning</div><div class="section-sub">Outside broadcast logistics and crew planning</div></div>
+        <button class="btn btn-primary">+ New OB Event</button>
+      </div>
+      <div style="display:grid;grid-template-columns:260px 1fr;gap:18px">
+        <div id="ob-list"></div>
+        <div id="ob-detail"></div>
+      </div>
+    </div>
+
+    <!-- ══ CALL SHEETS ══════════════════════════════════════════════ -->
+    <div id="view-callsheets" class="view fadein">
+      <div class="section-header">
+        <div><div class="section-title">Rārangi — Call Sheets</div><div class="section-sub">Generate, manage and distribute call sheets</div></div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-secondary">📎 Import PDF</button>
+          <button class="btn btn-primary" onclick="showToast('New call sheet created')">+ New Call Sheet</button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:280px 1fr;gap:18px">
+        <div>
+          <div style="font-size:10px;font-weight:700;color:var(--text-faint);letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px">Call Sheets</div>
+          <div id="cs-list"></div>
+        </div>
+        <div id="cs-detail"></div>
+      </div>
+    </div>
+
+    <!-- ══ CONTACTS ══════════════════════════════════════════════ -->
+    <div id="view-contacts" class="view fadein">
+      <div class="section-header">
+        <div><div class="section-title">Tāngata — Contacts</div><div class="section-sub">Crew directory and contact management</div></div>
+        <button class="btn btn-primary" onclick="showToast('New contact form opened')">+ Add Contact</button>
+      </div>
+      <div style="display:flex;gap:12px;margin-bottom:18px;align-items:center">
+        <div style="flex:1"><input type="text" id="crew-search" placeholder="Search crew name or role…" oninput="renderContacts()"></div>
+        <div class="filter-bar" id="dept-filters" style="margin:0"></div>
+      </div>
+      <div class="grid-auto" id="crew-cards"></div>
+    </div>
+
+    <!-- ══ SKILLS MATRIX ══════════════════════════════════════════════ -->
+    <div id="view-skills" class="view fadein">
+      <div class="section-header">
+        <div><div class="section-title">Āheitanga — Skills Matrix</div><div class="section-sub">Crew capability overview across all skill areas</div></div>
+        <button class="btn btn-secondary" onclick="showToast('Exporting matrix…')">⬡ Export Matrix</button>
+      </div>
+      <div class="schedule-outer">
+        <table id="skills-table"></table>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:14px">
+        <button class="btn btn-secondary" onclick="showToast('Skill category added')">+ Add Skill Category</button>
+        <button class="btn btn-ghost" onclick="showToast('Editing crew skills…')">✏ Edit Crew Skills</button>
+      </div>
+    </div>
+
+    <!-- ══ APPROVALS ══════════════════════════════════════════════ -->
+    <div id="view-approvals" class="view fadein">
+      <div class="section-header">
+        <div><div class="section-title">Whakaaetia — Approvals</div><div class="section-sub">Production approval workflow</div></div>
+        <button class="btn btn-primary" onclick="showToast('New approval request created')">+ Submit Request</button>
+      </div>
+      <div id="approvals-list"></div>
+    </div>
+
+    <!-- ══ CHANGES ══════════════════════════════════════════════ -->
+    <div id="view-changes" class="view fadein">
+      <div class="section-header">
+        <div><div class="section-title">Huri — Change Requests</div><div class="section-sub">Post-approval change management</div></div>
+        <button class="btn btn-primary" onclick="toggleNewCR()">+ New Change Request</button>
+      </div>
+      <div id="new-cr-form" style="display:none;margin-bottom:18px">
+        <div class="card" style="border-color:var(--amber-dim)">
+          <div style="font-size:13px;font-weight:700;color:var(--amber);margin-bottom:14px">+ New Change Request</div>
+          <div class="grid-2" style="margin-bottom:14px">
+            <div class="input-wrap"><label class="input-label">Change Description</label><input type="text" id="cr-title" placeholder="Describe the change required"></div>
+            <div class="input-wrap"><label class="input-label">Production</label>
+              <select id="cr-prod"><option value="P001">Te Ao Māori Kāinga</option><option value="P002">Waitangi 2026</option><option value="P003">Kō Wai Au</option><option value="P004">Pakiaka Pāpaka</option><option value="P005">Ngā Mōteatea Live</option></select>
+            </div>
+            <div class="input-wrap"><label class="input-label">Impact</label><select id="cr-impact"><option>Low</option><option>Medium</option><option>High</option></select></div>
+            <div class="input-wrap"><label class="input-label">Reason / Justification</label><input type="text" id="cr-reason" placeholder="Why is this change required?"></div>
+          </div>
+          <div style="display:flex;gap:10px">
+            <button class="btn btn-primary" onclick="submitCR()">Submit for Review</button>
+            <button class="btn btn-secondary" onclick="toggleNewCR()">Cancel</button>
+          </div>
+        </div>
+      </div>
+      <div id="changes-list"></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- EMAIL MODAL -->
+<div id="email-modal" class="modal-overlay" style="display:none">
+  <div class="modal">
+    <div style="font-family:var(--font-head);font-size:16px;font-weight:700;color:var(--text);margin-bottom:14px" id="email-to-name">✉ Email</div>
+    <div style="font-size:12px;color:var(--text-dim);margin-bottom:16px" id="email-to-addr"></div>
+    <div class="input-wrap" style="margin-bottom:12px"><label class="input-label">Subject</label><input type="text" id="email-subject" placeholder="e.g. Call Sheet — Waitangi 2026 Day 1"></div>
+    <div class="input-wrap" style="margin-bottom:14px"><label class="input-label">Message</label><textarea id="email-body" rows="6" style="resize:vertical"></textarea></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-primary" onclick="sendEmail()">✉ Send Email</button>
+      <button class="btn btn-secondary" onclick="showToast('Call sheet attached')">◈ Attach Call Sheet</button>
+      <button class="btn btn-ghost" onclick="closeEmail()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast">✓ Action completed</div>
+
+<script>
+// ─── DATA ─────────────────────────────────────────────────────────────────────
+const PRODUCTIONS = [
+  {id:"P001",title:"Te Ao Māori Kāinga",type:"Studio",status:"In Production",producer:"Hine Parata",pm:"Rāngi Tūhoe",startDate:"2026-02-10",endDate:"2026-04-30",episodes:12,approved:true},
+  {id:"P002",title:"Waitangi 2026 — OB Coverage",type:"OB",status:"Pre-Production",producer:"Mere Williams",pm:"Tai Ngāta",startDate:"2026-03-01",endDate:"2026-02-06",episodes:1,approved:false},
+  {id:"P003",title:"Kō Wai Au — Documentary Series",type:"Documentary",status:"Development",producer:"Āpōpō Hēmi",pm:"Rāngi Tūhoe",startDate:"2026-04-15",endDate:"2026-08-20",episodes:6,approved:false},
+  {id:"P004",title:"Pakiaka Pāpaka — Children's",type:"Studio",status:"Post-Production",producer:"Hine Parata",pm:"Mere Williams",startDate:"2025-11-01",endDate:"2026-02-28",episodes:20,approved:true},
+  {id:"P005",title:"Ngā Mōteatea Live",type:"OB",status:"Pre-Production",producer:"Tai Ngāta",pm:"Āpōpō Hēmi",startDate:"2026-03-20",endDate:"2026-03-22",episodes:1,approved:true},
+];
+
+const CREW = [
+  {id:"C001",name:"Hemi Walker",role:"Camera Operator",dept:"Camera",email:"hemi.walker@whakaata.co.nz",phone:"+64 21 456 789",location:"Tāmaki Makaurau",skills:["Camera Op","OB","Drone","ENG"],available:true,initials:"HW"},
+  {id:"C002",name:"Aroha Ngatai",role:"Audio Engineer",dept:"Audio",email:"aroha.ngatai@whakaata.co.nz",phone:"+64 27 234 567",location:"Tāmaki Makaurau",skills:["Studio Audio","OB Audio","Post Audio"],available:true,initials:"AN"},
+  {id:"C003",name:"Wiremu Tūhoe",role:"Director",dept:"Production",email:"wiremu.tuhoe@whakaata.co.nz",phone:"+64 21 876 543",location:"Tāmaki Makaurau",skills:["Studio Direction","OB Direction","Live Events"],available:false,initials:"WT"},
+  {id:"C004",name:"Māia Rīpeka",role:"PA/Researcher",dept:"Production",email:"maia.ripeka@whakaata.co.nz",phone:"+64 22 345 678",location:"Tāmaki Makaurau",skills:["Research","Scripting","Māori Language"],available:true,initials:"MR"},
+  {id:"C005",name:"Kahu Pewhairangi",role:"Vision Mixer",dept:"Technical",email:"kahu.pewhairangi@whakaata.co.nz",phone:"+64 21 567 890",location:"Ōtepoti",skills:["Vision Mixing","CG Operation","Studio Tech"],available:true,initials:"KP"},
+  {id:"C006",name:"Tūī Whakahau",role:"Floor Manager",dept:"Production",email:"tui.whakahau@whakaata.co.nz",phone:"+64 27 678 901",location:"Tāmaki Makaurau",skills:["Floor Manage","OB Coordination","Talent Mgmt"],available:true,initials:"TW"},
+  {id:"C007",name:"Rēhia Parata",role:"Editor",dept:"Post",email:"rehia.parata@whakaata.co.nz",phone:"+64 21 789 012",location:"Tāmaki Makaurau",skills:["Avid Editing","Premiere Pro","Colour Grading"],available:false,initials:"RP"},
+  {id:"C008",name:"Ngāti Kura",role:"Lighting Director",dept:"Technical",email:"ngati.kura@whakaata.co.nz",phone:"+64 22 890 123",location:"Tāmaki Makaurau",skills:["Studio Lighting","OB Lighting","LED Systems"],available:true,initials:"NK"},
+];
+
+const ALL_SKILLS=["Camera Op","OB","Drone","ENG","Studio Audio","OB Audio","Post Audio","Studio Direction","OB Direction","Live Events","Research","Scripting","Māori Language","Vision Mixing","CG Operation","Studio Tech","Floor Manage","OB Coordination","Talent Mgmt","Avid Editing","Premiere Pro","Colour Grading","Studio Lighting","OB Lighting","LED Systems"];
+const SKILL_MAP={
+  "Camera Op":["C001"],"OB":["C001","C003"],"Drone":["C001"],"ENG":["C001"],
+  "Studio Audio":["C002"],"OB Audio":["C002"],"Post Audio":["C002"],
+  "Studio Direction":["C003"],"OB Direction":["C003"],"Live Events":["C003","C005"],
+  "Research":["C004"],"Scripting":["C004"],"Māori Language":["C004","C006"],
+  "Vision Mixing":["C005"],"CG Operation":["C005"],"Studio Tech":["C005","C008"],
+  "Floor Manage":["C006"],"OB Coordination":["C006"],"Talent Mgmt":["C006"],
+  "Avid Editing":["C007"],"Premiere Pro":["C007"],"Colour Grading":["C007"],
+  "Studio Lighting":["C008"],"OB Lighting":["C008"],"LED Systems":["C008"],
+};
+
+let APPROVALS=[
+  {id:"A001",title:"Waitangi 2026 OB — Budget Sign-off",production:"P002",requestedBy:"Mere Williams",status:"Pending",date:"2026-03-01",type:"Budget",amount:"$48,500"},
+  {id:"A002",title:"Kō Wai Au — Production Green Light",production:"P003",requestedBy:"Āpōpō Hēmi",status:"Pending",date:"2026-03-03",type:"Production",amount:"—"},
+  {id:"A003",title:"Ngā Mōteatea — Crew Overtime",production:"P005",requestedBy:"Tai Ngāta",status:"Approved",date:"2026-02-28",type:"Resource",amount:"$2,200"},
+  {id:"A004",title:"Drone Permit — Waitangi Grounds",production:"P002",requestedBy:"Hemi Walker",status:"Approved",date:"2026-02-25",type:"Compliance",amount:"—"},
+];
+
+let CHANGES=[
+  {id:"CR001",title:"Shift Hemi Walker from P001 to P002 — 5 March",production:"P001→P002",requestedBy:"Mere Williams",status:"Pending",date:"2026-03-02",impact:"Medium",reason:"OB requires additional camera operator"},
+  {id:"CR002",title:"Reschedule P005 Day 2 shoot from 21→22 March",production:"P005",requestedBy:"Tai Ngāta",status:"Approved",date:"2026-02-27",impact:"Low",reason:"Venue availability confirmed later date"},
+  {id:"CR003",title:"Add post audio session — P004 Ep 18–20",production:"P004",requestedBy:"Rāngi Tūhoe",status:"Declined",date:"2026-02-20",impact:"Low",reason:"Budget overage flagged"},
+];
+
+let PRODUCTIONS_DATA = [...PRODUCTIONS];
+
+const SCHED={
+  "C001":{"2026-03-05":"P002","2026-03-06":"P002","2026-03-10":"P001","2026-03-11":"P001","2026-03-20":"P005","2026-03-21":"P005"},
+  "C002":{"2026-03-10":"P001","2026-03-11":"P001","2026-03-12":"P001","2026-03-20":"P005","2026-03-21":"P005"},
+  "C003":{"2026-03-05":"P002","2026-03-06":"P002","2026-03-20":"P005"},
+  "C004":{"2026-03-10":"P001","2026-03-11":"P001","2026-03-12":"P001"},
+  "C005":{"2026-03-10":"P001","2026-03-11":"P001"},
+  "C006":{"2026-03-05":"P002","2026-03-20":"P005","2026-03-21":"P005"},
+  "C007":{"2026-03-10":"P004","2026-03-11":"P004","2026-03-12":"P004","2026-03-13":"P004"},
+  "C008":{"2026-03-10":"P001","2026-03-11":"P001","2026-03-20":"P005"},
+};
+const PROD_COLORS={P001:"#4A9EF5",P002:"#E8A020",P003:"#3DBE7A",P004:"#9B72CF",P005:"#E85040"};
+
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+function badge(label, color){
+  const c={amber:"badge-amber",green:"badge-green",red:"badge-red",blue:"badge-blue",grey:"badge-grey",purple:"badge-purple"}[color]||"badge-grey";
+  return `<span class="badge ${c}">${label}</span>`;
+}
+function statusColor(s){
+  if(!s)return"grey";const sl=s.toLowerCase();
+  if(sl.includes("approved")||sl.includes("in production")||sl.includes("active"))return"green";
+  if(sl.includes("pending")||sl.includes("pre-"))return"amber";
+  if(sl.includes("declined")||sl.includes("conflict"))return"red";
+  if(sl.includes("development")||sl.includes("draft"))return"blue";
+  if(sl.includes("post"))return"purple";
+  return"grey";
+}
+function avatar(initials,size=32){
+  return `<div class="avatar" style="width:${size}px;height:${size}px;font-size:${Math.round(size*.32)}px">${initials}</div>`;
+}
+function showToast(msg){
+  const t=document.getElementById("toast");
+  t.textContent="✓ "+msg;t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"),2400);
+}
+let activeDept="All";
+let activeProdFilter="All";
+let activeOB=null;
+let activeCS=null;
+let currentEmail=null;
+
+// ─── NAVIGATION ──────────────────────────────────────────────────────────────
+const NAV=[
+  {id:"dashboard",icon:"⬡",label:"Kāinga",sub:"Dashboard"},
+  {id:"productions",icon:"▶",label:"Hanga",sub:"Productions"},
+  {id:"schedule",icon:"◫",label:"Whakarite",sub:"Scheduling"},
+  {id:"ob",icon:"⊞",label:"OB",sub:"Outside Broadcast"},
+  {id:"callsheets",icon:"◈",label:"Rārangi",sub:"Call Sheets"},
+  {id:"contacts",icon:"◎",label:"Tāngata",sub:"Contacts"},
+  {id:"skills",icon:"◐",label:"Āheitanga",sub:"Skills Matrix"},
+  {id:"approvals",icon:"◉",label:"Whakaaetia",sub:"Approvals"},
+  {id:"changes",icon:"⟳",label:"Huri",sub:"Change Requests"},
+];
+
+function buildNav(){
+  const nav=document.getElementById("nav");
+  nav.innerHTML=NAV.map(n=>`
+    <button class="nav-item ${n.id==='dashboard'?'active':''}" onclick="navigate('${n.id}')" id="nav-${n.id}">
+      <span class="nav-icon">${n.icon}</span>
+      <div><div class="nav-label">${n.label}</div><div class="nav-sub">${n.sub}</div></div>
+    </button>
+  `).join("");
+}
+
+function navigate(id){
+  document.querySelectorAll(".nav-item").forEach(el=>el.classList.remove("active"));
+  document.querySelectorAll(".view").forEach(el=>el.classList.remove("active"));
+  const navEl=document.getElementById("nav-"+id);
+  const viewEl=document.getElementById("view-"+id);
+  if(navEl)navEl.classList.add("active");
+  if(viewEl){viewEl.classList.add("active");viewEl.classList.remove("fadein");void viewEl.offsetWidth;viewEl.classList.add("fadein");}
+  // Lazy render
+  if(id==="productions")renderProductions();
+  if(id==="schedule")renderSchedule();
+  if(id==="ob")renderOB();
+  if(id==="callsheets")renderCallSheets();
+  if(id==="contacts")renderContacts();
+  if(id==="skills")renderSkills();
+  if(id==="approvals")renderApprovals();
+  if(id==="changes")renderChanges();
+}
+
+// ─── DASHBOARD ────────────────────────────────────────────────────────────────
+function renderDashboard(){
+  document.getElementById("dash-date").textContent=new Date().toLocaleDateString("en-NZ",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+
+  // Active productions
+  const prods=PRODUCTIONS_DATA.filter(p=>["In Production","Pre-Production"].includes(p.status));
+  document.getElementById("dash-productions").innerHTML=prods.map(p=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)">
+      <div><div style="font-size:13px;font-weight:600">${p.title}</div><div style="font-size:11px;color:var(--text-dim);margin-top:2px">${p.producer} · ${p.pm}</div></div>
+      ${badge(p.status,statusColor(p.status))}
+    </div>`).join("");
+
+  // OBs
+  const obs=PRODUCTIONS_DATA.filter(p=>p.type==="OB");
+  document.getElementById("dash-obs").innerHTML=obs.map(p=>{
+    const d=new Date(p.startDate);
+    return`<div style="display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)">
+      <div style="width:44px;height:44px;border-radius:8px;background:var(--amber-faint);border:1px solid var(--amber-dim);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0">
+        <div style="font-size:15px;font-weight:800;font-family:var(--font-head);color:var(--amber);line-height:1">${d.getDate()}</div>
+        <div style="font-size:9px;color:var(--amber-dim);font-weight:600;text-transform:uppercase;letter-spacing:.04em">${d.toLocaleString("en-NZ",{month:"short"})}</div>
+      </div>
+      <div><div style="font-size:13px;font-weight:600">${p.title}</div><div style="font-size:11px;color:var(--text-dim);margin-top:2px">PM: ${p.pm}</div></div>
+    </div>`;}).join("");
+
+  // Approvals
+  const pend=APPROVALS.filter(a=>a.status==="Pending");
+  document.getElementById("dash-approvals").innerHTML=pend.map(a=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)">
+      <div><div style="font-size:13px;font-weight:600">${a.title}</div><div style="font-size:11px;color:var(--text-dim);margin-top:2px">${a.requestedBy} · ${a.date}</div></div>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-success btn-sm" onclick="approveItem('approval','${a.id}',true)">✓ Approve</button>
+        <button class="btn btn-danger btn-sm" onclick="approveItem('approval','${a.id}',false)">✕</button>
+      </div>
+    </div>`).join("")||(pend.length===0?`<div style="font-size:13px;color:var(--text-dim);padding:14px 0">No pending approvals ✓</div>`:"");
+
+  // Changes
+  document.getElementById("dash-changes").innerHTML=CHANGES.map(c=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)">
+      <div><div style="font-size:13px;font-weight:600">${c.title}</div>
+      <div style="font-size:11px;color:var(--text-dim);margin-top:2px">${c.requestedBy} · Impact: <span style="color:${c.impact==='High'?'var(--red)':c.impact==='Medium'?'var(--amber)':'var(--green)'}">${c.impact}</span></div></div>
+      ${badge(c.status,statusColor(c.status))}
+    </div>`).join("");
+}
+
+// ─── PRODUCTIONS ─────────────────────────────────────────────────────────────
+function renderProductions(){
+  const types=["All","Studio","OB","Documentary"];
+  document.getElementById("prod-filters").innerHTML=types.map(t=>
+    `<button class="filter-btn ${activeProdFilter===t?'active':''}" onclick="setProdFilter('${t}')">${t}</button>`
+  ).join("");
+
+  const filtered=activeProdFilter==="All"?PRODUCTIONS_DATA:PRODUCTIONS_DATA.filter(p=>p.type===activeProdFilter);
+  document.getElementById("prod-tbody").innerHTML=filtered.map((p,i)=>`
+    <tr style="${i%2!==0?'background:#1F212688':''}">
+      <td style="font-family:var(--font-mono);font-size:11px;color:var(--text-dim)">${p.id}</td>
+      <td style="font-size:13px;font-weight:600">${p.title}</td>
+      <td>${badge(p.type,"blue")}</td>
+      <td style="font-size:12px;color:var(--text-dim)">${p.producer}</td>
+      <td style="font-size:12px;color:var(--text-dim)">${p.pm}</td>
+      <td style="font-family:var(--font-mono);font-size:12px;color:var(--text-dim)">${p.startDate}</td>
+      <td style="text-align:center;font-size:13px">${p.episodes}</td>
+      <td>${badge(p.status,statusColor(p.status))}</td>
+      <td style="font-size:16px">${p.approved?"✅":"⏳"}</td>
+      <td><button class="btn btn-ghost btn-sm" onclick="showToast('Opening ${p.id}…')">Open →</button></td>
+    </tr>`).join("");
+}
+function setProdFilter(f){activeProdFilter=f;renderProductions();}
+function toggleNewProd(){
+  const el=document.getElementById("new-prod-form");
+  el.style.display=el.style.display==="none"?"block":"none";
+}
+function createProduction(){
+  const title=document.getElementById("np-title").value||"Untitled Production";
+  const producer=document.getElementById("np-producer").value||"—";
+  const pm=document.getElementById("np-pm").value||"—";
+  const type=document.getElementById("np-type").value;
+  const start=document.getElementById("np-start").value||"2026-04-01";
+  const eps=document.getElementById("np-eps").value||"1";
+  const id="P00"+(PRODUCTIONS_DATA.length+1);
+  PRODUCTIONS_DATA.push({id,title,type,status:"Development",producer,pm,startDate:start,endDate:"",episodes:parseInt(eps),approved:false});
+  toggleNewProd();renderProductions();showToast("Production '"+title+"' created");
+}
+
+// ─── SCHEDULE ────────────────────────────────────────────────────────────────
+function renderSchedule(){
+  const days=[];
+  for(let i=0;i<21;i++){const d=new Date("2026-03-01");d.setDate(d.getDate()+i);days.push(d.toISOString().slice(0,10));}
+  const DOWS=["Su","Mo","Tu","We","Th","Fr","Sa"];
+
+  // Legend
+  document.getElementById("sched-legend").innerHTML=Object.entries(PROD_COLORS).map(([pid,col])=>
+    `<span style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text-dim)"><span style="width:10px;height:10px;border-radius:2px;background:${col};display:inline-block"></span>${pid}</span>`
+  ).join("");
+
+  // Header
+  document.getElementById("sched-thead").innerHTML=`<tr style="border-bottom:1px solid var(--border)">
+    <th class="sticky-col" style="min-width:160px;background:var(--bg1)">Crew Member</th>
+    ${days.map(d=>{const dt=new Date(d);const we=dt.getDay()===0||dt.getDay()===6;
+      return`<th style="min-width:34px;text-align:center;padding:8px 4px;${we?'background:var(--bg2)':''}">
+        <div style="font-size:9px;color:var(--text-faint);font-weight:600">${DOWS[dt.getDay()]}</div>
+        <div style="font-size:12px;font-weight:700;color:${we?'var(--text-faint)':'var(--text)'}">${dt.getDate()}</div>
+      </th>`}).join("")}
+  </tr>`;
+
+  // Rows
+  document.getElementById("sched-tbody").innerHTML=CREW.map((c,ci)=>`
+    <tr style="${ci%2!==0?'background:#1F212688':''}border-bottom:1px solid var(--border)">
+      <td class="sticky-col" style="background:${ci%2!==0?'#1A1C20':'var(--bg1)'};padding:8px 16px">
+        <div style="display:flex;align-items:center;gap:8px">
+          ${avatar(c.initials,26)}
+          <div><div style="font-size:12px;font-weight:600">${c.name}</div><div style="font-size:10px;color:var(--text-dim)">${c.role}</div></div>
+        </div>
+      </td>
+      ${days.map(d=>{
+        const we=new Date(d).getDay()===0||new Date(d).getDay()===6;
+        const pid=SCHED[c.id]?.[d];
+        const col=pid?PROD_COLORS[pid]:null;
+        return`<td style="padding:4px 3px;text-align:center;${we?'background:#1A1C2088':''}">
+          ${pid?`<div class="day-cell" title="${pid}" style="background:${col}22;border:1px solid ${col}66;color:${col}">${pid}</div>`:""}
+        </td>`;}).join("")}
+    </tr>`).join("");
+}
+
+// ─── OB PLANNER ──────────────────────────────────────────────────────────────
+function renderOB(){
+  const obs=PRODUCTIONS_DATA.filter(p=>p.type==="OB");
+  if(!activeOB&&obs.length)activeOB=obs[0].id;
+
+  document.getElementById("ob-list").innerHTML=obs.map(p=>`
+    <div class="ob-list-item ${p.id===activeOB?'active':''}" onclick="selectOB('${p.id}')">
+      <div class="ob-item-title" style="font-size:12px;font-weight:700;margin-bottom:4px">${p.title}</div>
+      <div style="font-size:11px;color:var(--text-dim)">${p.startDate}</div>
+      <div style="margin-top:6px">${badge(p.status,statusColor(p.status))}</div>
+    </div>`).join("")+`<div style="padding:12px;border-radius:8px;border:1px dashed var(--border);text-align:center;cursor:pointer" onclick="showToast('New OB form opened')"><div style="font-size:11px;color:var(--text-faint)">+ New OB Event</div></div>`;
+
+  renderOBDetail();
+}
+function selectOB(id){activeOB=id;renderOB();}
+
+let activeOBTab="overview";
+function selectOBTab(t){activeOBTab=t;renderOBDetail();}
+
+function renderOBDetail(){
+  const p=PRODUCTIONS_DATA.find(x=>x.id===activeOB);
+  if(!p){document.getElementById("ob-detail").innerHTML="";return;}
+
+  const tabs=["overview","crew","logistics","travel","equipment"];
+  document.getElementById("ob-detail").innerHTML=`
+    <div class="card" style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <div style="font-family:var(--font-head);font-size:18px;font-weight:700">${p.title}</div>
+          <div style="font-size:12px;color:var(--text-dim);margin-top:4px">Producer: ${p.producer} · PM: ${p.pm}</div>
+        </div>
+        <div style="display:flex;gap:8px">${badge(p.status,statusColor(p.status))} ${badge(p.approved?"Approved":"Awaiting Approval",p.approved?"green":"amber")}</div>
+      </div>
+    </div>
+    <div class="tabs">${tabs.map(t=>`<button class="tab-btn ${t===activeOBTab?'active':''}" onclick="selectOBTab('${t}')">${t}</button>`).join("")}</div>
+    <div id="ob-tab-content">${renderOBTab(p)}</div>`;
+}
+function renderOBTab(p){
+  if(activeOBTab==="overview")return`
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Event Details</div>
+        ${[["Production ID",p.id],["Type",p.type],["Start Date",p.startDate],["Episodes / Days",p.episodes],["Producer",p.producer],["Production Manager",p.pm]].map(([k,v])=>`
+          <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border)">
+            <span style="font-size:12px;color:var(--text-dim)">${k}</span>
+            <span style="font-size:12px;font-weight:600">${v}</span>
+          </div>`).join("")}
+      </div>
+      <div class="card">
+        <div class="card-title">Quick Actions</div>
+        <div class="col">
+          <button class="btn btn-secondary" onclick="navigate('callsheets')">◈ Generate Call Sheet</button>
+          <button class="btn btn-secondary" onclick="navigate('contacts')">✉ Email Crew</button>
+          <button class="btn btn-secondary" onclick="navigate('approvals')">◉ Submit for Approval</button>
+          <button class="btn btn-secondary" onclick="showToast('OB Pack exported')">⬡ Export OB Pack</button>
+          <button class="btn btn-secondary" onclick="showToast('Generating AI travel suggestions…')">✈ AI Travel Suggestions</button>
+        </div>
+      </div>
+    </div>`;
+
+  if(activeOBTab==="crew")return`
+    <div class="card">
+      <div class="card-title">Assigned Crew</div>
+      ${CREW.filter(c=>["C001","C003","C006","C002","C008"].includes(c.id)).map(c=>`
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--bg2);border-radius:8px;border:1px solid var(--border);margin-bottom:8px">
+          <div style="display:flex;align-items:center;gap:10px">
+            ${avatar(c.initials,34)}
+            <div><div style="font-size:13px;font-weight:600">${c.name}</div><div style="font-size:11px;color:var(--text-dim)">${c.role}</div></div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            ${badge(c.available?"Available":"Unavailable",c.available?"green":"red")}
+            <button class="btn btn-ghost btn-sm" onclick="openEmail('${c.id}')">✉ Email</button>
+            <button class="btn btn-danger btn-sm" onclick="showToast('Crew member removed')">Remove</button>
+          </div>
+        </div>`).join("")}
+      <button class="btn btn-secondary" style="margin-top:4px" onclick="showToast('Add crew dialog opened')">+ Add Crew Member</button>
+    </div>`;
+
+  if(activeOBTab==="logistics")return`
+    <div class="card">
+      <div class="card-title">Logistics Checklist</div>
+      ${[["Venue liaison confirmed",true],["Camera positions approved",true],["Audio walk completed",false],["Power supply confirmed",false],["Comms infrastructure",false],["Broadcast van booked",true],["Permits / council approval",true],["Drone permit (CAA)",true],["Health & Safety plan filed",false],["Equipment freight booked",false]].map(([item,done])=>`
+        <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)">
+          <span style="font-size:16px;color:${done?'var(--green)':'var(--text-faint)'}">${done?"✓":"○"}</span>
+          <span style="font-size:13px;color:${done?'var(--text)':'var(--text-dim)'}">${item}</span>
+          ${!done?`<button class="btn btn-ghost btn-sm" onclick="showToast('Assigned: ${item}')">Assign</button>`:""}
+        </div>`).join("")}
+    </div>`;
+
+  if(activeOBTab==="travel")return`
+    <div class="col">
+      <div class="card" style="border-color:var(--amber-dim)">
+        <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px">
+          <span style="font-size:20px">✈</span>
+          <div style="font-size:13px;font-weight:700;color:var(--amber)">AI Travel Suggestions</div>
+        </div>
+        <div style="font-size:12px;color:var(--text-dim);margin-bottom:12px">Based on event date, location, and crew home bases — AI-generated travel recommendations:</div>
+        ${[
+          ["✈","Outbound Flight","AKL → KKE — Air NZ NZ6210 | Dep 05:30 · Arr 06:10 | 5 March 2026","Recommended for Tāmaki-based crew (6 members)"],
+          ["🚐","Ground Transfer","Kerikeri Airport → Waitangi Treaty Grounds (~35 min)","9-seat Europcar Sprinter Van pre-booked"],
+          ["🏨","Accommodation","Copthorne Hotel Bay of Islands — 2 nights (5–7 March)","Block booking available. 5 rooms @ $185/night"],
+          ["✈","Return Flight","KKE → AKL — Air NZ NZ6215 | Dep 18:55 · Arr 19:35 | 6 March 2026","Post-wrap. Allows pack-down buffer."],
+        ].map(([ic,lbl,det,note])=>`
+          <div class="ai-row">
+            <span class="ai-icon">${ic}</span>
+            <div><div class="ai-key">${lbl}</div><div class="ai-val">${det}</div><div class="ai-note">${note}</div></div>
+          </div>`).join("")}
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="btn btn-primary" onclick="showToast('Travel details applied to call sheet')">◈ Apply to Call Sheet</button>
+          <button class="btn btn-secondary" onclick="showToast('Exporting itinerary PDF…')">⬡ Export Itinerary PDF</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">📎 Import Travel PDF</div>
+        <div class="drop-zone" onclick="showToast('PDF importer ready — drag your file here')">
+          <div style="font-size:28px;margin-bottom:8px">📄</div>
+          <div style="font-size:13px;color:var(--text-dim);margin-bottom:10px">Drop Travel Itinerary or Event Plan PDF here</div>
+          <div style="font-size:11px;color:var(--text-faint);margin-bottom:14px">HONO will parse and auto-populate call times, locations, and travel details</div>
+          <button class="btn btn-secondary">📎 Choose PDF File</button>
+        </div>
+      </div>
+    </div>`;
+
+  if(activeOBTab==="equipment")return`
+    <div class="card">
+      <div class="card-title">Equipment List</div>
+      ${[
+        ["Sony FX9 Camera",3,"Available"],["DJI Inspire 3 Drone",1,"Available"],["Sennheiser MKH816 Shotgun",4,"Available"],
+        ["Yamaha QL5 Audio Console",1,"Booked — P001"],["Ross Carbonite OB Switcher",1,"Available"],
+        ["LiveU LU800 Encoder",2,"Available"],["ARRI LED Lighting Kit",2,"Available"],
+      ].map(([item,qty,status])=>`
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border)">
+          <div><div style="font-size:13px;font-weight:600">${item}</div><div style="font-size:11px;color:var(--text-dim)">Qty: ${qty}</div></div>
+          ${badge(status,status==="Available"?"green":"red")}
+        </div>`).join("")}
+      <button class="btn btn-secondary" style="margin-top:12px" onclick="showToast('Add equipment dialog opened')">+ Add Equipment</button>
+    </div>`;
+  return"";
+}
+
+// ─── CALL SHEETS ─────────────────────────────────────────────────────────────
+const CALL_SHEETS=[{
+  id:"CS001",production:"P002",title:"Waitangi 2026 — Day 1 Recce",date:"2026-03-05",
+  callTime:"06:30",wrapTime:"18:00",location:"Waitangi Treaty Grounds, Northland",status:"Draft",
+  crew:["C001","C003","C006"],
+  schedule:[
+    {time:"06:30",item:"Crew call — carpark assembly"},
+    {time:"07:00",item:"Site walk with venue liaison"},
+    {time:"09:00",item:"Camera position recce"},
+    {time:"12:00",item:"Lunch on site"},
+    {time:"14:00",item:"Audio walk — venue acoustics"},
+    {time:"17:00",item:"Debrief + pack down"},
+    {time:"18:00",item:"Wrap"},
+  ],
+  travel:{
+    "Outbound Flight":"AKL → KKE — NZ6210 Dep 05:30",
+    "Return Flight":"KKE → AKL — NZ6215 Dep 18:55",
+    "Accommodation":"Copthorne Hotel & Apartments Bay of Islands",
+    "Ground Transport":"9-seat rental van from Kerikeri Airport",
+    "Notes":"Gear travels cargo — NZ freight waybill attached.",
+  }
+}];
+
+function renderCallSheets(){
+  if(!activeCS&&CALL_SHEETS.length)activeCS=CALL_SHEETS[0].id;
+  document.getElementById("cs-list").innerHTML=CALL_SHEETS.map(cs=>`
+    <div style="padding:14px;border-radius:8px;margin-bottom:8px;cursor:pointer;border:1px solid ${cs.id===activeCS?'var(--amber-dim)':'var(--border)'};background:${cs.id===activeCS?'var(--amber-faint)':'var(--bg2)'}" onclick="selectCS('${cs.id}')">
+      <div style="font-size:12px;font-weight:700;color:${cs.id===activeCS?'var(--amber)':'var(--text)'}">${cs.title}</div>
+      <div style="font-size:11px;color:var(--text-dim);margin-top:3px">${cs.date} · Call: ${cs.callTime}</div>
+      <div style="margin-top:6px">${badge(cs.status,statusColor(cs.status))}</div>
+    </div>`).join("")+`<div style="padding:12px;border-radius:8px;border:1px dashed var(--border);text-align:center;cursor:pointer" onclick="showToast('New call sheet created')"><div style="font-size:11px;color:var(--text-faint)">+ New Call Sheet</div></div>`;
+  renderCSDetail();
+}
+function selectCS(id){activeCS=id;renderCallSheets();}
+let aiSuggested=false;
+function renderCSDetail(){
+  const cs=CALL_SHEETS.find(x=>x.id===activeCS);
+  if(!cs){document.getElementById("cs-detail").innerHTML="";return;}
+  const crewMembers=CREW.filter(c=>cs.crew.includes(c.id));
+  document.getElementById("cs-detail").innerHTML=`
+    <div class="card" style="padding:0;overflow:hidden;margin-bottom:14px">
+      <div style="background:var(--bg0);border-bottom:1px solid var(--border);padding:12px 20px;display:flex;justify-content:space-between;align-items:center">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="width:36px;height:36px;border-radius:6px;background:var(--amber);display:flex;align-items:center;justify-content:center;font-size:18px">◈</div>
+          <div>
+            <div style="font-family:var(--font-head);font-weight:800;font-size:14px;letter-spacing:.05em">WHAKAATA MĀORI</div>
+            <div style="font-size:10px;color:var(--text-dim);letter-spacing:.08em">CALL SHEET — CONFIDENTIAL</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-secondary btn-sm" onclick="showToast('Call sheet sent to crew')">✉ Send to Crew</button>
+          <button class="btn btn-secondary btn-sm" onclick="showToast('Exporting PDF…')">⬡ Export PDF</button>
+        </div>
+      </div>
+      <div style="padding:20px">
+        <div class="grid-4" style="margin-bottom:18px">
+          ${[["Production",cs.production],["Date",cs.date],["General Call",cs.callTime],["Wrap",cs.wrapTime]].map(([k,v])=>`
+            <div style="background:var(--bg2);border-radius:8px;padding:10px 14px;border:1px solid var(--border)">
+              <div style="font-size:10px;color:var(--text-dim);font-weight:600;letter-spacing:.07em;text-transform:uppercase;margin-bottom:4px">${k}</div>
+              <div style="font-size:14px;font-weight:700;color:var(--amber);font-family:var(--font-head)">${v}</div>
+            </div>`).join("")}
+        </div>
+        <div style="background:var(--bg2);border-radius:8px;padding:10px 14px;border:1px solid var(--border);margin-bottom:18px">
+          <div style="font-size:10px;color:var(--text-dim);font-weight:600;letter-spacing:.07em;text-transform:uppercase;margin-bottom:4px">Location</div>
+          <div style="font-size:13px;font-weight:600">📍 ${cs.location}</div>
+        </div>
+        <div style="font-size:11px;font-weight:700;color:var(--text-dim);letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px">Schedule</div>
+        <div style="margin-bottom:18px">
+          ${cs.schedule.map(s=>`<div style="display:flex;gap:14px;padding:8px 0;border-bottom:1px solid var(--border)"><span class="call-time">${s.time}</span><span style="font-size:13px">${s.item}</span></div>`).join("")}
+        </div>
+        <div style="font-size:11px;font-weight:700;color:var(--text-dim);letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px">Crew</div>
+        <div class="grid-2" style="margin-bottom:18px">
+          ${crewMembers.map(c=>`
+            <div style="display:flex;align-items:center;gap:10px;background:var(--bg2);border-radius:8px;padding:10px 12px;border:1px solid var(--border)">
+              ${avatar(c.initials,30)}
+              <div><div style="font-size:12px;font-weight:600">${c.name}</div><div style="font-size:11px;color:var(--text-dim)">${c.role} · ${c.phone}</div></div>
+            </div>`).join("")}
+        </div>
+        <div style="font-size:11px;font-weight:700;color:var(--text-dim);letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px">Travel & Accommodation</div>
+        <div style="background:var(--bg2);border-radius:8px;padding:14px;border:1px solid var(--border)">
+          ${Object.entries(cs.travel).map(([k,v])=>`<div style="display:flex;gap:12px;padding:6px 0;border-bottom:1px solid var(--border)"><span style="font-size:11px;color:var(--text-dim);min-width:140px">${k}</span><span style="font-size:12px">${v}</span></div>`).join("")}
+        </div>
+      </div>
+    </div>
+    <div class="card" style="border-color:${aiSuggested?'var(--green-dim)':'var(--border)'}">
+      <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px">
+        <span style="font-size:18px">⬡</span>
+        <div style="font-size:13px;font-weight:700">HONO AI — Travel & Logistics</div>
+      </div>
+      <div style="font-size:12px;color:var(--text-dim);margin-bottom:12px">Automatically populate travel details from an event plan PDF, or let HONO suggest optimal travel arrangements based on event location, dates, and crew home bases.</div>
+      ${aiSuggested?`<div style="background:var(--green-dim);border-radius:8px;padding:12px;border:1px solid #2A6644;margin-bottom:12px">
+        <div style="font-size:12px;font-weight:600;color:var(--green);margin-bottom:4px">✓ Travel details populated from event data</div>
+        <div style="font-size:11px;color:var(--text-dim)">Detected: Waitangi Treaty Grounds · 5 March 2026 · 6 crew AKL-based · Suggested: NZ6210 outbound + NZ6215 return + Copthorne accommodation</div>
+      </div>`:""}
+      <div style="display:flex;gap:8px">
+        <button class="btn ${aiSuggested?'btn-ghost':'btn-primary'}" onclick="triggerAI()">✈ ${aiSuggested?'Regenerate':'Generate AI Travel Plan'}</button>
+        <button class="btn btn-secondary" onclick="showToast('PDF importer opened')">📎 Import PDF Itinerary</button>
+      </div>
+    </div>`;
+}
+function triggerAI(){
+  showToast("Analysing event data…");
+  setTimeout(()=>{aiSuggested=true;renderCSDetail();showToast("AI travel plan generated");},1600);
+}
+
+// ─── CONTACTS ────────────────────────────────────────────────────────────────
+function renderContacts(){
+  const depts=["All","Camera","Audio","Production","Technical","Post"];
+  document.getElementById("dept-filters").innerHTML=depts.map(d=>
+    `<button class="filter-btn ${activeDept===d?'active':''}" onclick="setDept('${d}')">${d}</button>`
+  ).join("");
+  const search=(document.getElementById("crew-search")||{}).value||"";
+  const filtered=CREW.filter(c=>(activeDept==="All"||c.dept===activeDept)&&(c.name.toLowerCase().includes(search.toLowerCase())||c.role.toLowerCase().includes(search.toLowerCase())));
+  document.getElementById("crew-cards").innerHTML=filtered.map(c=>`
+    <div class="crew-card">
+      <div style="display:flex;gap:14px;align-items:flex-start;margin-bottom:14px">
+        ${avatar(c.initials,48)}
+        <div style="flex:1">
+          <div style="font-family:var(--font-head);font-size:15px;font-weight:700">${c.name}</div>
+          <div style="font-size:12px;color:var(--text-dim);margin-top:2px">${c.role}</div>
+          <div style="margin-top:6px">${badge(c.available?"Available":"Unavailable",c.available?"green":"red")}</div>
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--text-dim);margin-bottom:4px">✉ ${c.email}</div>
+      <div style="font-size:12px;color:var(--text-dim);margin-bottom:4px">📞 ${c.phone}</div>
+      <div style="font-size:12px;color:var(--text-dim);margin-bottom:12px">📍 ${c.location}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:14px">${c.skills.map(s=>`<span class="skill-chip">${s}</span>`).join("")}</div>
+      <button class="btn btn-secondary btn-sm" onclick="openEmail('${c.id}')">✉ Send Email</button>
+    </div>`).join("");
+}
+function setDept(d){activeDept=d;renderContacts();}
+
+// ─── EMAIL MODAL ─────────────────────────────────────────────────────────────
+function openEmail(crewId){
+  const c=CREW.find(x=>x.id===crewId);
+  if(!c)return;
+  currentEmail=c;
+  const firstName=c.name.split(" ")[0];
+  document.getElementById("email-to-name").textContent="✉ Email — "+c.name;
+  document.getElementById("email-to-addr").textContent="To: "+c.email;
+  document.getElementById("email-body").value=`Tēnā koe ${firstName},\n\nPlease find below your call information for the upcoming production…\n\nNgā mihi,\nMartin Hale\nHead of Facilities & Operations\nWhakaata Māori`;
+  document.getElementById("email-modal").style.display="flex";
+}
+function closeEmail(){document.getElementById("email-modal").style.display="none";currentEmail=null;}
+function sendEmail(){
+  if(currentEmail)showToast("Email sent to "+currentEmail.name);
+  closeEmail();
+}
+
+// ─── SKILLS MATRIX ───────────────────────────────────────────────────────────
+function renderSkills(){
+  const thead=`<thead><tr style="border-bottom:1px solid var(--border)">
+    <th class="sticky-col" style="min-width:160px;background:var(--bg1)">Crew Member</th>
+    ${ALL_SKILLS.map(s=>`<th style="padding:8px 6px;font-size:9px;font-weight:600;color:var(--text-dim);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;writing-mode:vertical-rl;transform:rotate(180deg);height:100px;vertical-align:bottom;text-align:center;min-width:30px">${s}</th>`).join("")}
+  </tr></thead>`;
+  const tbody=`<tbody>${CREW.map((c,ci)=>`
+    <tr style="${ci%2!==0?'background:#1F212688':''}border-bottom:1px solid var(--border)">
+      <td class="sticky-col" style="padding:10px 16px;background:${ci%2!==0?'#1A1C20':'var(--bg1)'}">
+        <div style="display:flex;align-items:center;gap:8px">
+          ${avatar(c.initials,28)}
+          <div><div style="font-size:12px;font-weight:600">${c.name}</div><div style="font-size:10px;color:var(--text-dim)">${c.role}</div></div>
+        </div>
+      </td>
+      ${ALL_SKILLS.map(s=>{
+        const has=SKILL_MAP[s]?.includes(c.id);
+        return`<td style="text-align:center;padding:8px 4px">${has?`<div class="skill-dot"><div class="skill-dot-inner"></div></div>`:""}</td>`;
+      }).join("")}
+    </tr>`).join("")}</tbody>`;
+  document.getElementById("skills-table").innerHTML=thead+tbody;
+}
+
+// ─── APPROVALS ────────────────────────────────────────────────────────────────
+function renderApprovals(){
+  document.getElementById("approvals-list").innerHTML=APPROVALS.map(a=>`
+    <div class="approval-card" style="border:1px solid ${a.status==='Pending'?'var(--amber-dim)':a.status==='Approved'?'var(--green-dim)':'var(--red-dim)'}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div style="flex:1">
+          <div style="display:flex;gap:10px;align-items:center;margin-bottom:6px;flex-wrap:wrap">
+            <div style="font-family:var(--font-head);font-size:15px;font-weight:700">${a.title}</div>
+            ${badge(a.type,"blue")} ${badge(a.status,statusColor(a.status))}
+          </div>
+          <div style="display:flex;gap:20px;font-size:12px;color:var(--text-dim);flex-wrap:wrap">
+            <span>Production: <span style="color:var(--text);font-family:var(--font-mono)">${a.production}</span></span>
+            <span>Requested by: <span style="color:var(--text)">${a.requestedBy}</span></span>
+            <span>${a.date}</span>
+            ${a.amount!=="—"?`<span>Amount: <span style="color:var(--amber);font-weight:600">${a.amount}</span></span>`:""}
+          </div>
+        </div>
+        ${a.status==="Pending"?`
+          <div style="display:flex;gap:8px;margin-left:20px;flex-shrink:0">
+            <button class="btn btn-success btn-sm" onclick="approveItem('approval','${a.id}',true)">✓ Approve</button>
+            <button class="btn btn-danger btn-sm" onclick="approveItem('approval','${a.id}',false)">✕ Decline</button>
+            <button class="btn btn-ghost btn-sm" onclick="showToast('Comment added')">Comment</button>
+          </div>`:
+          `<div style="margin-left:20px;flex-shrink:0;font-size:12px;font-weight:600;color:${a.status==='Approved'?'var(--green)':'var(--red)'}">${a.status==='Approved'?'✓ Approved':'✕ Declined'}</div>`}
+      </div>
+    </div>`).join("");
+}
+
+// ─── CHANGES ─────────────────────────────────────────────────────────────────
+function renderChanges(){
+  document.getElementById("changes-list").innerHTML=CHANGES.map(c=>`
+    <div class="approval-card" style="border:1px solid ${c.status==='Pending'?'var(--amber-dim)':c.status==='Approved'?'var(--green-dim)':'var(--red-dim)'}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div style="flex:1">
+          <div style="display:flex;gap:10px;align-items:center;margin-bottom:6px;flex-wrap:wrap">
+            <div style="font-family:var(--font-head);font-size:15px;font-weight:700">${c.title}</div>
+            ${badge("Impact: "+c.impact,c.impact==="High"?"red":c.impact==="Medium"?"amber":"green")} ${badge(c.status,statusColor(c.status))}
+          </div>
+          <div style="display:flex;gap:20px;font-size:12px;color:var(--text-dim);margin-bottom:8px;flex-wrap:wrap">
+            <span>Production: <span style="color:var(--text);font-family:var(--font-mono)">${c.production}</span></span>
+            <span>Requested by: <span style="color:var(--text)">${c.requestedBy}</span></span>
+            <span>${c.date}</span>
+          </div>
+          <div style="font-size:12px;color:var(--text-dim);background:var(--bg2);border-radius:6px;padding:8px 12px;display:inline-block">💬 ${c.reason}</div>
+        </div>
+        ${c.status==="Pending"?`
+          <div style="display:flex;gap:8px;margin-left:20px;flex-shrink:0">
+            <button class="btn btn-success btn-sm" onclick="approveItem('change','${c.id}',true)">✓ Approve</button>
+            <button class="btn btn-danger btn-sm" onclick="approveItem('change','${c.id}',false)">✕ Decline</button>
+            <button class="btn btn-ghost btn-sm" onclick="showToast('More info requested')">Request Info</button>
+          </div>`:
+          `<div style="margin-left:20px;flex-shrink:0;font-size:12px;font-weight:600;color:${c.status==='Approved'?'var(--green)':'var(--red)'}">${c.status==='Approved'?'✓ Change Approved':'✕ Change Declined'}</div>`}
+      </div>
+    </div>`).join("");
+}
+
+function approveItem(type,id,approve){
+  if(type==="approval"){
+    APPROVALS=APPROVALS.map(a=>a.id===id?{...a,status:approve?"Approved":"Declined"}:a);
+    renderApprovals();renderDashboard();
+  } else {
+    CHANGES=CHANGES.map(c=>c.id===id?{...c,status:approve?"Approved":"Declined"}:c);
+    renderChanges();renderDashboard();
+  }
+  showToast(approve?"Approved ✓":"Declined");
+}
+
+function toggleNewCR(){
+  const el=document.getElementById("new-cr-form");
+  el.style.display=el.style.display==="none"?"block":"none";
+}
+function submitCR(){
+  const title=document.getElementById("cr-title").value||"New Change Request";
+  const prod=document.getElementById("cr-prod").value;
+  const impact=document.getElementById("cr-impact").value;
+  const reason=document.getElementById("cr-reason").value||"—";
+  const id="CR00"+(CHANGES.length+1);
+  CHANGES.unshift({id,title,production:prod,requestedBy:"Martin Hale",status:"Pending",date:new Date().toISOString().slice(0,10),impact,reason});
+  toggleNewCR();renderChanges();showToast("Change request submitted");
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+buildNav();
+renderDashboard();
+renderProductions();
+</script>
+</body>
+</html>

@@ -1,0 +1,1794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resource Requests — Whakaata Māori</title>
+<script src="https://res.cdn.office.net/teams-js/2.22.0/js/MicrosoftTeams.min.js"></script>
+<style>
+
+@import url('https://fonts.googleapis.com/css2?family=Work+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap');
+
+:root {
+  --bg:#E8E5E3; --s1:#DDD5D2; --s2:#d0c8c4; --s3:#c5bcb8;
+  --b1:#b8aeaa; --b2:#a09690;
+  --accent:#CD4325; --a2:#b33a1e;
+  --text:#221A19; --t2:#4a3530; --t3:#7a6560;
+  --danger:#E7221D; --ok:#007a55; --warn:#9a6200; --info:#0055cc;
+  --purple:#6a1f65;
+  --okBg:#e0f7ef; --warnBg:#fff8e1; --infoBg:#e6f0ff;
+  /* Teams colour */
+  --teams:#6264A7;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Work Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* ── MAIN APP ── */
+#app{display:flex;height:100vh}
+.app{display:flex;height:100vh}
+.sidebar{width:234px;min-width:234px;background:#fff;border-right:1px solid var(--b1);display:flex;flex-direction:column;overflow-y:auto}
+.main{flex:1;overflow-y:auto;display:flex;flex-direction:column;min-width:0}
+
+/* ── SIDEBAR ── */
+.sb-logo{padding:18px 16px 14px;border-bottom:1px solid var(--b1)}
+.sb-eyebrow{font-size:9px;color:var(--t3);letter-spacing:.18em;text-transform:uppercase;margin-bottom:4px}
+.sb-title{font-size:19px;font-weight:800;line-height:1.2;color:var(--text)}
+.sb-section{padding:12px 10px 4px}
+.sb-lbl{font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--t3);padding:0 8px;margin-bottom:5px}
+.sb-btn{display:flex;align-items:center;gap:9px;width:100%;padding:8px 10px;border-radius:7px;border:none;background:transparent;color:var(--t2);font-family:'Work Sans',sans-serif;font-size:13px;cursor:pointer;transition:all .15s;text-align:left}
+.sb-btn:hover{background:var(--s2);color:var(--text)}
+.sb-btn.on{background:var(--accent);color:#fff;font-weight:600}
+.sb-btn .ico{font-size:14px;width:18px;text-align:center;flex-shrink:0}
+.sb-num{margin-left:auto;font-size:9px;background:var(--s2);color:var(--t3);padding:1px 7px;border-radius:10px}
+.sb-btn.on .sb-num{background:rgba(255,255,255,.25);color:#fff}
+.sb-div{height:1px;background:var(--b1);margin:6px 10px}
+.user-wrap{margin-top:auto;padding:12px;border-top:1px solid var(--b1);background:#fff}
+.user-row{display:flex;align-items:center;gap:10px}
+.user-avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;flex-shrink:0}
+.user-name{font-size:13px;font-weight:600;line-height:1.2}
+.user-role{font-size:10px;color:var(--t3)}
+.signout-btn{margin-top:8px;width:100%;padding:6px;border-radius:6px;border:1px solid var(--b1);background:transparent;color:var(--t3);font-family:'Work Sans',sans-serif;font-size:11px;cursor:pointer;transition:all .15s}
+.signout-btn:hover{background:var(--s1);color:var(--text)}
+
+/* ── TOPBAR ── */
+.topbar{background:#fff;border-bottom:1px solid var(--b1);padding:14px 24px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:20}
+.topbar-title{font-size:20px;font-weight:700;flex:1}
+.content{padding:22px;flex:1;overflow-y:auto}
+
+
+
+/* ── DEMO SWITCHER ── */
+.demo-switcher{border-top:1px solid var(--b1);padding:12px 10px 16px;margin-top:auto}
+.dsw-lbl{font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--t3);padding:0 8px;margin-bottom:8px}
+.dsw-item{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;cursor:pointer;transition:background .15s;border:2px solid transparent}
+.dsw-item:hover{background:var(--s2)}
+.dsw-item.on{background:var(--s2);border-color:var(--b2)}
+.dsw-av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0}
+.dsw-name{font-size:12px;font-weight:600;color:var(--text);line-height:1.2}
+.dsw-role{font-size:10px;color:var(--t3)}
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:8px;border:none;font-family:'Work Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;white-space:nowrap}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:var(--a2)}
+.btn-ghost{background:#fff;color:var(--t2);border:1px solid var(--b1)}.btn-ghost:hover{border-color:var(--b2);background:var(--s1)}
+.btn-ok{background:var(--okBg);color:var(--ok);border:1px solid #b2e8d4}
+.btn-danger{background:rgba(231,34,29,.08);color:var(--danger);border:1px solid rgba(231,34,29,.2)}
+.btn-warn{background:var(--warnBg);color:var(--warn);border:1px solid #f5d68a}
+.btn-info{background:var(--infoBg);color:var(--info);border:1px solid #b3d0ff}
+.btn-sm{padding:7px 14px;font-size:12px}
+.btn-xs{padding:3px 8px;font-size:10px;border-radius:5px}
+
+/* ── MY REQUESTS BANNER (requestor) ── */
+.my-banner{background:linear-gradient(135deg,rgba(205,67,37,.08),rgba(205,67,37,.03));border:1px solid rgba(205,67,37,.2);border-radius:12px;padding:16px 20px;margin-bottom:22px;display:flex;align-items:center;gap:14px}
+.my-banner-icon{font-size:28px}
+.my-banner-text h3{font-size:15px;font-weight:700;margin-bottom:2px}
+.my-banner-text p{font-size:12px;color:var(--t3)}
+.my-banner-action{margin-left:auto}
+
+/* ── PILLS ── */
+.pill{font-size:8px;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:20px;flex-shrink:0;white-space:nowrap;font-weight:600}
+.p-new{background:rgba(0,85,204,.1);color:var(--info)}
+.p-inprogress{background:rgba(205,67,37,.1);color:var(--accent)}
+.p-completed{background:var(--okBg);color:var(--ok)}
+.p-onhold{background:var(--warnBg);color:var(--warn)}
+.p-rejected{background:rgba(231,34,29,.1);color:var(--danger)}
+.p-approval{background:rgba(217,119,6,.12);color:#b45309;border:1px solid rgba(217,119,6,.3)}
+.p-new-staff{background:rgba(106,31,101,.1);color:var(--purple)}
+.p-phone{background:rgba(0,123,171,.1);color:#007bab}
+.p-software{background:rgba(0,85,204,.1);color:var(--info)}
+.p-access{background:rgba(0,122,85,.1);color:var(--ok)}
+.p-mixed{background:rgba(100,100,100,.1);color:var(--t2)}
+
+/* ── TABLE ── */
+.tbl-wrap{background:#fff;border:1px solid var(--b1);border-radius:12px;overflow:hidden}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{text-align:left;padding:10px 14px;font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:var(--t3);border-bottom:1px solid var(--b1);background:var(--s2);white-space:nowrap}
+.tbl td{padding:10px 14px;border-bottom:1px solid var(--b1);font-size:12px;vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:var(--s1);cursor:pointer}
+.tbl .name{font-weight:600;font-size:13px;color:var(--text)}
+.tbl .meta{font-size:10px;color:var(--t3);margin-top:2px}
+.res-tag{font-size:9px;background:var(--s2);color:var(--t2);padding:2px 6px;border-radius:4px;font-weight:500;display:inline-block;margin:1px}
+.resource-tags{margin-top:3px}
+
+/* ── MINI PROGRESS (table row) ── */
+.mini-progress{display:flex;gap:2px;margin-top:4px}
+.mp-dot{width:8px;height:8px;border-radius:50%;background:var(--b1)}
+.mp-dot.done{background:var(--ok)}
+.mp-dot.active{background:var(--accent)}
+
+/* ── DETAIL VIEW ── */
+.detail-wrap{max-width:940px}
+.back-btn{display:inline-flex;align-items:center;gap:6px;color:var(--t3);font-size:12px;background:none;border:none;cursor:pointer;padding:0;margin-bottom:16px;font-family:'Work Sans',sans-serif}
+.back-btn:hover{color:var(--accent)}
+.d-header{background:#fff;border:1px solid var(--b1);border-radius:12px;padding:20px 24px;margin-bottom:14px}
+.d-title{font-size:22px;font-weight:800;margin-bottom:4px}
+.d-sub{font-size:12px;color:var(--t3)}
+.d-meta-row{display:flex;gap:20px;margin-top:14px;flex-wrap:wrap}
+.d-meta-item{display:flex;flex-direction:column;gap:2px}
+.d-meta-lbl{font-size:8px;text-transform:uppercase;letter-spacing:.12em;color:var(--t3)}
+.d-meta-val{font-size:13px;font-weight:600}
+.d-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.dept-badge{display:inline-block;font-size:9px;background:rgba(205,67,37,.1);color:var(--accent);padding:2px 8px;border-radius:4px;font-weight:600}
+
+/* ── FORM SECTIONS ── */
+.fsec{background:#fff;border:1px solid var(--b1);border-radius:11px;margin-bottom:12px;overflow:hidden}
+.fsec-head{padding:11px 18px;background:var(--s2);border-bottom:1px solid var(--b1);display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
+.fsec-head h3{font-size:9px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);flex:1}
+.fsec-toggle{color:var(--t3);transition:transform .2s;font-size:11px}
+.fsec-toggle.open{transform:rotate(90deg)}
+.fsec-body{padding:18px}
+.fsec-body.hidden{display:none}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fgrid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.span2{grid-column:span 2}.span3{grid-column:span 3}
+.field{display:flex;flex-direction:column;gap:5px}
+label.lbl{font-size:9px;font-weight:400;color:var(--t3);text-transform:uppercase;letter-spacing:.1em}
+input[type=text],input[type=date],input[type=email],input[type=tel],select,textarea{
+  background:#fff;border:1px solid var(--b1);border-radius:7px;padding:8px 11px;
+  color:var(--text);font-family:'Work Sans',sans-serif;font-size:13px;outline:none;
+  transition:border-color .15s;width:100%
+}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+input[readonly],textarea[readonly]{background:var(--s2);color:var(--t2);cursor:default}
+textarea{resize:vertical;min-height:72px}
+.chk-group{display:flex;flex-direction:column;gap:6px}
+.chk-item{display:flex;align-items:center;gap:9px;padding:7px 11px;background:var(--bg);border:1px solid var(--b1);border-radius:7px;cursor:pointer}
+.chk-item.on{border-color:rgba(205,67,37,.4);background:rgba(205,67,37,.04)}
+.chk-item input[type=checkbox]{width:13px;height:13px;accent-color:var(--accent);cursor:pointer;flex-shrink:0}
+.chk-item label{font-size:12px;color:var(--t2);cursor:pointer;flex:1}
+.chk-item.on label{color:var(--text)}
+.section-notice{display:flex;align-items:center;gap:8px;padding:9px 13px;border-radius:7px;font-size:12px;margin-bottom:14px}
+.notice-info{background:var(--infoBg);border:1px solid #b3d0ff;color:var(--info)}
+.notice-warn{background:var(--warnBg);border:1px solid #f5d68a;color:var(--warn)}
+
+/* ── STEPPER (admin controls) ── */
+.stepper{display:flex;margin-bottom:12px;flex-wrap:wrap;gap:2px}
+.step{display:flex;align-items:center;gap:5px;padding:7px 14px;font-size:11px;font-weight:600;border:1px solid var(--b1);background:#fff;cursor:pointer;transition:all .15s;white-space:nowrap;border-radius:6px}
+.step:hover{background:var(--s1)}
+.step.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.step.done{background:var(--okBg);color:var(--ok);border-color:#b2e8d4}
+.step-dot{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.6}
+
+/* ── PROCESSING CHECKLIST ── */
+.signer-row{display:flex;align-items:center;gap:12px;padding:9px 14px;border-radius:8px;background:var(--bg);border:1px solid var(--b1);margin-bottom:7px}
+.signer-row:last-child{margin-bottom:0}
+.signer-name{flex:1;font-size:13px;font-weight:500}
+.sign-ok{color:var(--ok);font-weight:600;font-size:10px}
+.sign-wait{color:var(--t3);font-size:10px}
+
+/* ── NOTES ── */
+.note-thread{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.note{padding:10px 14px;border-radius:8px;background:var(--bg);border:1px solid var(--b1)}
+.note.system{background:var(--infoBg);border-color:#b3d0ff}
+.note-meta{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.note-author{font-size:12px;font-weight:600}
+.note-time{font-size:9px;color:var(--t3)}
+.note-text{font-size:12px;color:var(--t2);line-height:1.5}
+.note-compose{display:flex;gap:8px;margin-top:8px}
+.note-compose textarea{flex:1;min-height:50px}
+
+/* ── SOFTWARE PICKER ── */
+.sw-picker{border:1px solid var(--b1);border-radius:8px;overflow:hidden;background:#fff}
+.sw-picker-search{padding:8px 10px;border-bottom:1px solid var(--b1);display:flex;align-items:center;gap:8px}
+.sw-picker-search input{border:none;outline:none;font-family:'Work Sans',sans-serif;font-size:12px;flex:1;color:var(--text);background:transparent}
+.sw-picker-list{max-height:210px;overflow-y:auto}
+.sw-item{display:flex;align-items:center;gap:10px;padding:7px 12px;cursor:pointer;transition:background .1s;border-bottom:1px solid var(--b1)}
+.sw-item:last-child{border-bottom:none}
+.sw-item:hover{background:var(--s1)}
+.sw-item.on{background:rgba(205,67,37,.05)}
+.sw-item input[type=checkbox]{width:13px;height:13px;accent-color:var(--accent);flex-shrink:0;cursor:pointer}
+.sw-item label{font-size:12px;color:var(--t2);cursor:pointer;flex:1;line-height:1.3}
+.sw-item.on label{color:var(--text);font-weight:500}
+.sw-item.special{background:var(--warnBg)}
+.sw-item.special label{color:var(--warn);font-style:italic}
+.sw-selected-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;min-height:22px}
+.sw-tag{display:inline-flex;align-items:center;gap:4px;background:rgba(205,67,37,.1);color:var(--accent);border:1px solid rgba(205,67,37,.25);border-radius:5px;padding:3px 8px;font-size:11px;font-weight:500}
+.sw-tag button{background:none;border:none;color:var(--accent);cursor:pointer;font-size:13px;line-height:1;padding:0;opacity:.6}
+.sw-tag button:hover{opacity:1}
+.sw-empty-tag{font-size:11px;color:var(--t3);padding:3px 0}
+.sw-picker-footer{padding:5px 10px;background:var(--s2);border-top:1px solid var(--b1);font-size:10px;color:var(--t3);display:flex;align-items:center;justify-content:space-between}
+.sw-notice{font-size:10px;color:var(--warn);margin-top:5px;display:flex;align-items:center;gap:5px}
+
+/* ── FILTER BAR ── */
+.filter-bar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+.fi{background:#fff;border:1px solid var(--b1);border-radius:7px;padding:8px 12px;color:var(--text);font-family:'Work Sans',sans-serif;font-size:12px;outline:none;flex:1;min-width:140px}
+.fi:focus{border-color:var(--accent)}
+select.fi{flex:0;min-width:0}
+.filter-count{font-size:11px;color:var(--t3);white-space:nowrap;margin-left:auto}
+
+/* ── MODAL ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:100;align-items:center;justify-content:center}
+.overlay.open{display:flex}
+.modal{background:#fff;border:1px solid var(--b1);border-radius:14px;padding:24px;max-width:560px;width:92%;max-height:85vh;overflow-y:auto}
+.modal h3{font-size:17px;font-weight:700;margin-bottom:14px}
+.modal-foot{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;padding-top:14px;border-top:1px solid var(--b1)}
+
+/* ── TOAST ── */
+.toasts{position:fixed;bottom:20px;right:20px;z-index:200;display:flex;flex-direction:column;gap:6px}
+.toast{background:#fff;border:1px solid var(--b1);border-radius:9px;padding:10px 14px;font-size:12px;display:flex;align-items:center;gap:8px;animation:toastIn .2s ease;max-width:300px;box-shadow:0 4px 14px rgba(0,0,0,.1)}
+.toast.ok{border-color:rgba(0,122,85,.3)}.toast.err{border-color:rgba(231,34,29,.3)}
+@keyframes toastIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* ── EMPTY ── */
+.empty{text-align:center;padding:60px 20px;color:var(--t3)}
+.empty .ico{font-size:36px;margin-bottom:12px}
+.empty h3{font-size:14px;color:var(--t2);margin-bottom:5px}
+.empty p{font-size:11px}
+
+/* ── NEW FORM ── */
+.new-form-wrap{max-width:780px}
+
+/* ── TEAMS HEADER HINT ── */
+.teams-banner{background:var(--teams);color:#fff;padding:8px 16px;font-size:11px;display:none;align-items:center;gap:8px}
+.teams-banner.show{display:flex}
+
+
+/* ── HEADSHOT ── */
+.headshot-zone{border:2px dashed var(--b2);border-radius:10px;padding:22px 16px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s;background:var(--bg)}
+.headshot-zone:hover{border-color:var(--accent);background:rgba(205,67,37,.03)}
+.headshot-zone.uploaded{border-style:solid;border-color:var(--ok);background:var(--okBg)}
+.headshot-zone.req-error{border-color:var(--danger)!important;background:rgba(231,34,29,.04)}
+#headshotPreview{width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid var(--ok);display:none;margin:0 auto 8px}
+.hs-icon{font-size:36px;margin-bottom:6px}
+.hs-hint{font-size:12px;color:var(--t3);line-height:1.5}
+.hs-hint strong{display:block;color:var(--text);font-size:13px;margin-bottom:2px}
+.hs-fname{font-size:11px;color:var(--ok);font-weight:600;margin-top:5px;display:none}
+.hs-req-note{display:flex;gap:8px;padding:10px 13px;background:rgba(205,67,37,.07);border:1px solid rgba(205,67,37,.25);border-radius:8px;font-size:12px;color:var(--accent);margin-bottom:12px;line-height:1.4}
+.hs-err{font-size:11px;color:var(--danger);font-weight:600;margin-top:5px;display:none}
+/* ── ROLE LOOKUP ── */
+.role-en-wrap{position:relative}
+.role-en-wrap input{padding-right:90px}
+.lookup-btn{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:var(--accent);color:#fff;border:none;border-radius:5px;padding:4px 10px;font-size:10px;font-weight:700;cursor:pointer;font-family:'Work Sans',sans-serif;transition:background .15s}
+.lookup-btn:hover{background:var(--a2)}
+.auto-badge{font-size:9px;background:var(--okBg);color:var(--ok);border:1px solid #b2e8d4;padding:2px 7px;border-radius:10px;margin-left:5px;vertical-align:middle;display:none}
+.no-match{font-size:10px;color:var(--warn);margin-top:4px;display:none}
+
+/* ── REQUEST CARDS (OPS-style) ── */
+.stat-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:22px}
+.stat-card{background:#fff;border:2px solid var(--b1);border-radius:10px;padding:22px 20px;cursor:pointer;transition:border-color .15s,background .15s;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.stat-card:hover{border-color:var(--b2);background:var(--s1)}
+.stat-lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--t3);margin-bottom:10px}
+.stat-val{font-size:54px;font-weight:800;line-height:1;letter-spacing:-.02em}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-bottom:8px}
+.card{background:#fff;border:1px solid var(--b1);border-radius:11px;padding:16px;cursor:pointer;transition:all .15s;position:relative;overflow:hidden}
+.card:hover{border-color:var(--b2);background:var(--s1);transform:translateY(-1px)}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--t3)}
+.card.c-new::before{background:var(--info)}
+.card.c-approval::before{background:#b45309}
+.card.c-progress::before{background:var(--accent)}
+.card.c-hold::before{background:var(--warn)}
+.card.c-completed::before{background:var(--ok)}
+.card.c-rejected::before{background:var(--danger)}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px}
+.card-title{font-size:13px;font-weight:700;line-height:1.3;flex:1}
+.card-dept{font-size:11px;color:var(--t2);margin-bottom:3px}
+.card-meta{font-size:10px;color:var(--t3)}
+.card-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:9px;border-top:1px solid var(--b1)}
+.section-label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--t2);margin:20px 0 10px;display:flex;align-items:center;gap:10px}
+.section-label span{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;border-radius:10px;font-size:10px;padding:0 6px;font-weight:800}
+.dash-search{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+
+
+/* ── PROGRESS TRACKER ── */
+.pt{background:#fff;border:1px solid var(--b1);border-radius:12px;padding:18px 22px 16px;margin-bottom:14px}
+.pt-title{font-size:9px;text-transform:uppercase;letter-spacing:.15em;color:var(--t3);margin-bottom:20px}
+
+/* ── Linear step bar ── */
+.pt-bar{display:flex;align-items:flex-start}
+.pt-step{display:flex;flex-direction:column;align-items:center;gap:5px;flex-shrink:0;width:60px}
+.pt-dot{width:32px;height:32px;border-radius:50%;border:2px solid var(--b1);background:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;transition:all .2s;flex-shrink:0}
+.pt-dot.done{background:var(--ok);border-color:var(--ok)}
+.pt-dot.active{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 3px rgba(205,67,37,.15)}
+.pt-dot.hold{background:#d97706;border-color:#d97706}
+.pt-dot.rej{background:var(--danger);border-color:var(--danger)}
+.pt-dot.click{cursor:pointer}.pt-dot.click:hover{transform:scale(1.1)}
+.pt-step-lbl{font-size:9px;font-weight:700;text-align:center;color:var(--t3);line-height:1.3;text-transform:uppercase;letter-spacing:.04em;max-width:60px}
+.pt-step-lbl.done{color:var(--ok)}.pt-step-lbl.active{color:var(--accent)}
+.pt-conn{flex:1;height:2px;background:var(--b1);margin-top:15px;transition:background .2s;min-width:16px}
+.pt-conn.done{background:var(--ok)}
+
+/* ── Provisioning sub-panel ── */
+.pt-prov{margin-top:14px;padding:10px 14px;background:var(--s1);border-radius:8px;display:flex;gap:0;border:1px solid var(--b1)}
+.pt-prov-item{flex:1;display:flex;align-items:center;gap:10px;padding:4px 8px}
+.pt-prov-item+.pt-prov-item{border-left:1px solid var(--b1)}
+.pt-prov-icon{font-size:18px;flex-shrink:0}
+.pt-prov-icon.na{opacity:.35}
+.pt-prov-body{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pt-prov-name{font-size:11px;font-weight:700;color:var(--t2)}
+.pt-prov-name.na{color:var(--t3);font-style:italic;font-weight:400}
+.pt-prov-status{font-size:10px;color:var(--t3)}
+.pt-prov-status.done{color:var(--ok);font-weight:600}
+.pt-prov-status.active{color:var(--accent);font-weight:600}
+.pt-prov-badge{font-size:8px;background:var(--s2);color:var(--t2);padding:1px 5px;border-radius:3px;white-space:nowrap;display:inline-block;margin-top:1px}
+.pt-prov-item.click{cursor:pointer;border-radius:6px;transition:background .15s}
+.pt-prov-item.click:hover{background:rgba(205,67,37,.06)}
+
+/* ── Status bar ── */
+.pt-eta{font-size:11px;color:var(--t3);margin-top:12px;padding-top:10px;border-top:1px solid var(--b1)}
+
+/* Mini card dots */
+.mp-dot{width:7px;height:7px;border-radius:50%;background:var(--b1);display:inline-block}
+.mp-dot.done{background:var(--ok)}.mp-dot.it-done{background:var(--ok)}
+.mp-dot.it-act{background:var(--accent)}.mp-dot.fac-done{background:#117a65}.mp-dot.fac-act{background:#d97706}
+</style>
+</head>
+<body>
+
+<div id="app" class="app">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-logo" onclick="nav('dashboard')" style="cursor:pointer" title="Go to Dashboard">
+    <img src="data:image/png;base64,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" alt="Whakaata Māori" style="width:100%;max-width:160px;display:block;margin-bottom:8px;">
+    <div class="sb-eyebrow">Whakaata Māori</div>
+    <div class="sb-title">Resource<br>Requests</div>
+  </div>
+  <div class="sb-section">
+    <div class="sb-lbl">Navigation</div>
+    <button class="sb-btn on" id="sb-dashboard" onclick="nav('dashboard')"><span class="ico">📊</span>Dashboard</button>
+    <button class="sb-btn" id="sb-requests" onclick="nav('requests')"><span class="ico">📋</span><span id="sb-req-lbl">All Requests</span><span class="sb-num" id="n-all">0</span></button>
+    <button class="sb-btn" id="sb-new" onclick="nav('new')"><span class="ico">➕</span>New Request</button>
+    <button class="sb-btn" id="sb-approval" onclick="filterNav('status','Needs Approval')"><span class="ico">🔔</span>Needs Approval<span class="sb-num" id="n-approval">0</span></button>
+  </div>
+  <div class="sb-div" id="sb-admin-div"></div>
+  <div class="sb-section" id="sb-admin-section">
+    <div class="sb-lbl">By Status</div>
+    <button class="sb-btn" onclick="filterNav('status','In Progress')"><span class="ico">⚙️</span>In Progress<span class="sb-num" id="n-prog">0</span></button>
+    <button class="sb-btn" onclick="filterNav('status','Completed')"><span class="ico">✅</span>Completed<span class="sb-num" id="n-comp">0</span></button>
+    <button class="sb-btn" onclick="filterNav('status','On Hold')"><span class="ico">⏸</span>On Hold<span class="sb-num" id="n-hold">0</span></button>
+    <div class="sb-div"></div>
+    <div class="sb-lbl">By Type</div>
+    <button class="sb-btn" onclick="filterNav('type','New Staff')"><span class="ico">👤</span>New Staff<span class="sb-num" id="n-ns">0</span></button>
+    <button class="sb-btn" onclick="filterNav('type','Phone')"><span class="ico">📱</span>Phone<span class="sb-num" id="n-ph">0</span></button>
+    <button class="sb-btn" onclick="filterNav('type','Software')"><span class="ico">💻</span>Software<span class="sb-num" id="n-sw">0</span></button>
+    <button class="sb-btn" onclick="filterNav('type','Access Card')"><span class="ico">🪪</span>Access Card<span class="sb-num" id="n-ac">0</span></button>
+  </div>
+  <div class="demo-switcher">
+    <div class="dsw-lbl">Preview As</div>
+    <div class="dsw-item on" id="dsw-manager" onclick="switchRole('provider','SC','Samuel Clark','IT Provider','#CD4325','dsw-manager')"><div class="dsw-av" style="background:#CD4325">SC</div><div><div class="dsw-name">Samuel Clark</div><div class="dsw-role">IT Provider</div></div></div>
+    <div class="dsw-item" id="dsw-req1" onclick="switchRole('requestor','NB','Ngatapa Black','Content · Pāpāhō','#007bab','dsw-req1')"><div class="dsw-av" style="background:#007bab">NB</div><div><div class="dsw-name">Ngatapa Black</div><div class="dsw-role">Requestor</div></div></div>
+    <div class="dsw-item" id="dsw-req2" onclick="switchRole('requestor','DT','Delaney Timo-Booth','Content · Pāpāhō','#007a55','dsw-req2')"><div class="dsw-av" style="background:#007a55">DT</div><div><div class="dsw-name">Delaney Timo-Booth</div><div class="dsw-role">Requestor</div></div></div>
+    <div class="dsw-item" id="dsw-apr1" onclick="switchRole('approver','MH','Martin Hale','Approver · Facilities','#1a5276','dsw-apr1')"><div class="dsw-av" style="background:#1a5276">MH</div><div><div class="dsw-name">Martin Hale</div><div class="dsw-role">Approver · Facilities</div></div></div>
+    <div class="dsw-item" id="dsw-apr2" onclick="switchRole('approver','AM','Andrew McNaughton','Hangarau · Approver','#117a65','dsw-apr2')"><div class="dsw-av" style="background:#117a65">AM</div><div><div class="dsw-name">Andrew McNaughton</div><div class="dsw-role">Hangarau Approver</div></div></div>
+    <div class="dsw-item" id="dsw-apr3" onclick="switchRole('approver','GM','Gerald Masters','Hangarau · Approver','#5d4037','dsw-apr3')"><div class="dsw-av" style="background:#5d4037">GM</div><div><div class="dsw-name">Gerald Masters</div><div class="dsw-role">Hangarau Approver</div></div></div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div id="topbarTitle" class="topbar-title">Dashboard</div>
+    <div style="display:flex;gap:8px;align-items:center" id="topbarActions">
+      <button class="btn btn-primary btn-sm" onclick="nav('new')">＋ New Request</button>
+    </div>
+  </div>
+  <div class="content" id="mainContent"></div>
+</main>
+</div>
+
+<!-- MODAL: Status Change -->
+<div class="overlay" id="statusModal">
+  <div class="modal">
+    <h3>Update Request Status</h3>
+    <div class="field" style="margin-bottom:14px">
+      <label class="lbl">Stage</label>
+      <select id="statusModalStage">
+        <option value="1">1 — Submitted</option>
+        <option value="2">2 — Under Review</option>
+        <option value="3">3 — IT Provisioning</option>
+        <option value="4">4 — Configuration & Setup</option>
+        <option value="5">5 — Complete</option>
+      </select>
+    </div>
+    <div class="field" style="margin-bottom:14px">
+      <label class="lbl">Status</label>
+      <select id="statusModalVal">
+        <option>New</option>
+        <option>Needs Approval</option>
+        <option>In Progress</option>
+        <option>On Hold</option>
+        <option>Completed</option>
+        <option>Rejected</option>
+      </select>
+    </div>
+    <div class="field">
+      <label class="lbl">Note for requestor (optional)</label>
+      <textarea id="statusModalNote" placeholder="This note will be visible to the requestor…"></textarea>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('statusModal')">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="confirmStatusChange()">Save Update</button>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+
+<script>
+
+// M36
+
+// M365/Teams: auth handled by Teams SSO upstream.
+// Production: read user from microsoftTeams.app.getContext(), map AAD groups to role.
+try{microsoftTeams.app.initialize().then(()=>{microsoftTeams.app.getContext().then(()=>{});}). catch(()=>{});}catch(e){}
+
+const ROLE_MAP={'Broadcast Team Lead':'Kaiārahi Tira Tuku Pāpāho','Scheduling Team Lead':'Kaiārahi Raupapa Hōtaka','Broadcast Operator':'Kaituku Pāpāho','Caretaker':'Kaitiaki','Executive Support - Reception & Administration':'Taituarā Kaihautū - Kaiāwhina Whakahaere','Executive Support – Travel, Events, Diary':'Taituarā Kaihautū - Kaiwhakarite Haereere, Taiopenga me te Rātaka','Commissioning & Content Delivery Coordinator':'Kairuruku Kōmihana','Content Commissioner':'Kaikōmihana Huapāho','Craft Editor':'Ētita Huapāho','Graphic Designer':'Kaihoahoa Whakanikoniko','Graphics Designer':'Kaihoahoa Whakanikoniko','Videographer':'Kaihopu Āhua','Multimedia Journalist':'Kaikawepūrongo','Multimedia Journalist – Wellington':'Kaikawepūrongo ki Te Whanganui-a-Tara','Senior Multimedia Journalist':'Kaikawepūrongo Mātāmua','Creative Director – Platform Creative':'Ringatohu Auaha','Graphics Lead':'Kaiārahi Whakanikoniko','Multiplatform Content Creator':'Kaihanga Hua Paepāhorau','Multiplatform Producer':'Kaiwhakaputa Hua Paepāhorau','Platforms Creative Coordinator':'Kairuruku Rauhī Huapāho Auaha','Production Manager':'Kaiwhakahaere Pāpāho','Accounts Payable officer':'Kaiutu Nama','Assistant Accountant':'Kaiāwhina Tiaki Pūtea','Financial Accountant':'Kaitiaki Pūtea','Content Partnerships & Rights Lead':'Kaiārahi Rangapū Mahitahi Huapāho','Platforms Editorial Manager':'Kaiwhakahaere Rauhī Paepāho','Research & Insights Manager':'Kaiwhakahaere Rangahau','Brand, Marketing & Promotions Lead':'Kaiārahi Whakatairanga Waitohu','Publicist':'Kaituhi Pānui Pāpāho','Sales & Content Integration Lead':'Kaihokohoko Huapāho','Social Media Manager':'Kaiwhakahaere Pāhopori','Communication & Engagement Lead':'Kaiārahi Whakapā','Commissioning & Development Manager':'Kaiwhakahaere Kōmihana','Executive Producer – Live & Creative':'Kaiwhakaputa Pāpāho Mataora','Contracts & Funding Officer':'Kaiwhakarite Kirimana','Broadcast Operations Manager':'Kaiwhakahaere Ratonga Pāho','Post & Media Manager':'Kaiwhakahaere Mahi Whakaputa Takamuri','Craft Services Manager':'Kaiwhakahaere Ratonga Huapāho','Technical Director':'Ringatohu Hangarau','Technical Services Manager':'Kaiwhakahaere Ratonga Hangarau','Reo & Tikanga Business Partner':'Kaiārahi Reo me te Tikanga','Reo & Tikanga Development Advisor':'Kaiārahi Kaupapa Whakapakari Reo me te Tikanga','Reo & Tikanga Support':'Kaitautoko Reo me te Tikanga','Reo & Tikanga Support Team Leader':'Kaiārahi Ratonga Reo me te Tikanga','BMS Project Manager':'Kaiwhakahaere Pūnaha Pāho','IT Services Manager':'Kaiwhakahaere Ratonga Hangarau','Product Owner':'Kaitiaki Pae Tāhono','Technology Delivery Manager':'Kaiwhakahaere Tukunga Hangarau','IT Support Engineer':'Kaitautoko Hangarau','Network & Systems Engineer':'Kaiwhakatikatika Whatunga me ngā Pūnaha','Senior IT Support Engineer':'Kaihāpai Hangarau Mātāmua','Systems & Security Administrator':'Kaiwhakarite Pūnaha me te Haumaru Hangarau','Director of Content & Audience Engagement':'Kaiurungi Pāpāho','Director of Finance':'Kaiurungi Ahumoni','Director of Technology, Operations & Strategy':'Kaiurungi Whakahaere Hangarau','WITBN Project Co-ordinator':'Kairuruku WITBN','Contracts & Funding Lead':'Kaiārahi Kirimana','Finance Business Partner':'Hoa Hāpai Ahumoni','Financial Controller':'Kaiwhakahaere Pūtea','Head of Legal, Contract & Editorial Standards':'Tumu Ture','Head of Audience, Strategy & Insights':'Tumu Rangahau Rautaki Pāpāho','Head of Brand, Marketing & Sales':'Tumu Whakatairanga Waitohu','Head of Content':'Tumu Pāpāho','News & Current Affairs Editor':'Tumu Kawepūrongo','Head of Communication & Engagement':'Tumu Whakapā','Head of Reo & Tikanga':'Tumu Reo me te Tikanga','People & Capability Manager':'Kaiwhakahaere Pūmanawa Tangata','Senior Advisor':'Kaitohutohu Mātāmua','Chief Advisor':'Kaitohutohu Matua','Head of Media & Broadcast':'Tumu Tuku Pāpāho','Head of Operations & Planning':'Tumu Whakahaere Ratonga Hangarau','Head of Technology & Platforms':'Tumu Hangarau Paepāho','Strategy & Planning Lead':'Kaiārahi Whakatakoto Rautaki','Deputy Editor':'Ētita Kawepūrongo Tuarua','Multimedia Producer':'Kaiwhakaputa Rongorau','News Platform Manager':'Kaiwhakahaere Paepāho Kawepūrongo','Planning & Partnership Manager':'Kaiwhakahaere Rangapū Mahitahi','Platform Curator':'Kairauhī Pūrongo','People & Capability Advisor':'Mātanga Hāpai Pūmanawa Tangata','People & Capability Business Partner':'Hoa Hāpai Pūmanawa Tangata','Planning & Partnership Coordinator':'Kairuruku Rangapū Mahitahi','Platforms Editorial Coordinator':'Kairuruku Hua Paepāho','Audio Engineer':'Kaiwhakarite Oro','Media Xchange Operator':'Kaiarotake Huapāho','Online Editor':'Ētita Tuihono Whakaoti','Developer':'Kaihanga Pūmanawa Hangarau','Product Analyst':'Kaitātari Pae Tāhono','Senior Developer':'Kaihanga Pūmanawa Hangarau Mātāmua','Technical lead':'Kaiārahi Hangarau','Data & Insights Analyst':'Kaitātari Raraunga','Scheduler':'Kairaupapa Hōtaka','Social Media Coordinator':'Kairuruku Pāhopori','Social Media Coordinator - News':'Kairuruku Pāhopori Kawepūrongo','Business Planning & Transformation Analyst':'Kaitātari Mahere Pakihi','Senior Technical Operator':'Kaiwhakahaere Hangarau Mātāmua','Technical Operator':'Kaiwhakarite Hangarau','Solutions Engineer':'Kaiwhakatikatika Hangarau','Technical Business Analyst':'Kaitātari Hangarau','Technology Assurance Engineer':'Kaihāpai Pūhanga Hangarau','Digital Content Services Specialist':'Mātanga Ratonga Matihiko','Intermediate Media Operator':'Kaiwhakahaere Pāpāho Mātāwaenga','Senior Media Operator':'Kaiwhakahaere Pāpāho Mātāmua','Senior Graphic Designer':'Kaiwhakanikoniko Mātāmua','Library & Archive Team Leader':'Kaiārahi Pūranga Rokiroki','Media Operator':'Kaiwhakahaere Pāpāho','Studio Operations Team Leader':'Kaiārahi Whakahaere Taiwhanga','Head of Media Services':'Tumu Ratonga Pāho','Junior Technology Support Engineer':'Kaitautoko Hangarau Mātāmuri','Technology Support Engineer':'Kaitautoko Hangarau','Technology Support Team Leader':'Kaiārahi Tautoko Hangarau','Head of Platforms and Infrastructure':'Tumu Pae Tūāhanga','Publicity Team Leader':'Kaiārahi Pānui Pāpāho','Creative Producer Team Lead':'Kaiārahi Waihanga Whakatairanga','Social Media Loader':'Kaituku Pāhopori','Creative Producer':'Kaihautū Whakatairanga','Content Creator':'Kaiwaihanga Kaupapa','Head of Content Creation':'Tumu Waihanga Kaupapa','Content Creator - Digital':'Kaiwaihanga Kaupapa - Matihiko','Content Creation Coordinator':'Kairuruku Waihanga Hōtaka','Senior Scheduler':'Kaiārahi Raupapa Hōtaka','Reo Māori Content Commissioner':'Kaikōmihana Kaupapa Reo Māori','Corporate Communications Manager':'Pou Whakapā Rangatōpū','Head of Commercial Partnerships':'Tumu Kotuinga Arumoni','Communications Advisor':'Kaitohutohu Whakapā','Special Projects Lead':'Kaiwhakahaere Kaupapa Motuhake','Creative Lead':'Kaiārahi Waihanga Kaupapa','Head of People and Capability':'Tumu Pūmanawa Tangata','Finance Team Leader':'Kaiārahi Ranga Tahua','Contracts Manager':'Pou Kirimana','Senior Analyst':'Kaitātari Mātāmua','Director of Content':'Tāhuhu Kaupapa','Director of News and Current Affairs':'Tāhuhu Kawepūrongo','Chief Executive':'Tāhuhu Rangapū','Tikanga Advisor':'Kaiārahi Tikanga','Reo Advisor':'Kaiārahi Reo','Commissioner':'Kaikōmihana','Digital Producer':'Kaihautū Matihiko'};
+
+// ── Global state ──
+let currentUser = {role:'provider',initials:'SC',name:'Samuel Clark',roleLabel:'IT Provider',color:'#CD4325',key:'dsw-manager'};
+let currentView = 'dashboard';
+let activeRequestId = null;
+let filterState = {search:'',status:'',type:'',dept:''};
+let selectedSoftware = new Set();
+let statusModalTargetId = null;
+
+// ── Demo role switcher ──
+function switchRole(role,initials,name,roleLabel,color,key){
+  currentUser={role,initials,name,roleLabel,color,key};
+  document.querySelectorAll('.dsw-item').forEach(el=>el.classList.remove('on'));
+  document.getElementById(key)?.classList.add('on');
+  setupUI(); nav('dashboard');
+}
+
+// ── Role helpers ──
+function isRequestor(){return currentUser.role==='requestor';}
+
+// Approvers: one approval from any of these three is sufficient
+const APPROVERS = ['Martin Hale','Andrew McNaughton','Gerald Masters'];
+function isApprover(){return currentUser.role==='approver'||APPROVERS.includes(currentUser.name);}
+
+// Providers handle provisioning (IT, Facilities etc); some approvers are also providers
+const PROVIDERS = ['Samuel Clark','Martin Hale'];
+function isProvider(){return currentUser.role==='provider'||PROVIDERS.includes(currentUser.name);}
+
+// All non-requestors can view all, edit status, leave notes, approve
+function canViewAll(){return !isRequestor();}
+function canEdit(){return !isRequestor();}
+function canApprove(){return isApprover();}
+
+// Legacy stubs
+function isAdmin(){return isApprover()||isProvider();}
+function isHR(){return false;}
+function visibleRequests(){
+  if(canViewAll()) return requests;
+  return requests.filter(r=>r.submittedBy===currentUser.name);
+}
+function setupUI(){
+  const as=document.getElementById('sb-admin-section'),ad=document.getElementById('sb-admin-div');
+  if(as) as.style.display=canViewAll()?'':'none';
+  if(ad) ad.style.display=canViewAll()?'':'none';
+  const lbl=document.getElementById('sb-req-lbl');
+  if(lbl) lbl.textContent=isRequestor()?'My Requests':'All Requests';
+}
+
+// ── Te Reo role title lookup ──
+function initRoleSuggestions(){
+  const dl=document.getElementById('roleEnList'); if(!dl) return;
+  dl.innerHTML=Object.keys(ROLE_MAP).sort().map(k=>`<option value="${k}">`).join('');
+}
+function onRoleEnType(){
+  const b=document.getElementById('autoBadge'),nm=document.getElementById('roleNoMatch');
+  if(b)b.style.display='none'; if(nm)nm.style.display='none';
+}
+function lookupReo(){
+  const en=document.getElementById('f-roleEn')?.value?.trim();
+  const reoEl=document.getElementById('f-roleReo');
+  if(!en){toast('Enter an English role title first','err');return;}
+  const match=ROLE_MAP[en]||ROLE_MAP[Object.keys(ROLE_MAP).find(k=>k.toLowerCase()===en.toLowerCase())];
+  const b=document.getElementById('autoBadge'),nm=document.getElementById('roleNoMatch');
+  if(match){reoEl.value=match;if(b)b.style.display='inline';if(nm)nm.style.display='none';toast('✓ Te Reo title filled in');}
+  else{if(nm)nm.style.display='block';if(b)b.style.display='none';toast('No match — enter Te Reo manually','err');}
+}
+
+// ── Headshot upload ──
+function showHeadshot(show){
+  const sec=document.getElementById('headshotSection'); if(sec)sec.style.display=show?'block':'none';
+  if(!show)clearHeadshot();
+}
+function headshotPicked(inp){
+  const file=inp.files[0]; if(!file)return;
+  if(file.size>5*1024*1024){toast('File too large — max 5 MB','err');inp.value='';return;}
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const prev=document.getElementById('headshotPreview'),ph=document.getElementById('headshotPH'),
+          fn=document.getElementById('hsFname'),zone=document.getElementById('headshotZone'),err=document.getElementById('hsErr');
+    prev.src=e.target.result; prev.style.display='block';
+    if(ph)ph.style.display='none';
+    if(fn){fn.textContent='✓ '+file.name;fn.style.display='block';}
+    if(zone){zone.classList.add('uploaded');zone.classList.remove('req-error');}
+    if(err)err.style.display='none';
+  };
+  reader.readAsDataURL(file);
+}
+function clearHeadshot(){
+  const prev=document.getElementById('headshotPreview'),ph=document.getElementById('headshotPH'),
+        fn=document.getElementById('hsFname'),zone=document.getElementById('headshotZone'),inp=document.getElementById('headshotFile');
+  if(prev){prev.src='';prev.style.display='none';}
+  if(ph)ph.style.display='block'; if(fn)fn.style.display='none';
+  if(zone)zone.classList.remove('uploaded','req-error'); if(inp)inp.value='';
+}
+
+
+const DEPT_SHORT = {
+  'Toi Tangata (People, Language and Culture)':'Toi Tangata',
+  'Pāpāhō (Content and Audience Engagement)':'Pāpāhō',
+  'Whakahaere Hangarau (Technology & Operations)':'Hangarau',
+  'Tari Kaihautū (CE Office)':'CE Office',
+};
+
+const SOFTWARE_OPTIONS = [
+  {id:'none',       label:'None',                                                          special:true},
+  {id:'mirror',     label:'Mirror other user settings',                                    special:true},
+  {id:'inews',      label:'iNews',                                                         cat:'Newsroom'},
+  {id:'arcxp',      label:'ArcXP',                                                         cat:'Newsroom'},
+  {id:'stratus',    label:'Stratus',                                                        cat:'Newsroom'},
+  {id:'edius',      label:'Edius',                                                          cat:'Production'},
+  {id:'whatson',    label:'WhatsOn',                                                        cat:'Broadcast'},
+  {id:'greentree',  label:'GreenTree',                                                      cat:'Finance'},
+  {id:'acrobat',    label:'Adobe Acrobat DC Pro (PDF Editor)',                              cat:'Adobe'},
+  {id:'adobeall',   label:'Adobe Creative Suite (Photoshop/Premiere/After Effects/Illustrator)', cat:'Adobe'},
+  {id:'premiere',   label:'Adobe Premiere Pro only',                                        cat:'Adobe'},
+  {id:'photoshop',  label:'Adobe Photoshop only',                                           cat:'Adobe'},
+  {id:'orbit',      label:'Orbit Travel (Travel bookers only)',                             cat:'Business'},
+  {id:'connecteam', label:'Connecteam Account',                                             cat:'Business'},
+  {id:'spm',        label:'Strategic Planning Module (Link to WON)',                        cat:'Business'},
+];
+
+// STAGES: 1=Submitted, 2=Under Review, 3=IT Provisioning, 4=Config & Setup, 5=Complete
+// Rejected / On Hold are status overlays on any stage
+let requests = [
+  {id:54,submittedBy:'Hinurewa Poutu',date:'2026-03-02',time:'16:03',stage:1,
+   isNewStaff:true,kahoeName:'Mana Epiha',kahoeEmail:'watiepiha@gmail.com',kahoeMobile:'0211919165',
+   dept:'Toi Tangata (People, Language and Culture)',roleEn:'Tikanga Advisor',roleReo:'Kaiārahi Tikanga',
+   employmentType:'Permanent',startDate:'2026-03-09',endDate:'',
+   resources:['Corporate Systems Login','Corporate email address','Laptop Computer and accessories'],
+   phone:'',phoneType:'',phoneJustification:'',
+   software:'iNews, Stratus, Adobe Premiere Pro only, Connecteam Account',mirrorFrom:'',softwareJustification:'This role is an advisory role for tikanga which extends to the observation of customary values and practices in our content.',
+   networkDrives:'Tira Reo, Subtitling',distGroups:'Tira Reo, Ranga Toi Rangata, All Kaihoe, All Team Members',
+   accessCard:true,status:'Needs Approval',stageIT:0,stageFacilities:0,notes:[],priority:'Normal'},
+
+  {id:53,submittedBy:'Ngatapa Black',date:'2026-02-26',time:'16:51',stage:3,
+   isNewStaff:true,kahoeName:'Joe Whitehead',kahoeEmail:'joe.whitehead.co.nz',kahoeMobile:'',
+   dept:'Pāpāhō (Content and Audience Engagement)',roleEn:'Commissioner',roleReo:'',
+   employmentType:'Permanent',startDate:'2026-02-23',endDate:'',
+   resources:['Company Mobile Phone'],
+   phone:'021665490',phoneType:'High-End',phoneJustification:'requires a pro max - bigger size is good for eyesight',
+   software:'None',mirrorFrom:'',softwareJustification:'',
+   networkDrives:'already done',distGroups:'already done',
+   accessCard:false,status:'In Progress',stageIT:1,stageFacilities:2,notes:[{author:'Samuel Clark',role:'IT Manager',time:'2026-02-27 09:00',text:'Phone ordered from supplier, awaiting delivery. Expected 4–5 business days.',system:false}],priority:'Normal'},
+
+  {id:52,submittedBy:'Hiria Pointon',date:'2026-02-24',time:'14:08',stage:5,
+   isNewStaff:false,kahoeName:'Iisha Taurere',kahoeEmail:'',kahoeMobile:'',
+   dept:'Tari Kaihautū (CE Office)',roleEn:'Executive Support - Document Management Coordinator',roleReo:'',
+   employmentType:'',startDate:'',endDate:'',
+   resources:['None'],
+   phone:'',phoneType:'',phoneJustification:'',
+   software:'Connecteam Account',mirrorFrom:'',softwareJustification:'Need to have access to pānui, resources and training',
+   networkDrives:'NA',distGroups:'NA',
+   accessCard:false,status:'Completed',stageIT:2,stageFacilities:2,notes:[{author:'Samuel Clark',role:'IT Manager',time:'2026-02-25 10:15',text:'Connecteam account created and invite sent to staff member.',system:false}],priority:'Normal'},
+
+  {id:51,submittedBy:'Delaney Timo-Booth',date:'2026-02-23',time:'16:11',stage:5,
+   isNewStaff:false,kahoeName:'Anastasia Manza & Lineni Tuitupou',kahoeEmail:'',kahoeMobile:'',
+   dept:'Pāpāhō (Content and Audience Engagement)',roleEn:'Multimedia Journalist',roleReo:'Kaikawe Pūrongo',
+   employmentType:'',startDate:'',endDate:'',
+   resources:['Corporate Systems Login'],
+   phone:'',phoneType:'',phoneJustification:'',
+   software:'Adobe Creative Suite (Photoshop/Premiere/After Effects/Illustrator)',mirrorFrom:'Lineni & Anastasia',softwareJustification:'',
+   networkDrives:'Same as Riria Dalton-Reedy',distGroups:'Same as Riria Dalton-Reedy',
+   accessCard:false,status:'Completed',stageIT:2,stageFacilities:2,notes:[],priority:'Normal'},
+
+  {id:50,submittedBy:'Ngatapa Black',date:'2026-02-18',time:'15:24',stage:5,
+   isNewStaff:true,kahoeName:'Joe Whitehead',kahoeEmail:'joe@pango.co.nz',kahoeMobile:'021 665 490',
+   dept:'Pāpāhō (Content and Audience Engagement)',roleEn:'Commissioner',roleReo:'Kaikōmihana',
+   employmentType:'Permanent',startDate:'2026-02-23',endDate:'',
+   resources:['Corporate Systems Login','Corporate email address','Company Mobile Phone','Laptop Computer and accessories'],
+   phone:'',phoneType:'Standard',phoneJustification:'Commissioners are constantly on the phone with producers.',
+   software:'Connecteam Account',mirrorFrom:'',softwareJustification:'',
+   networkDrives:'Teams, GDrive, G Drive Migration Commissioning, deliverables',distGroups:'GRP_Commissioning@maoritelevision.com',
+   accessCard:true,status:'Completed',stageIT:2,stageFacilities:2,notes:[],priority:'High'},
+
+  {id:49,submittedBy:'Samuel Clark',date:'2026-02-11',time:'10:33',stage:5,
+   isNewStaff:true,kahoeName:'Sagar Sharma',kahoeEmail:'',kahoeMobile:'0210542553',
+   dept:'Whakahaere Hangarau (Technology & Operations)',roleEn:'Senior IT Support Engineer',roleReo:'Kaihāpai Hangarau Mātāmua',
+   employmentType:'Fixed Term Contract',startDate:'2026-02-16',endDate:'2026-05-16',
+   resources:['Corporate Systems Login','Corporate email address','Laptop Computer and accessories'],
+   phone:'',phoneType:'',phoneJustification:'',
+   software:'Mirror other user settings',mirrorFrom:'German Fernandez',softwareJustification:'',
+   networkDrives:'Same access as German Fernandez',distGroups:'Same access as German Fernandez',
+   accessCard:true,status:'Completed',stageIT:2,stageFacilities:2,notes:[],priority:'Normal'},
+
+  {id:48,submittedBy:'Peata Melbourne',date:'2026-02-04',time:'09:47',stage:5,
+   isNewStaff:false,kahoeName:'Julia Wilcox',kahoeEmail:'',kahoeMobile:'',
+   dept:'Pāpāhō (Content and Audience Engagement)',roleEn:'Producer',roleReo:'Kaiwhakahaere',
+   employmentType:'',startDate:'',endDate:'',
+   resources:['Laptop Computer and accessories'],
+   phone:'',phoneType:'',phoneJustification:'',
+   software:'iNews, Stratus',mirrorFrom:'',softwareJustification:'Producer assistance for Waitangi coverage only',
+   networkDrives:'I drive to view reels',distGroups:'teao@whakaatamaori.co.nz',
+   accessCard:true,status:'Completed',stageIT:2,stageFacilities:2,notes:[],priority:'Normal'},
+
+  {id:47,submittedBy:'Te Rina Kowhai',date:'2026-02-02',time:'10:34',stage:5,
+   isNewStaff:false,kahoeName:'Te Aniwaniwa Paterson',kahoeEmail:'',kahoeMobile:'',
+   dept:'Pāpāhō (Content and Audience Engagement)',roleEn:'Platforms',roleReo:'',
+   employmentType:'',startDate:'',endDate:'',
+   resources:['None'],
+   phone:'',phoneType:'',phoneJustification:'',
+   software:'None',mirrorFrom:'',softwareJustification:'LU SMART App license and username and password',
+   networkDrives:'N/A',distGroups:'N/A',
+   accessCard:false,status:'Completed',stageIT:2,stageFacilities:2,notes:[],priority:'Low'},
+
+  {id:46,submittedBy:'Hinurewa Poutu',date:'2026-01-09',time:'10:02',stage:5,
+   isNewStaff:true,kahoeName:'Te Rongopai Channings',kahoeEmail:'terongopaichannings@gmail.com',kahoeMobile:'0224120688',
+   dept:'Toi Tangata (People, Language and Culture)',roleEn:'Reo Advisor',roleReo:'Kaiārahi Reo',
+   employmentType:'Fixed Term Contract',startDate:'2026-01-12',endDate:'2026-12-18',
+   resources:['Corporate Systems Login','Corporate email address','Laptop Computer and accessories','Desktop Computer and accessories'],
+   phone:'',phoneType:'',phoneJustification:'',
+   software:'iNews, Stratus, Adobe Premiere Pro only, Connecteam Account',mirrorFrom:'',softwareJustification:'This role includes working with teams across the whare - uploading subtitles, watching and reviewing content.',
+   networkDrives:'Reo, Subtitles',distGroups:'All Kaihoe, Tira Reo',
+   accessCard:true,status:'Completed',stageIT:2,stageFacilities:2,notes:[],priority:'Normal'},
+
+  {id:45,submittedBy:'Keeley Sander',date:'2026-01-07',time:'11:43',stage:5,
+   isNewStaff:true,kahoeName:'Yvonne Wu',kahoeEmail:'yvonne0v0@outlook.com',kahoeMobile:'0210657572',
+   dept:'Pāpāhō (Content and Audience Engagement)',roleEn:'Data and Insights Analyst',roleReo:'',
+   employmentType:'Permanent',startDate:'2026-01-12',endDate:'',
+   resources:['Corporate Systems Login','Corporate email address','Laptop Computer and accessories'],
+   phone:'',phoneType:'',phoneJustification:'',
+   software:'Mirror other user settings',mirrorFrom:'Jessi Falloon',softwareJustification:'Requirement of the job.',
+   networkDrives:'G: T:',distGroups:'All Staff',
+   accessCard:true,status:'Completed',stageIT:2,stageFacilities:2,notes:[],priority:'Normal'},
+
+  {id:44,submittedBy:'Jasmine Martin',date:'2025-12-16',time:'11:53',stage:5,
+   isNewStaff:false,kahoeName:'Jasmine Martin AND Claire Rawnsley',kahoeEmail:'',kahoeMobile:'',
+   dept:'Pāpāhō (Content and Audience Engagement)',roleEn:'Social Media Coordinator & Social Media Manager',roleReo:'',
+   employmentType:'',startDate:'',endDate:'',
+   resources:['Company Mobile Phone'],
+   phone:'0212439579 / 021417097',phoneType:'High-End',phoneJustification:"We require upgraded mobile phones to shoot content at events like Waka Ama, 2026 Haka Regionals etc.",
+   software:'None',mirrorFrom:'',softwareJustification:'',
+   networkDrives:'NA',distGroups:'NA',
+   accessCard:false,status:'Completed',stageIT:2,stageFacilities:2,notes:[],priority:'Normal'},
+
+  {id:43,submittedBy:'Delaney Timo-Booth',date:'2025-12-12',time:'10:41',stage:5,
+   isNewStaff:true,kahoeName:'Jessica Tyson',kahoeEmail:'jesstyson.journalist@gmail.com',kahoeMobile:'',
+   dept:'Pāpāhō (Content and Audience Engagement)',roleEn:'Digital Producer',roleReo:'',
+   employmentType:'Contract for Services (Contractors)',startDate:'2025-12-15',endDate:'2026-04-01',
+   resources:['Corporate Systems Login','Corporate email address','Laptop Computer and accessories'],
+   phone:'',phoneType:'',phoneJustification:'',
+   software:'iNews, ArcXP, Stratus, Adobe Creative Suite (Photoshop/Premiere/After Effects/Illustrator)',mirrorFrom:'',softwareJustification:'The software and log in accounts are necessary for Jess to complete her work.',
+   networkDrives:'Same as Daniel Perese please',distGroups:'grp_kawepurongo, te ao māori news inbox',
+   accessCard:false,status:'Completed',stageIT:2,stageFacilities:2,notes:[],priority:'Normal'},
+
+  {id:42,submittedBy:'Delaney Timo-Booth',date:'2025-12-08',time:'14:03',stage:4,
+   isNewStaff:false,kahoeName:'Te Rina Kowhai, Whatitiri Te Wake',kahoeEmail:'',kahoeMobile:'',
+   dept:'Pāpāhō (Content and Audience Engagement)',roleEn:'Multimedia Producer',roleReo:'Kaiwhakaputa Rongorau',
+   employmentType:'',startDate:'',endDate:'',
+   resources:['Corporate Systems Login'],
+   phone:'',phoneType:'',phoneJustification:'',
+   software:'Stratus, Adobe Creative Suite (Photoshop/Premiere/After Effects/Illustrator)',mirrorFrom:'',softwareJustification:'Requesting restore permissions in Stratus for producers to access archive footage.',
+   networkDrives:'Possible remote hot desk for Adobe?',distGroups:'N/A',
+   accessCard:false,status:'In Progress',stageIT:2,stageFacilities:2,notes:[{author:'Samuel Clark',role:'IT Manager',time:'2025-12-09 11:00',text:'Stratus permissions updated. Investigating remote access options for Adobe.',system:false}],priority:'Normal'},
+
+  {id:41,submittedBy:'Taane Barlow',date:'2025-12-08',time:'13:38',stage:5,
+   isNewStaff:false,kahoeName:'Heidi Costache',kahoeEmail:'',kahoeMobile:'',
+   dept:'Whakahaere Hangarau (Technology & Operations)',roleEn:'Scheduler',roleReo:'Kairaupapa Hōtaka',
+   employmentType:'',startDate:'',endDate:'',
+   resources:['Corporate Systems Login','Corporate email address','Laptop Computer and accessories'],
+   phone:'',phoneType:'',phoneJustification:'',
+   software:'WhatsOn, Connecteam Account',mirrorFrom:'',softwareJustification:'Scheduling',
+   networkDrives:'G, O, T, W drives',distGroups:'grp_presscheduling@maoritelevision.com',
+   accessCard:true,status:'Completed',stageIT:2,stageFacilities:2,notes:[],priority:'Normal'},
+
+  {id:40,submittedBy:'Kevin Phillips',date:'2025-12-05',time:'11:50',stage:5,
+   isNewStaff:true,kahoeName:'Heidi Costache',kahoeEmail:'heidi.costache@gmail.com',kahoeMobile:'0211802346',
+   dept:'Whakahaere Hangarau (Technology & Operations)',roleEn:'Scheduler',roleReo:'Kairaupapa Hōtaka',
+   employmentType:'Fixed Term Contract',startDate:'2026-01-07',endDate:'2027-01-07',
+   resources:['Corporate Systems Login','Corporate email address','Laptop Computer and accessories'],
+   phone:'',phoneType:'',phoneJustification:'',
+   software:'WhatsOn, Connecteam Account',mirrorFrom:'',softwareJustification:'',
+   networkDrives:'G Drive - Operations & Pres_Subs / W Drive / T Drive',distGroups:'GRP_PresScheduling / GRP_Presentation / Grp_Subtitling',
+   accessCard:true,status:'Completed',stageIT:2,stageFacilities:2,notes:[],priority:'Normal'},
+
+  {id:39,submittedBy:'Kevin Phillips',date:'2025-12-05',time:'11:37',stage:5,
+   isNewStaff:true,kahoeName:'Kyle MacArthur',kahoeEmail:'kylemacmedia@gmail.com',kahoeMobile:'021 237 7405',
+   dept:'Whakahaere Hangarau (Technology & Operations)',roleEn:'Broadcast Operator',roleReo:'Kaituku Pāpāho',
+   employmentType:'Permanent',startDate:'2026-01-07',endDate:'',
+   resources:['Corporate Systems Login','Corporate email address','Laptop Computer and accessories'],
+   phone:'',phoneType:'',phoneJustification:'',
+   software:'Connecteam Account',mirrorFrom:'',softwareJustification:'',
+   networkDrives:'G Drive / T Drive / W Drive / YouTube / Datacom / Canva / Digital Upload Schedule / Accedo Control / CMS Māori+',distGroups:'Grp_Presentation / Grp_Digital / MCR',
+   accessCard:true,status:'Completed',stageIT:2,stageFacilities:2,notes:[],priority:'Normal'},
+];
+
+let nextId = 55;
+
+// ══════════════════════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════════════════════
+function fmtDate(d){if(!d)return '—';const dt=new Date(d);return dt.toLocaleDateString('en-NZ',{day:'2-digit',month:'short',year:'numeric'});}
+function fmtDateShort(d){if(!d)return '—';const dt=new Date(d);return dt.toLocaleDateString('en-NZ',{day:'2-digit',month:'short'});}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function deptShort(d){return DEPT_SHORT[d]||d;}
+function toast(msg,type='ok'){const t=document.getElementById('toasts');const el=document.createElement('div');el.className=`toast ${type}`;el.innerHTML=(type==='ok'?'✅':'❌')+' '+esc(msg);t.appendChild(el);setTimeout(()=>el.remove(),3500);}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+function getRequestType(r){
+  if(r.isNewStaff) return 'New Staff';
+  const res=r.resources.join(',');
+  if(res.includes('Mobile Phone')) return 'Phone';
+  if(r.software&&r.software!='None'&&r.software!='') return 'Software';
+  if(r.accessCard) return 'Access Card';
+  return 'Other';
+}
+function typeClass(t){const m={'New Staff':'p-new-staff','Phone':'p-phone','Software':'p-software','Access Card':'p-access'};return m[t]||'p-mixed';}
+function statusClass(s){const m={'New':'p-new','Needs Approval':'p-approval','In Progress':'p-inprogress','Completed':'p-completed','On Hold':'p-onhold','Rejected':'p-rejected'};return m[s]||'p-new';}
+
+function initials(name){return name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();}
+
+const STAGE_DEFS = [
+  {n:1, label:'Submitted',   icon:'📥'},
+  {n:2, label:'Approved',    icon:'✅'},
+  {n:3, label:'Provisioning',icon:'⚙️'},
+  {n:4, label:'Complete',    icon:'🎉'},
+];
+
+function stageFromStatus(r) {
+  if (r.status==='Completed') return 4;
+  if (r.status==='Needs Approval') return 1;
+  if (r.status==='In Progress') return 3;
+  return r.stage||1;
+}
+function miniProgressHtml(r) {
+  const it=r.stageIT||0, fac=r.stageFacilities||0;
+  const appr=r.status!=='New'&&r.status!=='Needs Approval';
+  const done=r.status==='Completed';
+  function d(c){return '<div class="mp-dot '+c+'"></div>';}
+  return d(appr||done?'done':'')
+       + d(it===2?'it-done':it===1?'it-act':appr?'active':'')
+       + d(fac===2?'fac-done':fac===1?'fac-act':appr?'active':'')
+       + d(done?'done':'');
+}
+function updateSidebarCounts() {
+  const vis = visibleRequests();
+  document.getElementById('n-all').textContent = vis.length;
+  var nApproval = vis.filter(function(r){return r.status==='Needs Approval';}).length;
+  var approvalEl = document.getElementById('n-approval');
+  if (approvalEl) {
+    approvalEl.textContent = nApproval;
+    approvalEl.style.background = nApproval > 0 ? '#b45309' : 'transparent';
+    approvalEl.style.color = nApproval > 0 ? '#fff' : '';
+    var btnEl = document.getElementById('sb-approval');
+    if (btnEl) { btnEl.style.color = nApproval > 0 ? '#b45309' : ''; btnEl.style.fontWeight = nApproval > 0 ? '700' : ''; }
+  }
+  if (canViewAll()) {
+    document.getElementById('n-prog').textContent = vis.filter(r=>r.status==='In Progress').length;
+    document.getElementById('n-comp').textContent = vis.filter(r=>r.status==='Completed').length;
+    document.getElementById('n-hold').textContent = vis.filter(r=>r.status==='On Hold').length;
+    document.getElementById('n-ns').textContent = vis.filter(r=>r.isNewStaff).length;
+    document.getElementById('n-ph').textContent = vis.filter(r=>r.resources.includes('Company Mobile Phone')).length;
+    document.getElementById('n-sw').textContent = vis.filter(r=>r.software&&r.software!='None'&&r.software!='').length;
+    document.getElementById('n-ac').textContent = vis.filter(r=>r.accessCard).length;
+  }
+}
+
+function setSidebarActive(id) {
+  document.querySelectorAll('.sb-btn').forEach(b=>b.classList.remove('on'));
+  const el = document.getElementById('sb-'+id);
+  if (el) el.classList.add('on');
+}
+
+// ══════════════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════════════
+function nav(view, rid) {
+  currentView = view;
+  activeRequestId = rid || null;
+  filterState = {search:'', status:'', type:'', dept:''};
+  var titles = {dashboard:'Dashboard', requests: isRequestor()?'My Requests':'All Requests', new:'New Request', detail:'Request Detail'};
+  document.getElementById('topbarTitle').textContent = titles[view] || view;
+  var actEl = document.getElementById('topbarActions');
+  if (actEl) {
+    if (view === 'new' || view === 'detail') {
+      actEl.innerHTML = '<button class="btn btn-ghost btn-sm" onclick="nav(&apos;requests&apos;)">← Back</button>';
+    } else if (!isRequestor()) {
+      actEl.innerHTML = '<button class="btn btn-primary" onclick="nav(&apos;new&apos;)">+ New Request</button>';
+    } else {
+      actEl.innerHTML = '';
+    }
+  }
+  setSidebarActive(view === 'detail' ? 'requests' : view);
+  updateSidebarCounts();
+  render();
+}
+
+function filterNav(key, val) {
+  currentView = 'requests';
+  filterState = {search:'', status:'', type:'', dept:''};
+  filterState[key] = val;
+  document.getElementById('topbarTitle').textContent = canViewAll() ? 'All Requests' : 'My Requests';
+  setSidebarActive('requests');
+  render();
+}
+
+function updateRole() { setupUI(); render(); }
+
+// ══════════════════════════════════════════════════════
+//  RENDER
+// ══════════════════════════════════════════════════════
+function render() {
+  updateSidebarCounts();
+  const el = document.getElementById('mainContent');
+  if (currentView === 'dashboard') el.innerHTML = renderDashboard();
+  else if (currentView === 'requests') el.innerHTML = renderRequests();
+  else if (currentView === 'new') { el.innerHTML = renderNewForm(); setTimeout(()=>{initSoftwarePicker();initRoleSuggestions();},0); }
+  else if (currentView === 'detail') el.innerHTML = renderDetail(activeRequestId);
+  el.scrollTop = 0;
+}
+
+// ── DASHBOARD ──────────────────────────────────────
+function renderDashboard() {
+  var vis      = visibleRequests();
+  var approval = vis.filter(function(r){return r.status==='Needs Approval';});
+  var inProg   = vis.filter(function(r){return r.status==='In Progress';});
+  var onHold   = vis.filter(function(r){return r.status==='On Hold';});
+  var completed= vis.filter(function(r){return r.status==='Completed';});
+  var rejected = vis.filter(function(r){return r.status==='Rejected';});
+
+  var searchQ = '';
+
+  // ── Stat tiles ──────────────────────────────────────────────────────────
+  var tiles = '';
+  if (isRequestor()) {
+    tiles += statCard('＋', 'New Request',     'var(--accent)', "nav('new')",                       'border-color:var(--accent)', true);
+    tiles += statCard(vis.length,     'My Requests',    'var(--accent)', "nav('requests')");
+    tiles += statCard(approval.length,'Needs Approval', approval.length>0?'#b45309':'var(--t3)', "filterNav('status','Needs Approval')", approval.length>0?'border-color:#b45309;background:rgba(217,119,6,.04)':'');
+    tiles += statCard(inProg.length,  'In Progress',    'var(--accent)', "filterNav('status','In Progress')");
+    tiles += statCard(completed.length,'Completed',     'var(--ok)',     "filterNav('status','Completed')");
+  } else {
+    tiles += statCard(vis.length,      'Total Requests', 'var(--accent)', "nav('requests')");
+    tiles += statCard(approval.length, 'Needs Approval', approval.length>0?'#b45309':'var(--t3)',    "filterNav('status','Needs Approval')", approval.length>0?'border-color:#b45309;background:rgba(217,119,6,.04)':'');
+    tiles += statCard(inProg.length,   'In Progress',    'var(--accent)', "filterNav('status','In Progress')");
+    tiles += statCard(completed.length,'Completed',      'var(--ok)',     "filterNav('status','Completed')");
+    if (onHold.length) tiles += statCard(onHold.length, 'On Hold', '#b45309', "filterNav('status','On Hold')", 'border-color:#d97706');
+  }
+
+  // ── Search bar ──────────────────────────────────────────────────────────
+  var searchBar = '<div class="dash-search">'
+    + '<input class="fi" id="dash-q" placeholder="Search requests…" oninput="dashFilter()" style="flex:2;min-width:180px">'
+    + (canViewAll() ? '<select class="fi" id="dash-status" onchange="dashFilter()"><option value="">All Statuses</option>'
+        + ['New','Needs Approval','In Progress','On Hold','Completed','Rejected'].map(function(s){return '<option>'+s+'</option>';}).join('')
+        + '</select>' : '')
+    + '</div>';
+
+  // ── Card sections ────────────────────────────────────────────────────────
+  var sections = '';
+
+  // Approval queue – shown prominently for approvers
+  if (currentUser.role!=='requestor' && approval.length) {
+    sections += sectionLabel('🔔 Needs Approval', approval.length, '#b45309');
+    sections += '<div class="cards-grid">' + approval.map(renderRequestCard).join('') + '</div>';
+  }
+
+
+
+  // In Progress
+  if (inProg.length) {
+    sections += sectionLabel('⚙️ In Progress', inProg.length, 'var(--accent)');
+    sections += '<div class="cards-grid">' + inProg.map(renderRequestCard).join('') + '</div>';
+  }
+
+  // On Hold
+  if (onHold.length) {
+    sections += sectionLabel('⏸ On Hold', onHold.length, '#d97706');
+    sections += '<div class="cards-grid">' + onHold.map(renderRequestCard).join('') + '</div>';
+  }
+
+  // Completed (collapsed to last 6 for brevity)
+  if (completed.length) {
+    sections += sectionLabel('✅ Completed', completed.length, 'var(--ok)');
+    sections += '<div class="cards-grid">' + completed.slice(0,6).map(renderRequestCard).join('') + '</div>';
+    if (completed.length > 6) {
+      sections += '<div style="text-align:center;margin-bottom:14px"><button class="btn btn-ghost btn-sm" onclick="filterNav(\'status\',\'Completed\')">View all ' + completed.length + ' completed →</button></div>';
+    }
+  }
+
+  // Rejected
+  if (rejected.length && canViewAll()) {
+    sections += sectionLabel('❌ Rejected', rejected.length, 'var(--danger)');
+    sections += '<div class="cards-grid">' + rejected.slice(0,4).map(renderRequestCard).join('') + '</div>';
+  }
+
+  if (!sections) {
+    sections = '<div class="empty"><div class="ico">📋</div><h3>No requests yet</h3>'
+      + '<p><button class="btn btn-primary" onclick="nav(\'new\')">＋ Create your first request</button></p>' + '</div>';
+  }
+
+  var html = '<div class="stat-cards">' + tiles + '</div>';
+  html += searchBar;
+  html += '<div id="dash-cards">' + sections + '</div>';
+  return html;
+}
+
+function statCard(val, lbl, color, onclick, extraStyle, iconMode) {
+  var borderStyle = extraStyle ? extraStyle : '';
+  var inner = iconMode
+    ? '<div class="stat-lbl">' + lbl + '</div><div class="stat-val" style="color:' + color + ';font-size:42px">' + val + '</div>'
+    : '<div class="stat-lbl">' + lbl + '</div><div class="stat-val" style="color:' + color + '">' + val + '</div>';
+  return '<div class="stat-card" onclick="' + onclick + '" style="' + borderStyle + '" title="' + lbl + '">' + inner + '</div>';
+}
+
+function sectionLabel(text, count, color) {
+  return '<div class="section-label" style="color:' + color + '">' + text
+    + '<span style="background:' + color + ';color:#fff">' + count + '</span></div>';
+}
+
+function renderRequestCard(r) {
+  var type  = getRequestType(r);
+  var stage = stageFromStatus(r);
+  var statusCls = {
+    'New':'c-new','Needs Approval':'c-approval','In Progress':'c-progress',
+    'On Hold':'c-hold','Completed':'c-completed','Rejected':'c-rejected'
+  }[r.status] || '';
+  var lastNote = r.notes.length ? r.notes[r.notes.length-1] : null;
+  return '<div class="card ' + statusCls + '" onclick="openDetail(' + r.id + ')">'
+    + '<div class="card-head">'
+    + '<div class="card-title">' + esc(r.kahoeName) + '</div>'
+    + '<span class="pill ' + statusClass(r.status) + '">' + r.status + '</span>'
+    + '</div>'
+    + '<div class="card-dept">' + esc(deptShort(r.dept)) + (r.roleEn ? ' · ' + esc(r.roleEn) : '') + '</div>'
+    + '<div class="card-meta">' + esc(type) + (r.isNewStaff ? ' · New Staff' : '') + '</div>'
+    + (lastNote ? '<div class="card-meta" style="margin-top:5px;font-style:italic;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + esc(lastNote.text) + '">💬 ' + esc(lastNote.text.substring(0,60)) + (lastNote.text.length>60?'…':'') + '</div>' : '')
+    + '<div class="card-foot">'
+    + '<span class="card-meta">' + miniProgressHtml(r) + '</span>'
+    + '<span class="card-meta" style="text-align:right">#' + r.id + ' · ' + fmtDateShort(r.date) + '</span>'
+    + (r.priority==='High'?'<span style="font-size:10px;color:var(--danger)">🔴 High</span>':'')
+    + '</div>'
+    + ((currentUser.role!=='requestor'&&r.status==='Needs Approval')?'<div style="display:flex;gap:6px;margin-top:10px"><button class="btn btn-sm" style="background:#d97706;color:#fff;border:none;padding:4px 10px;border-radius:6px;font-size:11px;cursor:pointer;flex:1" onclick="event.stopPropagation();approveRequest('+r.id+')">✅ Approve</button><button class="btn btn-sm" style="background:rgba(231,34,29,.1);color:var(--danger);border:1px solid rgba(231,34,29,.3);padding:4px 10px;border-radius:6px;font-size:11px;cursor:pointer;flex:1" onclick="event.stopPropagation();rejectRequest('+r.id+')">❌ Reject</button></div>':'')
+    + '</div>';
+}
+
+function dashFilter() {
+  var q = (document.getElementById('dash-q')?.value||'').toLowerCase();
+  var st = document.getElementById('dash-status')?.value||'';
+  var vis = visibleRequests();
+  var filtered = vis.filter(function(r){
+    var matchQ = !q || r.kahoeName.toLowerCase().includes(q) || r.submittedBy.toLowerCase().includes(q) || r.dept.toLowerCase().includes(q);
+    var matchS = !st || r.status===st;
+    return matchQ && matchS;
+  });
+
+  // Re-group
+  var groups = {};
+  filtered.forEach(function(r){ var s=r.status; if(!groups[s])groups[s]=[]; groups[s].push(r); });
+  var ORDER = ['Needs Approval','In Progress','On Hold','Completed','Rejected'];
+  var ICONS  = {'Needs Approval':'🔔','In Progress':'⚙️','On Hold':'⏸','Completed':'✅','Rejected':'❌'};
+  var COLORS = {'Needs Approval':'#b45309','In Progress':'var(--accent)','On Hold':'#d97706','Completed':'var(--ok)','Rejected':'var(--danger)'};
+
+  var html = '';
+  ORDER.forEach(function(status){
+    var arr = groups[status];
+    if (!arr || !arr.length) return;
+    html += sectionLabel(ICONS[status]+' '+status, arr.length, COLORS[status]);
+    html += '<div class="cards-grid">' + arr.map(renderRequestCard).join('') + '</div>';
+  });
+
+  if (!html) html = '<div class="empty"><div class="ico">🔍</div><h3>No results</h3><p>Try a different search</p></div>';
+  var el = document.getElementById('dash-cards');
+  if (el) el.innerHTML = html;
+}
+
+// ── REQUESTS LIST ──────────────────────────────────
+function renderRequests() {
+  const base = visibleRequests();
+  let filtered = base.filter(r => {
+    const s = filterState.search.toLowerCase();
+    const ok = !s || r.kahoeName.toLowerCase().includes(s) || r.submittedBy.toLowerCase().includes(s) || r.dept.toLowerCase().includes(s) || r.roleEn.toLowerCase().includes(s);
+    const os = !filterState.status || r.status === filterState.status;
+    const ot = !filterState.type  || getRequestType(r) === filterState.type;
+    const od = !filterState.dept  || r.dept === filterState.dept;
+    return ok && os && ot && od;
+  });
+
+  const depts = [...new Set(requests.map(r=>r.dept))].sort();
+  const statuses = ['Needs Approval','In Progress','On Hold','Completed','Rejected'];
+  const types = ['New Staff','Phone','Software','Access Card','Other'];
+
+  const rows = filtered.map(r => {
+    const type = getRequestType(r);
+    const stage = stageFromStatus(r);
+    return `<tr onclick="openDetail(${r.id})">
+      <td><div class="name">#${r.id}</div><div class="meta">${fmtDate(r.date)}</div></td>
+      <td><div class="name">${esc(r.kahoeName)}</div><div class="meta">by ${esc(r.submittedBy)}</div></td>
+      <td><span class="dept-badge">${esc(deptShort(r.dept))}</span><div class="meta" style="margin-top:3px">${esc(r.roleEn)||'—'}</div></td>
+      <td><span class="pill ${typeClass(type)}">${esc(type)}</span></td>
+      <td>
+        <div class="mini-progress">${miniProgressHtml(r)}</div>
+        <div class="meta" style="margin-top:3px">Stage ${stage}/5 · ${esc(STAGE_DEFS[stage-1]?.label)}</div>
+      </td>
+      <td><span class="pill ${statusClass(r.status)}">${esc(r.status)}</span></td>
+      ${canEdit()?`<td><button class="btn btn-ghost btn-xs" onclick="event.stopPropagation();openStatusModal(${r.id})">⚡</button></td>`:'<td></td>'}
+    </tr>`;
+  }).join('');
+
+  return `
+  <div class="filter-bar">
+    <input class="fi" style="flex:2;min-width:180px" placeholder="Search by name, department, role…" value="${esc(filterState.search)}" oninput="filterState.search=this.value;render()">
+    ${canViewAll()?`
+    <select class="fi" onchange="filterState.status=this.value;render()">
+      <option value="">All Statuses</option>
+      ${statuses.map(s=>`<option ${filterState.status===s?'selected':''}>${s}</option>`).join('')}
+    </select>
+    <select class="fi" onchange="filterState.type=this.value;render()">
+      <option value="">All Types</option>
+      ${types.map(t=>`<option ${filterState.type===t?'selected':''}>${t}</option>`).join('')}
+    </select>`:''}
+    <span class="filter-count">${filtered.length} of ${base.length}</span>
+  </div>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr>
+        <th>REF</th><th>STAFF MEMBER</th><th>DEPT / ROLE</th><th>TYPE</th><th>PROGRESS</th><th>STATUS</th><th></th>
+      </tr></thead>
+      <tbody>${rows||`<tr><td colspan="7"><div class="empty"><div class="ico">🔍</div><h3>No results</h3><p>Try adjusting your filters</p></div></td></tr>`}</tbody>
+    </table>
+  </div>`;
+}
+
+// ── PROGRESS TRACKER ──────────────────────────────
+function renderProgressTracker(r) {
+  const noFac = !r.accessCard;
+  const it    = r.stageIT           || 0;  // 0 pending 1 active 2 done
+  const fac   = noFac ? 2 : (r.stageFacilities || 0);
+  const appr  = r.status !== 'Needs Approval';
+  const prov  = appr && (it > 0 || fac > 0 || r.status === 'In Progress' || r.status === 'Completed');
+  const done  = r.status === 'Completed';
+  const rej   = r.status === 'Rejected';
+  const hold  = r.status === 'On Hold';
+  const bothDone = it === 2 && fac === 2;
+
+  // Dot classes for the 4 linear steps
+  function stepDot(isDone, isActive, special) {
+    if (special) return special;
+    return isDone ? 'done' : isActive ? 'active' : '';
+  }
+  function stepLbl(isDone, isActive) { return isDone ? 'done' : isActive ? 'active' : ''; }
+  function conn(isDone) { return isDone ? 'done' : ''; }
+
+  const dot1 = 'done';                                            // Submitted always done
+  const dot2 = stepDot(appr, false, rej?'rej':hold&&!appr?'hold':'');
+  const dot3 = stepDot(bothDone, prov, rej?'rej':hold?'hold':'');
+  const dot4 = stepDot(done, false, rej?'rej':'');
+
+  // Provisioning sub-panel
+  const itStatus   = it===2 ? 'done'   : it===1 ? 'active' : '';
+  const facStatus  = noFac  ? 'na'     : fac===2 ? 'done'  : fac===1 ? 'active' : '';
+  const itLbl      = it===2 ? '✅ Complete' : it===1 ? '⚙️ In progress' : appr ? '⏳ Pending' : '—';
+  const facLbl     = noFac  ? 'Not required' : fac===2 ? '✅ Complete' : fac===1 ? '🔧 In progress' : appr ? '⏳ Pending' : '—';
+  const itCk       = canEdit() && it < 2 && appr  ? `onclick="quickStageIT(${r.id})"  title="Click to advance IT"` : '';
+  const facCk      = canEdit() && !noFac && fac < 2 && appr ? `onclick="quickStageFac(${r.id})" title="Click to advance Facilities"` : '';
+  const itClickCls  = canEdit() && it < 2 && appr  ? 'click' : '';
+  const facClickCls = canEdit() && !noFac && fac < 2 && appr ? 'click' : '';
+
+  const provPanel = `
+    <div class="pt-prov">
+      <div class="pt-prov-item ${itClickCls}" ${itCk}>
+        <div class="pt-prov-icon">⚙️</div>
+        <div class="pt-prov-body">
+          <div class="pt-prov-name">IT Provisioning</div>
+          <div class="pt-prov-status ${itStatus}">${itLbl}</div>
+          ${canEdit() && it < 2 && appr ? '<div class="pt-prov-badge">Sam</div>' : ''}
+        </div>
+      </div>
+      <div class="pt-prov-item ${facClickCls}" ${facCk}>
+        <div class="pt-prov-icon ${noFac ? 'na' : ''}">🔧</div>
+        <div class="pt-prov-body">
+          <div class="pt-prov-name ${noFac ? 'na' : ''}">Facilities${noFac ? ' — N/A' : ''}</div>
+          <div class="pt-prov-status ${facStatus}">${noFac ? 'No access card required' : facLbl}</div>
+          ${canEdit() && !noFac && fac < 2 && appr ? '<div class="pt-prov-badge">Martin</div>' : ''}
+        </div>
+      </div>
+    </div>`;
+
+  // Status message
+  let msg = '';
+  if (done)       msg = '✅ All provisioning complete — request fulfilled';
+  else if (rej)   msg = '❌ Request rejected — see notes below';
+  else if (hold)  msg = '⏸ On hold — awaiting additional information';
+  else if (!appr) msg = '🔔 Awaiting Hangarau approval';
+  else {
+    const il = it===2?'✅ Done':it===1?'⚙️ In progress':'⏳ Pending';
+    const fl = noFac?'N/A':(fac===2?'✅ Done':fac===1?'🔧 In progress':'⏳ Pending');
+    msg = `IT: <strong>${il}</strong> &nbsp;·&nbsp; Facilities: <strong>${fl}</strong>`;
+  }
+
+  return `<div class="pt">
+  <div class="pt-title">Request Progress</div>
+  <div class="pt-bar">
+    <div class="pt-step">
+      <div class="pt-dot ${dot1}">📥</div>
+      <div class="pt-step-lbl ${stepLbl(true,false)}">Submitted</div>
+    </div>
+    <div class="pt-conn ${conn(appr)}"></div>
+    <div class="pt-step">
+      <div class="pt-dot ${dot2}">👀</div>
+      <div class="pt-step-lbl ${stepLbl(appr,false)}">${!appr ? 'Awaiting Approval' : 'Approved'}</div>
+    </div>
+    <div class="pt-conn ${conn(prov)}"></div>
+    <div class="pt-step">
+      <div class="pt-dot ${dot3}">⚙️</div>
+      <div class="pt-step-lbl ${stepLbl(bothDone, prov)}">Provisioning</div>
+    </div>
+    <div class="pt-conn ${conn(done)}"></div>
+    <div class="pt-step">
+      <div class="pt-dot ${dot4}">✅</div>
+      <div class="pt-step-lbl ${stepLbl(done,false)}">Complete</div>
+    </div>
+  </div>
+  ${provPanel}
+  <div class="pt-eta">${msg}</div>
+</div>`;
+}
+
+// ── DETAIL ──────────────────────────────────────────
+function openDetail(id) {
+  currentView = 'detail';
+  activeRequestId = id;
+  setSidebarActive('requests');
+  document.getElementById('topbarTitle').textContent = 'Request Detail';
+  render();
+}
+
+function renderDetail(id) {
+  const r = requests.find(x => x.id === id);
+  if (!r) return '<p>Not found.</p>';
+  const type = getRequestType(r);
+  const stage = stageFromStatus(r);
+
+  const steps = ''; // replaced by split tracker
+
+  const notesHtml = r.notes.length ? r.notes.map(n => `
+    <div class="note ${n.system?'system':''}">
+      <div class="note-meta">
+        <span class="note-author">${esc(n.author)}</span>
+        <span style="font-size:9px;color:var(--t3);background:var(--s2);padding:1px 6px;border-radius:4px">${esc(n.role||'')}</span>
+        <span class="note-time" style="margin-left:auto">${esc(n.time)}</span>
+      </div>
+      <div class="note-text">${esc(n.text)}</div>
+    </div>`).join('')
+    : '<div style="color:var(--t3);font-size:12px;padding:6px 0">No notes yet.</div>';
+
+  const resourceDisplay = r.resources.map(x =>
+    `<div class="chk-item on" style="pointer-events:none"><input type="checkbox" checked disabled><label>${esc(x)}</label></div>`).join('');
+
+  const softwareTags = r.software && r.software !== 'None' && r.software !== ''
+    ? r.software.split(',').map(s => `<span class="sw-tag" style="cursor:default">${esc(s.trim())}</span>`).join('')
+    : '<span style="font-size:12px;color:var(--t3)">None requested</span>';
+
+  return `
+  <div class="detail-wrap">
+    <button class="back-btn" onclick="nav('requests')">← Back</button>
+
+    <!-- APPROVAL BANNER (shown to approvers when pending) -->
+    ${(currentUser.role!=='requestor'&&r.status==='Needs Approval')?`
+    <div style="background:#fff3cd;border:3px solid #d97706;border-radius:12px;padding:20px 24px;margin-bottom:24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;box-shadow:0 2px 12px rgba(217,119,6,.25)">
+      <div style="font-size:32px;line-height:1">🔔</div>
+      <div style="flex:1;min-width:200px">
+        <div style="font-size:16px;font-weight:800;color:#92400e;margin-bottom:4px">This request needs approval</div>
+        <div style="font-size:12px;color:#b45309">Submitted by <strong>${esc(r.submittedBy)}</strong> · ${fmtDate(r.date)}</div>
+      </div>
+      <div style="display:flex;gap:12px;flex-shrink:0">
+        <button onclick="approveRequest(${r.id})" style="background:#16a34a;color:#fff;border:none;padding:12px 28px;border-radius:8px;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 2px 8px rgba(22,163,74,.3)">✅ Approve</button>
+        <button onclick="rejectRequest(${r.id})" style="background:#dc2626;color:#fff;border:none;padding:12px 28px;border-radius:8px;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 2px 8px rgba(220,38,38,.3)">❌ Reject</button>
+      </div>
+    </div>`:''}
+
+    <!-- PROGRESS TRACKER (always visible) -->
+    ${renderProgressTracker(r)}
+
+    <!-- HEADER -->
+    <div class="d-header">
+      <div style="display:flex;align-items:flex-start;gap:12px;justify-content:space-between;flex-wrap:wrap">
+        <div>
+          <div style="display:flex;align-items:center;gap:7px;margin-bottom:5px;flex-wrap:wrap">
+            <span style="font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.12em">REQ-${String(r.id).padStart(4,'0')}</span>
+            <span class="pill ${typeClass(type)}">${esc(type)}</span>
+            <span class="pill ${statusClass(r.status)}">${esc(r.status)}</span>
+            ${r.priority==='High'?'<span class="pill" style="background:rgba(231,34,29,.1);color:var(--danger)">🔴 High Priority</span>':''}
+          </div>
+          <div class="d-title">${esc(r.kahoeName)}</div>
+          <div class="d-sub">${esc(r.roleEn)||''}${r.roleReo?` · ${r.roleReo}`:''} · <span class="dept-badge">${esc(deptShort(r.dept))}</span></div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:10px;color:var(--t3)">Submitted by</div>
+          <div style="font-size:14px;font-weight:700">${esc(r.submittedBy)}</div>
+          <div style="font-size:11px;color:var(--t3)">${fmtDate(r.date)} at ${r.time}</div>
+        </div>
+      </div>
+
+      <div class="d-meta-row">
+        ${r.employmentType?`<div class="d-meta-item"><div class="d-meta-lbl">Employment</div><div class="d-meta-val">${esc(r.employmentType)}</div></div>`:''}
+        ${r.startDate?`<div class="d-meta-item"><div class="d-meta-lbl">Start Date</div><div class="d-meta-val">${fmtDate(r.startDate)}</div></div>`:''}
+        ${r.endDate?`<div class="d-meta-item"><div class="d-meta-lbl">End Date</div><div class="d-meta-val">${fmtDate(r.endDate)}</div></div>`:''}
+        <div class="d-meta-item"><div class="d-meta-lbl">Access Card</div><div class="d-meta-val">${r.accessCard?'✅ Yes':'❌ No'}</div></div>
+        <div class="d-meta-item"><div class="d-meta-lbl">New Staff</div><div class="d-meta-val">${r.isNewStaff?'✅ Yes':'❌ No'}</div></div>
+      </div>
+
+      ${canEdit()?`
+      <div class="d-actions">
+        <button class="btn btn-ghost btn-sm" onclick="openStatusModal(${r.id})">⚡ Update Status</button>
+        <button class="btn btn-warn btn-sm" onclick="togglePriority(${r.id})">${r.priority==='High'?'⭐ Remove Priority':'⭐ Mark High Priority'}</button>
+      </div>`:''}
+    </div>
+
+    ${r.isNewStaff?`
+    <div class="fsec">
+      <div class="fsec-head" onclick="toggleSec(this)"><h3>👤 New Kaihoe Details</h3><span class="fsec-toggle open">▶</span></div>
+      <div class="fsec-body">
+        <div class="fgrid3">
+          <div class="field"><label class="lbl">Name</label><input type="text" readonly value="${esc(r.kahoeName)}"></div>
+          <div class="field"><label class="lbl">Personal Email</label><input type="text" readonly value="${esc(r.kahoeEmail)}"></div>
+          <div class="field"><label class="lbl">Personal Mobile</label><input type="text" readonly value="${esc(r.kahoeMobile)}"></div>
+        </div>
+      </div>
+    </div>`:''}
+
+    <div class="fsec">
+      <div class="fsec-head" onclick="toggleSec(this)"><h3>📦 Resources Requested</h3><span class="fsec-toggle open">▶</span></div>
+      <div class="fsec-body"><div class="chk-group">${resourceDisplay}</div></div>
+    </div>
+
+    ${r.resources.includes('Company Mobile Phone')?`
+    <div class="fsec">
+      <div class="fsec-head" onclick="toggleSec(this)"><h3>📱 Mobile Phone Details</h3><span class="fsec-toggle open">▶</span></div>
+      <div class="fsec-body">
+        <div class="fgrid3">
+          <div class="field"><label class="lbl">Mobile Number</label><input type="text" readonly value="${esc(r.phone)}"></div>
+          <div class="field"><label class="lbl">Phone Type</label><input type="text" readonly value="${esc(r.phoneType)}"></div>
+        </div>
+        <div class="field" style="margin-top:12px"><label class="lbl">Business Justification</label><textarea readonly>${esc(r.phoneJustification)}</textarea></div>
+      </div>
+    </div>`:''}
+
+    <div class="fsec">
+      <div class="fsec-head" onclick="toggleSec(this)"><h3>💻 Software & Application Access</h3><span class="fsec-toggle open">▶</span></div>
+      <div class="fsec-body">
+        <div class="fgrid">
+          <div class="field"><label class="lbl">Software / Apps</label><div style="padding:4px 0">${softwareTags}</div></div>
+          <div class="field"><label class="lbl">Mirror From</label><input type="text" readonly value="${esc(r.mirrorFrom)||'—'}"></div>
+          <div class="field span2"><label class="lbl">Justification</label><textarea readonly>${esc(r.softwareJustification)}</textarea></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fsec">
+      <div class="fsec-head" onclick="toggleSec(this)"><h3>🗄️ Network & Distribution Groups</h3><span class="fsec-toggle open">▶</span></div>
+      <div class="fsec-body">
+        <div class="fgrid">
+          <div class="field"><label class="lbl">Network Drives & Folders</label><textarea readonly>${esc(r.networkDrives)}</textarea></div>
+          <div class="field"><label class="lbl">Distribution Groups</label><textarea readonly>${esc(r.distGroups)}</textarea></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROCESSING CHECKLIST (admin/hr only) -->
+    ${canViewAll()?`
+    <div class="fsec">
+      <div class="fsec-head" onclick="toggleSec(this)"><h3>✅ Processing Checklist</h3><span class="fsec-toggle open">▶</span></div>
+      <div class="fsec-body">${renderChecklist(r)}</div>
+    </div>`:''}
+
+    <!-- NOTES -->
+    <div class="fsec">
+      <div class="fsec-head" onclick="toggleSec(this)"><h3>💬 Notes & Updates</h3><span class="fsec-toggle open">▶</span></div>
+      <div class="fsec-body">
+        <div class="note-thread">${notesHtml}</div>
+        ${true?`
+        <div class="note-compose">
+          <textarea id="noteInput" placeholder="Add a note or status update… (visible to requestor)"></textarea>
+          <button class="btn btn-primary btn-sm" onclick="addNote(${r.id})">Post</button>
+        </div>`:''}
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderChecklist(r) {
+  const stage = stageFromStatus(r);
+  const items = [
+    {label:'Request received & logged',                done: true},
+    {label:'HR / Manager review',                      done: stage >= 2},
+    {label:'IT provisioning started',                  done: stage >= 3},
+    {label:'Email & login created',                    done: r.resources.includes('Corporate email address') && stage >= 4, skip: !r.resources.includes('Corporate email address')},
+    {label:'Software licences assigned',               done: r.software && r.software!='None' && stage >= 4, skip: !r.software || r.software==='None'},
+    {label:'Access card issued',                       done: r.accessCard && stage >= 4, skip: !r.accessCard},
+    {label:'Phone provisioned',                        done: r.resources.includes('Company Mobile Phone') && stage >= 4, skip: !r.resources.includes('Company Mobile Phone')},
+    {label:'Configuration & setup complete',           done: stage >= 4},
+    {label:'Request fully complete',                   done: r.status === 'Completed'},
+  ].filter(i => !i.skip);
+
+  return items.map(item => `
+    <div class="signer-row">
+      <div style="font-size:16px">${item.done?'✅':'⬜'}</div>
+      <div class="signer-name">${esc(item.label)}</div>
+      <div class="${item.done?'sign-ok':'sign-wait'}">${item.done?'Done':'Pending'}</div>
+    </div>`).join('');
+}
+
+// ── NEW FORM ──────────────────────────────────────
+function renderNewForm() {
+  const depts = Object.keys(DEPT_SHORT);
+  return `
+  <div class="new-form-wrap">
+    <div class="section-notice notice-info">ℹ️ Fields marked * are required for new staff requests. Your name is pre-filled from your M365 profile.</div>
+
+    <div class="fsec">
+      <div class="fsec-head" onclick="toggleSec(this)"><h3>📋 Request Details</h3><span class="fsec-toggle open">▶</span></div>
+      <div class="fsec-body">
+        <div class="fgrid">
+          <div class="field"><label class="lbl">Submitted By *</label><input type="text" id="f-submittedBy" value="${esc(currentUser?.name||'')}" placeholder="Your full name"></div>
+          <div class="field"><label class="lbl">Department *</label>
+            <select id="f-dept">
+              <option value="">Select department…</option>
+              ${depts.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="fgrid" style="margin-top:12px">
+          <div class="field"><label class="lbl">Is this for a new Kaihoe? *</label>
+            <select id="f-isNew" onchange="toggleNewStaffFields()">
+              <option value="">Select…</option>
+              <option value="yes">Yes – New Staff Member</option>
+              <option value="no">No – Existing Staff / Additional Access</option>
+            </select>
+          </div>
+          <div class="field"><label class="lbl">Priority</label>
+            <select id="f-priority"><option>Normal</option><option>High</option><option>Low</option></select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fsec" id="newStaffSection" style="display:none">
+      <div class="fsec-head" onclick="toggleSec(this)"><h3>👤 New Kaihoe Details</h3><span class="fsec-toggle open">▶</span></div>
+      <div class="fsec-body">
+        <div class="fgrid3">
+          <div class="field span3"><label class="lbl">Kaihoe Full Name *</label><input type="text" id="f-kahoeName" placeholder="Full legal name"></div>
+          <div class="field"><label class="lbl">Personal Email</label><input type="email" id="f-kahoeEmail"></div>
+          <div class="field"><label class="lbl">Personal Mobile</label><input type="tel" id="f-kahoeMobile" placeholder="021 XXX XXXX"></div>
+          <div class="field"><label class="lbl">Employment Type</label>
+            <select id="f-empType">
+              <option value="">Select…</option>
+              <option>Permanent</option>
+              <option>Fixed Term Contract</option>
+              <option>Contract for Services (Contractors)</option>
+              <option>Casual</option>
+            </select>
+          </div>
+          <div class="field"><label class="lbl">Role Title (English)</label><div class="role-en-wrap"><input type="text" id="f-roleEn" placeholder="e.g. Digital Producer" oninput="onRoleEnType()" list="roleEnList" autocomplete="off"><datalist id="roleEnList"></datalist><button type="button" class="lookup-btn" onclick="lookupReo()">Te Reo ↗</button></div><div class="no-match" id="roleNoMatch">No match found — enter Te Reo title manually</div></div>
+          <div class="field"><label class="lbl">Role Title (Te Reo) <span class="auto-badge" id="autoBadge">✓ Auto-filled</span></label><input type="text" id="f-roleReo" placeholder="e.g. Kaihanga Pūmanawa Hangarau"></div>
+          <div class="field"><label class="lbl">Start Date</label><input type="date" id="f-startDate"></div>
+          <div class="field"><label class="lbl">End Date (if applicable)</label><input type="date" id="f-endDate"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="existingStaffSection" style="display:none">
+      <div class="fsec">
+        <div class="fsec-head" onclick="toggleSec(this)"><h3>👤 Staff Member</h3><span class="fsec-toggle open">▶</span></div>
+        <div class="fsec-body">
+          <div class="fgrid">
+            <div class="field"><label class="lbl">Staff Member Name *</label><input type="text" id="f-kahoeNameEx" placeholder="Staff member's name"></div>
+            <div class="field"><label class="lbl">Role Title</label><input type="text" id="f-roleEnEx" placeholder="Current role title"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fsec">
+      <div class="fsec-head" onclick="toggleSec(this)"><h3>📦 Resources Requested *</h3><span class="fsec-toggle open">▶</span></div>
+      <div class="fsec-body">
+        <div class="chk-group" id="f-resources">
+          ${['Corporate Systems Login','Corporate email address','Laptop Computer and accessories','Desktop Computer and accessories','Company Mobile Phone','None'].map(r=>`
+          <div class="chk-item" onclick="toggleChk(this,'f-resources','${r}')">
+            <input type="checkbox" value="${r}"><label>${r}</label>
+          </div>`).join('')}
+        </div>
+      </div>
+    </div>
+
+    <div class="fsec" id="phoneSection" style="display:none">
+      <div class="fsec-head" onclick="toggleSec(this)"><h3>📱 Mobile Phone Details</h3><span class="fsec-toggle open">▶</span></div>
+      <div class="fsec-body">
+        <div class="fgrid3">
+          <div class="field"><label class="lbl">Mobile Number</label><input type="tel" id="f-phone" placeholder="021 XXX XXXX"></div>
+          <div class="field"><label class="lbl">Phone Type</label>
+            <select id="f-phoneType">
+              <option value="">Select…</option>
+              <option>Standard (For general users)</option>
+              <option>High-End (For kaihoe who use their phone for content creation only)</option>
+            </select>
+          </div>
+        </div>
+        <div class="field" style="margin-top:12px"><label class="lbl">Business Justification</label><textarea id="f-phoneJust" placeholder="Why is this phone required?"></textarea></div>
+      </div>
+    </div>
+
+    <div class="fsec">
+      <div class="fsec-head" onclick="toggleSec(this)"><h3>💻 Software & Application Access</h3><span class="fsec-toggle open">▶</span></div>
+      <div class="fsec-body">
+        <div class="field" style="margin-bottom:14px">
+          <label class="lbl">Software / Applications Required</label>
+          <div class="sw-picker" id="swPicker">
+            <div class="sw-picker-search">
+              <span style="font-size:13px">🔍</span>
+              <input type="text" placeholder="Search apps…" oninput="filterSoftware(this.value)" id="swSearch">
+            </div>
+            <div class="sw-picker-list" id="swList"></div>
+            <div class="sw-picker-footer">
+              <span id="swCount">0 selected</span>
+              <button type="button" class="btn btn-xs btn-ghost" onclick="clearSoftware()">Clear all</button>
+            </div>
+          </div>
+          <div class="sw-notice" id="swMirrorNotice" style="display:none">⚠️ "Mirror" selected — specify the staff member's name below.</div>
+          <div class="sw-selected-tags" id="swTags"><span class="sw-empty-tag">No apps selected yet</span></div>
+        </div>
+        <div class="fgrid">
+          <div class="field"><label class="lbl">Mirror Settings From (if applicable)</label><input type="text" id="f-mirror" placeholder="Name of staff member to mirror"></div>
+          <div class="field"><label class="lbl">Business Justification</label><textarea id="f-softJust" placeholder="Why is this software needed?"></textarea></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fsec">
+      <div class="fsec-head" onclick="toggleSec(this)"><h3>🗄️ Network Drives & Distribution Groups</h3><span class="fsec-toggle open">▶</span></div>
+      <div class="fsec-body">
+        <div class="fgrid">
+          <div class="field"><label class="lbl">Network Drives & Folders</label><textarea id="f-drives" placeholder="e.g. G Drive - Operations, T Drive, W Drive…"></textarea></div>
+          <div class="field"><label class="lbl">Distribution Groups</label><textarea id="f-groups" placeholder="e.g. GRP_Commissioning@maoritelevision.com…"></textarea></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fsec">
+      <div class="fsec-head" onclick="toggleSec(this)"><h3>🪪 Access Card</h3><span class="fsec-toggle open">▶</span></div>
+      <div class="fsec-body">
+        <div class="field">
+          <label class="lbl">Access Card Required?</label>
+          <div class="chk-group" id="f-accessCard" style="flex-direction:row">
+            <div class="chk-item" onclick="toggleChkSingle(this,'f-accessCard','yes');showHeadshot(true)" style="flex:1"><input type="radio" name="accessCard" value="yes"><label>Yes – Access card required</label></div>
+            <div class="chk-item" onclick="toggleChkSingle(this,'f-accessCard','no');showHeadshot(false)" style="flex:1"><input type="radio" name="accessCard" value="no"><label>No – Not required</label></div>
+          </div>
+
+        <div id="headshotSection" style="display:none">
+          <div class="hs-req-note">🪪 A headshot photo is required. Upload a clear, recent photo — face forward, plain background.</div>
+          <div class="field">
+            <label class="lbl">Staff Headshot Photo <span style="color:var(--danger)">* Required</span></label>
+            <div class="headshot-zone" id="headshotZone" onclick="document.getElementById(\'headshotFile\').click()">
+              <input type="file" id="headshotFile" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="headshotPicked(this)">
+              <img id="headshotPreview" src="" alt="Headshot">
+              <div id="headshotPH"><div class="hs-icon">📸</div><div class="hs-hint"><strong>Click to upload headshot</strong>JPEG or PNG · Max 5 MB</div></div>
+              <div class="hs-fname" id="hsFname"></div>
+            </div>
+            <div class="hs-err" id="hsErr">⚠️ Please upload a headshot photo before submitting.</div>
+          </div>
+        </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;margin-top:8px">
+      <button class="btn btn-ghost" onclick="nav('requests')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitNewRequest()">Submit Resource Request →</button>
+    </div>
+  </div>`;
+}
+
+// ══════════════════════════════════════════════════════
+//  INTERACTIONS
+// ══════════════════════════════════════════════════════
+function toggleSec(head) {
+  const body = head.nextElementSibling;
+  const tog = head.querySelector('.fsec-toggle');
+  body.classList.toggle('hidden');
+  tog.classList.toggle('open');
+}
+
+function toggleChk(item, groupId, val) {
+  item.classList.toggle('on');
+  item.querySelector('input').checked = item.classList.contains('on');
+  if (groupId === 'f-resources') {
+    const anyPhone = [...document.querySelectorAll('#f-resources .chk-item.on')]
+      .some(el => el.querySelector('input').value === 'Company Mobile Phone');
+    const ps = document.getElementById('phoneSection');
+    if (ps) ps.style.display = anyPhone ? 'block' : 'none';
+  }
+}
+
+function toggleChkSingle(item, groupId) {
+  document.querySelectorAll(`#${groupId} .chk-item`).forEach(i => i.classList.remove('on'));
+  item.classList.add('on');
+  item.querySelector('input').checked = true;
+}
+
+function toggleNewStaffFields() {
+  const v = document.getElementById('f-isNew').value;
+  document.getElementById('newStaffSection').style.display = v === 'yes' ? 'block' : 'none';
+  document.getElementById('existingStaffSection').style.display = v === 'no' ? 'block' : 'none';
+}
+
+function openStatusModal(id) {
+  statusModalTargetId = id;
+  const r = requests.find(x => x.id === id);
+  document.getElementById('statusModalVal').value = r.status;
+  document.getElementById('statusModalStage').value = stageFromStatus(r);
+  document.getElementById('statusModalNote').value = '';
+  document.getElementById('statusModal').classList.add('open');
+}
+
+function confirmStatusChange() {
+  const r = requests.find(x => x.id === statusModalTargetId);
+  const newStatus = document.getElementById('statusModalVal').value;
+  const newStage = parseInt(document.getElementById('statusModalStage').value);
+  const note = document.getElementById('statusModalNote').value.trim();
+  if (r) {
+    r.status = newStatus;
+    r.stage = newStage;
+    if (newStatus === 'Completed') r.stage = 5;
+    if (note) {
+      r.notes.push({author: currentUser.name, role: currentUser.roleLabel, time: new Date().toLocaleString('en-NZ'), text: note, system: false});
+    } else {
+      r.notes.push({author: 'System', role: 'Auto', time: new Date().toLocaleString('en-NZ'), text: `Status updated to "${newStatus}" — Stage ${newStage}: ${STAGE_DEFS[newStage-1]?.label}`, system: true});
+    }
+    toast(`Status updated to "${newStatus}"`);
+  }
+  closeModal('statusModal');
+  render();
+}
+
+function quickStageIT(id) {
+  const r=requests.find(x=>x.id===id); if(!r||!canEdit()) return;
+  if(r.stageIT===undefined) r.stageIT=0;
+  if(r.stageIT>=2){toast('IT provisioning already complete','err');return;}
+  r.stageIT++;
+  const lbl=r.stageIT===1?'IT provisioning started':'IT provisioning complete';
+  r.notes.push({author:currentUser.name,role:currentUser.roleLabel,time:new Date().toLocaleString('en-NZ'),text:'⚙️ '+lbl,system:true});
+  checkBothDone(r); toast('⚙️ '+lbl); render();
+}
+function quickStageFac(id) {
+  const r=requests.find(x=>x.id===id); if(!r||!canEdit()) return;
+  if(r.stageFacilities===undefined) r.stageFacilities=0;
+  if(r.stageFacilities>=2){toast('Facilities already complete','err');return;}
+  r.stageFacilities++;
+  const lbl=r.stageFacilities===1?'Facilities provisioning started':'Facilities provisioning complete';
+  r.notes.push({author:currentUser.name,role:currentUser.roleLabel,time:new Date().toLocaleString('en-NZ'),text:'🏢 '+lbl,system:true});
+  checkBothDone(r); toast('🏢 '+lbl); render();
+}
+function checkBothDone(r) {
+  if((r.stageIT||0)>=2&&(r.stageFacilities||0)>=2){
+    r.status='Completed';
+    r.notes.push({author:'System',role:'Auto',time:new Date().toLocaleString('en-NZ'),text:'🎉 All provisioning complete.',system:true});
+  } else if(r.status!=='Rejected'&&r.status!=='On Hold'){
+    r.status='In Progress';
+  }
+}
+function quickStage(id,stage) {
+  const r=requests.find(x=>x.id===id); if(!r||!canEdit()) return;
+  r.stage=stage;
+  if(stage>=4){r.stageIT=2;r.stageFacilities=2;r.status='Completed';}
+  else if(stage>=3){r.stageIT=Math.max(r.stageIT||0,1);r.stageFacilities=Math.max(r.stageFacilities||0,1);r.status='In Progress';}
+  else if(stage>=2) r.status='In Progress';
+  toast('Stage updated'); render();
+}
+function togglePriority(id) {
+  const r = requests.find(x => x.id === id);
+  if (!r) return;
+  r.priority = r.priority === 'High' ? 'Normal' : 'High';
+  toast(r.priority === 'High' ? 'Marked high priority' : 'Priority cleared');
+  render();
+}
+
+function addNote(id) {
+  const r = requests.find(x => x.id === id);
+  const inp = document.getElementById('noteInput');
+  const txt = inp?.value?.trim();
+  if (!txt || !r) return;
+  r.notes.push({author: currentUser.name, role: currentUser.roleLabel, time: new Date().toLocaleString('en-NZ'), text: txt, system: false});
+  toast('Note posted');
+  openDetail(id);
+}
+
+
+// ── Approval actions ──────────────────────────────────────────────────────
+function approveRequest(id) {
+  var r = requests.find(function(x){return x.id===id;});
+  if (!r || currentUser.role==='requestor') return;
+  r.status = 'In Progress';
+  r.stage = 3;
+  if (r.stageIT === undefined) r.stageIT = 0;
+  if (!r.accessCard) { r.stageFacilities = 2; }
+  else if (r.stageFacilities === undefined) { r.stageFacilities = 0; }
+  r.approvedBy = currentUser.name;
+  r.approvedAt = new Date().toLocaleString('en-NZ');
+  const facTxt = r.accessCard ? ' IT and Facilities provisioning started.' : ' IT provisioning started. No access card — Facilities step not required.';
+  r.notes.push({author:currentUser.name, role:'Hangarau Approver', time:new Date().toLocaleString('en-NZ'),
+    text:'✅ Request approved.' + facTxt, system:true});
+  toast('✅ Request approved — moved to In Progress');
+  render();
+}
+
+function rejectRequest(id) {
+  var note = window.prompt('Reason for rejection (required):');
+  if (!note || !note.trim()) { toast('Rejection requires a reason','err'); return; }
+  var r = requests.find(function(x){return x.id===id;});
+  if (!r || currentUser.role==='requestor') return;
+  r.status = 'Rejected';
+  r.rejectedBy = currentUser.name;
+  r.rejectedAt = new Date().toLocaleString('en-NZ');
+  r.notes.push({author:currentUser.name, role:'Hangarau Approver', time:new Date().toLocaleString('en-NZ'),
+    text:'❌ Request rejected. Reason: ' + note.trim(), system:true});
+  toast('Request rejected');
+  render();
+}
+
+function sendForApproval(id) {
+  var r = requests.find(function(x){return x.id===id;});
+  if (!r) return;
+  r.status = 'Needs Approval';
+  r.stage = 2;
+  r.notes.push({author:currentUser.name, role:currentUser.roleLabel, time:new Date().toLocaleString('en-NZ'),
+    text:'🔔 Sent to Hangarau team for approval.', system:true});
+  toast('🔔 Sent to Hangarau for approval');
+  render();
+}
+function submitNewRequest() {
+  const isNew = document.getElementById('f-isNew')?.value;
+  const submittedBy = document.getElementById('f-submittedBy')?.value?.trim();
+  const dept = document.getElementById('f-dept')?.value;
+  if (!submittedBy) { toast('Please enter your name', 'err'); return; }
+  if (!dept) { toast('Please select a department', 'err'); return; }
+  if (!isNew) { toast('Please specify if this is for a new kaihoe', 'err'); return; }
+
+  const kahoeName = isNew === 'yes'
+    ? document.getElementById('f-kahoeName')?.value?.trim()
+    : document.getElementById('f-kahoeNameEx')?.value?.trim();
+  if (!kahoeName) { toast('Please enter the kaihoe/staff name', 'err'); return; }
+
+  const resources = [...document.querySelectorAll('#f-resources .chk-item.on')].map(el => el.querySelector('input').value);
+  if (!resources.length) { toast('Please select at least one resource', 'err'); return; }
+
+  const accessCardEl = document.querySelector('#f-accessCard .chk-item.on input');
+  if (accessCardEl?.value === 'yes') {
+    const hsFile = document.getElementById('headshotFile');
+    if (!hsFile || !hsFile.files.length) {
+      document.getElementById('headshotZone')?.classList.add('req-error');
+      const hse=document.getElementById('hsErr');if(hse)hse.style.display='block';
+      document.getElementById('headshotSection')?.scrollIntoView({behavior:'smooth',block:'center'});
+      toast('Please upload a headshot photo for the access card','err');
+      return;
+    }
+  }
+  const newReq = {
+    id: nextId++,
+    submittedBy,
+    date: new Date().toISOString().split('T')[0],
+    time: new Date().toLocaleTimeString('en-NZ',{hour:'2-digit',minute:'2-digit'}),
+    stage: 1,
+    isNewStaff: isNew === 'yes',
+    kahoeName,
+    kahoeEmail: document.getElementById('f-kahoeEmail')?.value||'',
+    kahoeMobile: document.getElementById('f-kahoeMobile')?.value||'',
+    dept,
+    roleEn: document.getElementById(isNew==='yes'?'f-roleEn':'f-roleEnEx')?.value||'',
+    roleReo: document.getElementById('f-roleReo')?.value||'',
+    employmentType: document.getElementById('f-empType')?.value||'',
+    startDate: document.getElementById('f-startDate')?.value||'',
+    endDate: document.getElementById('f-endDate')?.value||'',
+    resources,
+    phone: document.getElementById('f-phone')?.value||'',
+    phoneType: document.getElementById('f-phoneType')?.value||'',
+    phoneJustification: document.getElementById('f-phoneJust')?.value||'',
+    software: getSelectedSoftwareLabel(),
+    mirrorFrom: document.getElementById('f-mirror')?.value||'',
+    softwareJustification: document.getElementById('f-softJust')?.value||'',
+    networkDrives: document.getElementById('f-drives')?.value||'',
+    distGroups: document.getElementById('f-groups')?.value||'',
+    accessCard: accessCardEl?.value === 'yes',
+    status: 'Needs Approval',
+    notes: [{author:'System',role:'Auto',time:new Date().toLocaleString('en-NZ'),text:`📥 Request submitted by ${submittedBy} — sent to Hangarau for approval.`,system:true}],
+    priority: document.getElementById('f-priority')?.value||'Normal',
+  };
+  // No access card = no facilities work needed; auto-complete that stage
+  if (!newReq.accessCard) newReq.stageFacilities = 2;
+  requests.unshift(newReq);
+  toast('✅ Resource request submitted!');
+  openDetail(newReq.id);
+}
+
+// ══════════════════════════════════════════════════════
+//  SOFTWARE PICKER
+// ══════════════════════════════════════════════════════
+function renderSoftwarePicker(filter='') {
+  const list = document.getElementById('swList');
+  if (!list) return;
+  const f = filter.toLowerCase();
+  const items = SOFTWARE_OPTIONS.filter(o => !f || o.label.toLowerCase().includes(f));
+  list.innerHTML = items.map(o => `
+    <div class="sw-item ${selectedSoftware.has(o.id)?'on':''} ${o.special?'special':''}" onclick="toggleSoftware('${o.id}')">
+      <input type="checkbox" ${selectedSoftware.has(o.id)?'checked':''} readonly>
+      <label>${esc(o.label)}${o.cat?`<span style="font-size:9px;color:var(--t3);margin-left:6px">${o.cat}</span>`:''}</label>
+    </div>`).join('') || '<div style="padding:12px;font-size:12px;color:var(--t3)">No matches</div>';
+  updateSoftwareTags();
+}
+
+function toggleSoftware(id) {
+  if (id==='none'||id==='mirror') {
+    if (selectedSoftware.has(id)) selectedSoftware.delete(id);
+    else { selectedSoftware.clear(); selectedSoftware.add(id); }
+  } else {
+    selectedSoftware.delete('none'); selectedSoftware.delete('mirror');
+    if (selectedSoftware.has(id)) selectedSoftware.delete(id);
+    else selectedSoftware.add(id);
+  }
+  const mn = document.getElementById('swMirrorNotice');
+  if (mn) mn.style.display = selectedSoftware.has('mirror') ? 'flex' : 'none';
+  renderSoftwarePicker(document.getElementById('swSearch')?.value||'');
+}
+
+function filterSoftware(val) { renderSoftwarePicker(val); }
+
+function clearSoftware() {
+  selectedSoftware.clear();
+  const mn = document.getElementById('swMirrorNotice');
+  if (mn) mn.style.display = 'none';
+  renderSoftwarePicker('');
+}
+
+function updateSoftwareTags() {
+  const tags = document.getElementById('swTags');
+  const count = document.getElementById('swCount');
+  if (!tags) return;
+  if (selectedSoftware.size === 0) {
+    tags.innerHTML = '<span class="sw-empty-tag">No apps selected yet</span>';
+    if (count) count.textContent = '0 selected';
+    return;
+  }
+  tags.innerHTML = [...selectedSoftware].map(id => {
+    const opt = SOFTWARE_OPTIONS.find(o=>o.id===id);
+    return `<span class="sw-tag">${esc(opt?.label||id)}<button onclick="toggleSoftware('${id}')" title="Remove">×</button></span>`;
+  }).join('');
+  if (count) count.textContent = `${selectedSoftware.size} selected`;
+}
+
+function getSelectedSoftwareLabel() {
+  if (selectedSoftware.size === 0) return 'None';
+  return [...selectedSoftware].map(id => SOFTWARE_OPTIONS.find(o=>o.id===id)?.label||id).join(', ');
+}
+
+function initSoftwarePicker() {
+  selectedSoftware.clear();
+  if (document.getElementById('swList')) renderSoftwarePicker();
+}
+
+document.addEventListener('DOMContentLoaded',()=>{setupUI();nav('dashboard');});
+</script>
+</body>
+</html>

@@ -1,0 +1,424 @@
+**Hardware Purchase Proposal**
+
+Apple MacBook Pro 16-inch -- M5 Pro Chip
+
+*Supporting the Waharoa / Hangarau Platform Build*
+
+  --------------------- -------------------------------------------------
+  **Requested by**      Martin Hale -- Head of Facilities & Operations
+
+  **Date**              March 2026
+
+  **Category**          Capital Equipment -- IT Hardware
+
+  **Priority**          High -- Build commences March 2026
+
+  **Proposed device**   Apple MacBook Pro 16-inch, M5 Pro, 48GB RAM, 1TB
+                        SSD
+
+  **Estimated cost (GST NZD \$6,099 -- \$6,548 (see Section 4 for full
+  incl.)**              breakdown)
+
+  **Status**            Pending approval
+  --------------------- -------------------------------------------------
+
+**1. Purpose**
+
+This proposal requests approval for the purchase of an Apple MacBook Pro
+16-inch with M5 Pro chip to support the build of Waharoa, Whakaata
+Maori\'s internal production management platform. The build commences
+Monday 9 March 2026 and runs through to go-live in mid-June 2026.
+
+The Waharoa platform is a purpose-built React web application deployed
+on Azure Static Web Apps, connecting to Microsoft 365 via the Graph API
+across 22+ SharePoint lists. It encompasses 18 modules serving all
+operational functions from Ops Form requests through to Studio Hire,
+Lighting DMX design, and a bilingual Te Reo interface throughout. The
+platform is being built by Martin Hale using Claude Code AI as the
+primary development tool, working in daily 4-5 hour focused sessions.
+
+The machine requested here is the primary development workstation for
+this 15-week build. Performance, reliability, and long battery life are
+essential requirements.
+
+**2. Technical Requirements**
+
+The Waharoa build requires a machine capable of running the following
+simultaneously and without performance degradation during long working
+sessions:
+
+-   Claude Code AI: the primary build tool, running continuously in
+    Terminal
+
+-   Visual Studio Code or equivalent IDE: active codebase editing and
+    file management
+
+-   Google Chrome with DevTools: live React development server, API
+    debugging, layout inspection
+
+-   Claude.ai in browser: planning, documentation generation, and
+    decision-making sessions
+
+-   Node.js local development server: serving the React app on localhost
+    during build and testing
+
+-   Microsoft 365 / SharePoint: Graph API testing against live WM tenant
+    data
+
+-   Azure Static Web Apps CLI: build, preview, and deployment tooling
+
+Additionally, as the platform grows, the following will be added to the
+active workload:
+
+-   Multiple browser tabs running live module previews simultaneously
+
+-   PDF generation and document tooling (Python, ReportLab, LibreOffice)
+
+-   Anthropic API local testing with prompt evaluation
+
+-   Git version control with multiple branches active
+
+**3. Recommended Specification**
+
+  ---------------------------------------------------- ------------------
+  **Apple MacBook Pro 16-inch -- M5 Pro**              **March 2026**
+
+  ---------------------------------------------------- ------------------
+
++-----------------------+-----------------------+-----------------------+
+| **M5 Pro Chip**       | **48GB Unified        | **1TB SSD**           |
+|                       | Memory**              |                       |
+| 18-core CPU (6        |                       | 2x faster than M4     |
+| super + 12            | Upgraded from base    | generation. 1TB       |
+| performance) 20-core  | 24GB. Ample headroom  | sufficient for        |
+| GPU                   | for development and   | codebase + local      |
+|                       | video editing         | files.                |
+|                       | simultaneously.       |                       |
++-----------------------+-----------------------+-----------------------+
+| **Thunderbolt 5**     | **24-hour battery**   | **Wi-Fi 7 + N1 chip** |
+|                       |                       |                       |
+| Three ports. External | Full working day      | Low-latency wireless. |
+| display, USB-C hub,   | without power.        | Improved reliability  |
+| fast file transfer.   | Essential for         | vs. Wi-Fi 6E on M4    |
+|                       | flexible work         | generation.           |
+|                       | locations.            |                       |
++-----------------------+-----------------------+-----------------------+
+
+**Why M5 Pro, not base M5**
+
+The base M5 (10-core CPU, 10-core GPU) tops out at 32GB RAM. For running
+Claude Code, a Node dev server, Chrome with DevTools, and VS Code
+simultaneously over a long session, 36GB is the practical minimum. The
+base M5 does not support it. The M5 Pro also adds Thunderbolt 5 (vs
+Thunderbolt 4 on base M5), which matters for connecting an external
+display during development.
+
+**Why 48GB RAM**
+
+This role now requires two distinct workloads on the same machine: web
+development (Claude Code, Node.js, Chrome DevTools, VS Code) and LED
+screen content production (video editing, motion graphics, potentially
+DaVinci Resolve or Final Cut Pro). Each workload is memory-intensive on
+its own. Node.js with a React build holds 1-3GB; Chrome with DevTools
+holds 2-4GB; a video editing timeline with proxies or effects can hold
+8-16GB. Running both environments across a working day without closing
+and reopening applications demands substantial RAM. 48GB is the
+appropriate specification for this combined workload. The 16-inch M5 Pro
+offers 24GB or 48GB - there is no 36GB option on this model, so 48GB is
+the correct selection.
+
+**Why 1TB, not 2TB**
+
+The Waharoa codebase with all dependencies (node_modules included) will
+be well under 20GB. Project documents, assets, and build artefacts add
+another 5-10GB. 1TB is more than sufficient. Code lives in Git and is
+version-controlled off-device. Documents are stored in OneDrive (see
+Section 6). There is no case for 2TB at this stage.
+
+**Why 16-inch**
+
+The 16-inch is the appropriate choice for this workload because video
+editing has been confirmed as a primary use case alongside platform
+development. LED screen content production for broadcast and events
+requires rendering, colour work, and timeline editing - tasks that
+benefit directly from the larger display, the 40-core GPU in the
+top-spec M5 Pro configuration, and the additional thermal headroom of
+the larger chassis. The 16-inch also provides a more comfortable working
+surface during long editing sessions. Where the 14-inch is optimal for
+pure development work, the 16-inch is the professional standard for
+combined development and video production roles.
+
+**4. Cost**
+
+  --------------------------------------------------------------------------------
+  **Item**                              **Supplier**   **GST excl.** **GST incl.**
+  ------------------------------------- -------------- ------------- -------------
+  MacBook Pro 16-inch, M5 Pro, 18-core  Apple NZ       **\$5,304**   **\$6,099**
+  CPU, 20-core GPU, 48GB RAM, 1TB SSD                                
+
+  AppleCare+ for MacBook Pro (3 year)   Apple NZ       **\$347**     **\$399**
+
+  USB-C to USB-A hub (existing          JB Hi-Fi / PB  **\$43**      **\$50**
+  peripherals compatibility)            Tech                         
+  --------------------------------------------------------------------------------
+
+  --------------------------------------------- ------------- -------------
+                                                **TOTAL (GST  **\$6,598**
+                                                incl.)**      
+
+  --------------------------------------------- ------------- -------------
+
+Note: AppleCare+ is strongly recommended given the device will be in
+daily production use for at least 3 years. The USB-C hub is an optional
+add-on if existing peripherals (mouse, keyboard, USB-A accessories) need
+connectivity. Prices sourced from Apple NZ (apple.com/nz) and PriceSpy
+NZ as of March 2026.
+
+**5. Storage and Power Summary**
+
+The table below summarises the expected resource demands of the Waharoa
+build on the recommended hardware:
+
+  --------------------- -------------------------------------------------
+  **Local disk (project Under 25GB total. Codebase, node_modules, assets,
+  files)**              and build outputs.
+
+  **Local disk          Under 5GB. All planning docs, PDFs, and briefs
+  (documents)**         stored in OneDrive (see Section 6).
+
+  **Local disk          Approx. 15GB. Node.js, npm, Claude Code, VS Code,
+  (tools)**             Python, Git.
+
+  **Total local         Under 50GB. Well within 1TB. No storage
+  footprint**           constraint during the build.
+
+  **RAM under typical   18-30GB in active development sessions; up to
+  load**                40GB when video editing is active. 48GB provides
+                        clear headroom for both workloads without swap.
+
+  **CPU demand**        Moderate-high. Build compilation, API calls, dev
+                        server, AI tooling. M5 Pro handles comfortably.
+
+  **Power draw**        The M5 Pro is highly power-efficient. Typical web
+                        dev workload draws 15-35W. Battery life: 18-22
+                        hours for this type of work. Full-day use with no
+                        power access is realistic.
+
+  **Thermal**           Claude Code and build compilation generate
+                        sustained CPU load. The M5 Pro thermal design
+                        handles this without throttling. Fan noise is
+                        minimal compared to Intel-era MacBooks.
+  --------------------- -------------------------------------------------
+
+**6. File Storage: What Goes Where**
+
+This is an important question for the Waharoa build. The answer is not
+simply \"everything on OneDrive\". Two different storage systems are
+appropriate for two different types of files.
+
+  ---------------------------------------------------- ------------------
+  **Code and project files -- Git + GitHub**           **Version
+                                                       controlled**
+
+  ---------------------------------------------------- ------------------
+
+All Waharoa source code must be stored in Git and hosted on GitHub (or
+Azure DevOps). This is non-negotiable for a production development
+project. Reasons:
+
+-   Full version history at every commit. Any change can be reviewed or
+    rolled back.
+
+-   Branching: feature work, experiments, and fixes are isolated from
+    stable code.
+
+-   OneDrive must not be used for code. It attempts to sync every file
+    in node_modules - a folder that routinely contains 100,000+ small
+    files. This causes OneDrive to consume significant CPU and
+    bandwidth, conflict with Node.js file watchers, and in some cases
+    corrupt the build process. This is a well-known issue and a common
+    cause of mysterious development problems.
+
+-   Azure DevOps is already part of the WM Microsoft 365 tenant and is a
+    natural fit for hosting the Waharoa repository. GitHub is the
+    alternative.
+
+  ---------------------------------------------------- ------------------
+  **Documents, plans, PDFs, and assets -- OneDrive**   **M365
+                                                       integrated**
+
+  ---------------------------------------------------- ------------------
+
+Planning documents, Word files, PDFs, the executive brief, brand assets,
+and all non-code files should live in OneDrive. This is exactly what
+OneDrive is designed for. Benefits:
+
+-   Automatic sync to all devices. Accessible on any browser, phone, or
+    other Mac.
+
+-   SharePoint integration: files can be shared with the Hangarau team,
+    stored in team channels, and linked from within the platform itself
+    once built.
+
+-   Version history on documents: OneDrive maintains versions of Word
+    files automatically.
+
+-   Offline access: sync to local disk means files are available without
+    internet.
+
+Suggested OneDrive folder structure for the Waharoa project:
+
+  ------------------ ----------------------------------------------------
+  **Waharoa /        Module Architecture, Roles & Notifications, Build
+  Planning**         Plan docs
+
+  **Waharoa /        Executive Brief PDFs, IT Brief, stakeholder
+  Briefs**           documents
+
+  **Waharoa /        Logos, brand files, fonts, icons
+  Assets**           
+
+  **Waharoa /        Style guide, design system PDF, colour tokens
+  Design**           
+
+  **Waharoa / UAT**  Test scripts, UAT feedback, issue logs from testing
+                     rounds
+  ------------------ ----------------------------------------------------
+
+  -- ---------------------------------------------------------------------
+     **Summary: Git (via GitHub or Azure DevOps) for all code. OneDrive
+     for all documents and assets. Never use OneDrive to sync a code
+     repository.**
+
+  -- ---------------------------------------------------------------------
+
+**7. Business Justification**
+
+Whakaata Maori has previously evaluated third-party production
+management platforms to address the same operational needs Waharoa is
+being built to solve. In April 2023, Gencom Technology provided a formal
+quote (Quote 28081Rev1) for farmerswife - an industry-standard broadcast
+resource management platform. That quote establishes a direct cost
+benchmark against which the Waharoa build can be measured.
+
+**7.1 Cost Comparison: Waharoa vs. farmerswife**
+
+  -----------------------------------------------------------------------------
+  **Item**                           **farmerswife (Gencom **Waharoa (internal
+                                     Quote 28081Rev1)**    build)**
+  ---------------------------------- --------------------- --------------------
+  Scheduling, planning, Ops Form,    **\$376/month**       **Included (M01,
+  Call Sheet                                               M04, M17)**
+
+  5 Advanced Users (producers,       **\$564/month**       **Included --
+  schedulers, finance)                                     unlimited users**
+
+  15 Collaboration Users (operators, **\$1,129/month**     **Included --
+  freelancers, talent)                                     unlimited users**
+
+  Budgeting module                   **\$254/month**       **Included (M08)**
+
+  Advanced Personnel Management      **\$320/month**       **Included (M03)**
+
+  Equipment Management + Tracking    **\$301/month**       **Included (Resource
+                                                           Booking)**
+
+  Software Updates & Support (15% of **\$442/month**       **Included --
+  fees)                                                    maintained
+                                                           internally**
+
+  Onboarding & implementation        **\$2,445 (one-off,   Not required
+  consultancy                        per engagement)**     
+
+  Customisation for WM workflows     Additional            Built to spec from
+                                     consultancy at        day one
+                                     \$2,445/day           
+
+  Te Reo Maori bilingual interface   Not available         **Native (M03, M04,
+                                                           M01)**
+
+  M365 / SharePoint integration      Third-party dev at    **Native (Graph API
+                                     \$2,558/day           throughout)**
+
+  **TOTAL RECURRING COST (per year,  **\~\$46,716/year**   **\~\$3,600/year**
+  inc GST)**                                               
+  -----------------------------------------------------------------------------
+
++----------------------------------+-----------------------------------+
+| **Annual saving vs.              | **MacBook Pro payback period**    |
+| farmerswife**                    |                                   |
+|                                  | The \$6,598 total hardware        |
+| **\~\$43,116/year**              | investment (MacBook + AppleCare+) |
+|                                  | represents 52 days of farmerswife |
+|                                  | subscription costs. At the annual |
+|                                  | saving of \$43,116, the device    |
+|                                  | pays for itself in under 56 days  |
+|                                  | of operation.                     |
+|                                  |                                   |
+|                                  | **Year 1 net saving (after        |
+|                                  | hardware cost)**                  |
+|                                  |                                   |
+|                                  | \~\$36,518 in year one alone,     |
+|                                  | rising to \~\$43,116 every        |
+|                                  | subsequent year. Over a 3-year    |
+|                                  | device lifecycle the total saving |
+|                                  | exceeds \$129,000.                |
++----------------------------------+-----------------------------------+
+
+Note: farmerswife pricing is from Gencom Quote 28081Rev1, dated April
+2023. Current pricing may be higher. Waharoa annual cost estimate covers
+Claude Code / Anthropic API subscriptions (\~\$100/month) and Azure
+Static Web Apps hosting (\~\$200/month). Developer time is an internal
+resource cost and is excluded from both calculations.
+
+**7.2 Additional Justification**
+
+Beyond the cost comparison, the hardware is justified on the following
+grounds:
+
+-   Development work requires sustained multitasking across AI tools,
+    browser, IDE, and terminal. Underpowered hardware directly slows
+    development velocity and increases build time.
+
+-   LED screen content production for broadcast and events is a
+    confirmed secondary use case. The 16-inch chassis, 48GB RAM, and
+    20-core GPU are appropriate for video editing alongside development
+    work.
+
+-   The machine will remain in daily use for 3 or more years post-build,
+    serving ongoing platform maintenance, future module additions, and
+    other Facilities & Operations technical work.
+
+-   Battery life of up to 22 hours means the device can be used on
+    location, in studios, at OB sites, and in off-site meetings without
+    power dependency - directly relevant to an operations role.
+
+-   The total hardware investment of \~\$6,598 (including AppleCare+) is
+    recovered within 56 days of operation compared to the farmerswife
+    alternative.
+
+  -- ---------------------------------------------------------------------
+     **The MacBook Pro is not just a development tool. It is the capital
+     investment that enables a platform saving Whakaata Maori over
+     \$43,000 every year.**
+
+  -- ---------------------------------------------------------------------
+
+**Approval**
+
++-----------------------+-----------------------+-----------------------+
+| **Requested by**      | **Approved by**       | **Finance sign-off**  |
++-----------------------+-----------------------+-----------------------+
+| Martin Hale           | Signature:            | Signature:            |
+|                       | \_\_\_\_\_\_\_\_\     | \_\_\_\_\_\_\_\_\     |
+| Head of Facilities &  | _\_\_\_\_\_\_\_\_\_\_ | _\_\_\_\_\_\_\_\_\_\_ |
+| Operations            |                       |                       |
+|                       | Date:                 | Date:                 |
+| Signature:            | \_\_\_\_\_\_\_\_\     | \_\_\_\_\_\_\_\_\     |
+| \_\_\_\_\_\_\_\_\     | _\_\_\_\_\_\_\_\_\_\_ | _\_\_\_\_\_\_\_\_\_\_ |
+| _\_\_\_\_\_\_\_\_\_\_ |                       |                       |
+|                       |                       |                       |
+| Date:                 |                       |                       |
+| \_\_\_\_\_\_\_\_\     |                       |                       |
+| _\_\_\_\_\_\_\_\_\_\_ |                       |                       |
++-----------------------+-----------------------+-----------------------+

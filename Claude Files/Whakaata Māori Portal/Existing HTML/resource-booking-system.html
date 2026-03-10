@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resource Booking System</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Work+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap');
+:root{--bg:#E8E5E3;--s1:#DDD5D2;--s2:#d0c8c4;--s3:#c5bcb8;--b1:#b8aeaa;--b2:#a09690;--accent:#CD4325;--a2:#b33a1e;--text:#221A19;--t2:#4a3530;--t3:#7a6560;--danger:#E7221D;--ok:#007a55;--warn:#006d7a;--info:#0055cc;--purple:#6a1f65;--orange:#CD4325}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Work Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+.app{display:flex;height:100vh}
+.sidebar{width:230px;min-width:230px;background:#fff;border-right:1px solid var(--b1);display:flex;flex-direction:column;overflow-y:auto}
+.main{flex:1;overflow-y:auto;display:flex;flex-direction:column;min-width:0}
+.sb-logo{padding:20px 18px 16px;border-bottom:1px solid var(--b1)}
+.sb-eyebrow{font-size:10px;color:var(--t3);letter-spacing:.2em;text-transform:uppercase;margin-bottom:6px}
+.sb-title{font-size:21px;font-weight:800;line-height:1.2;color:var(--text)}
+.sb-section{padding:16px 10px 6px}
+.sb-lbl{font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--t3);padding:0 8px;margin-bottom:6px}
+.sb-btn{display:flex;align-items:center;gap:9px;width:100%;padding:9px 10px;border-radius:7px;border:none;background:transparent;color:var(--t2);font-family:'Work Sans',sans-serif;font-size:13px;cursor:pointer;transition:all .15s;text-align:left}
+.sb-btn:hover{background:var(--s2);color:var(--text)}
+.sb-btn.on{background:var(--accent);color:#fff;font-weight:600}
+.sb-btn .ico{width:15px;height:15px;flex-shrink:0;opacity:.7}
+.sb-btn.on .ico{opacity:1}
+.sb-num{margin-left:auto;font-size:9px;background:var(--s2);color:var(--t3);padding:1px 7px;border-radius:10px}
+.sb-btn.on .sb-num{background:rgba(255,255,255,.25);color:#fff}
+.role-wrap{margin-top:auto;padding:14px 12px;border-top:1px solid var(--b1)}
+.role-lbl{font-size:8px;color:var(--t3);text-transform:uppercase;letter-spacing:.12em;margin-bottom:6px}
+.role-sel{width:100%;background:#fff;border:1px solid var(--b1);border-radius:6px;padding:7px 10px;color:var(--text);font-family:'Work Sans',sans-serif;font-size:12px;cursor:pointer;outline:none}
+.topbar{background:#fff;border-bottom:1px solid var(--b1);padding:18px 26px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:20}
+.topbar h2{font-size:22px;font-weight:700;flex:1}
+.content{padding:26px;flex:1}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:12px 22px;border-radius:9px;border:none;font-family:'Work Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:all .15s;white-space:nowrap}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:var(--a2)}
+.btn-ghost{background:#fff;color:var(--t2);border:1px solid var(--b1)}.btn-ghost:hover{color:var(--text);border-color:var(--b2);background:var(--s3)}
+.btn-ok{background:#e0f7ef;color:var(--ok);border:1px solid #b2e8d4}.btn-ok:hover{background:#c8f0e4}
+.btn-danger{background:rgba(255,79,82,.1);color:var(--danger);border:1px solid rgba(255,79,82,.25)}
+.btn-warn{background:#e0f3f5;color:var(--warn);border:1px solid #a8d8de}
+.btn-sm{padding:9px 16px;font-size:13px}
+.btn-xs{padding:3px 10px;font-size:11px;border-radius:5px}
+.stat-row{display:flex;gap:14px;margin-bottom:28px;flex-wrap:wrap}
+.stat-card{background:#fff;border:1px solid var(--b1);border-radius:12px;padding:18px 14px 20px;min-width:120px;flex:1;box-shadow:0 1px 4px rgba(34,26,25,.08);display:flex;flex-direction:column;align-items:center;text-align:center}
+.stat-lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--t2);line-height:1.3;margin-bottom:8px}
+.stat-val{font-size:52px;font-weight:800;line-height:1}
+.stat-link{cursor:pointer;transition:all .15s!important}.stat-link:hover{border-color:var(--accent)!important;transform:translateY(-2px);box-shadow:0 4px 16px rgba(205,67,37,.12)!important}
+.pill{font-size:8px;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:20px;flex-shrink:0;white-space:nowrap;font-family:'Work Sans',sans-serif}
+.p-avail{background:#e0f7ef;color:var(--ok)}
+.p-booked{background:rgba(205,67,37,.12);color:var(--accent)}
+.p-pending{background:rgba(0,85,204,.12);color:var(--info)}
+.p-buffer{background:rgba(106,31,101,.12);color:var(--purple)}
+.p-maintenance{background:rgba(107,85,80,.2);color:var(--t2)}
+.p-auto{background:#e0f7ef;color:var(--ok)}
+.p-approval{background:rgba(0,109,122,.12);color:var(--warn)}
+.p-cancelled{background:rgba(231,34,29,.08);color:var(--danger)}
+.filter-bar{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+.fi{background:#fff;border:1px solid var(--b1);border-radius:7px;padding:8px 12px;color:var(--text);font-family:'Work Sans',sans-serif;font-size:12px;outline:none;flex:1;min-width:140px}
+.fi:focus{border-color:var(--accent)}
+select.fi{flex:0;min-width:140px}
+.res-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.res-card{background:#fff;border:1px solid var(--b1);border-radius:11px;overflow:hidden;transition:all .15s;cursor:pointer}
+.res-card:hover{border-color:var(--b2);transform:translateY(-1px);box-shadow:0 4px 16px rgba(34,26,25,.1)}
+.res-card-stripe{height:4px}
+.stripe-avail{background:var(--ok)}.stripe-booked{background:var(--accent)}.stripe-pending{background:var(--info)}.stripe-buffer{background:var(--purple)}
+.res-card-body{padding:15px}
+.res-card-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:5px}
+.res-card-name{font-size:13px;font-weight:700;flex:1;margin-right:8px}
+.res-card-cat{font-size:10px;color:var(--t3);margin-bottom:10px}
+.cat-badge{display:inline-flex;align-items:center;gap:4px;background:var(--s1);border:1px solid var(--b1);border-radius:5px;padding:2px 7px}
+.res-info-row{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--t2);margin-bottom:4px}
+.avail-bar{display:flex;gap:2px;margin:8px 0}
+.avail-day{flex:1;height:6px;border-radius:2px;background:var(--b1)}
+.avail-day.free{background:#6dd6b5}
+.avail-day.taken{background:rgba(205,67,37,.5)}
+.avail-day.buf{background:rgba(106,31,101,.3)}
+.avail-day.tod{outline:2px solid var(--accent);outline-offset:1px}
+.res-card-foot{display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid var(--b1);margin-top:8px}
+.res-foot-meta{font-size:9px;color:var(--t3)}
+.timeline-wrap{background:#fff;border:1px solid var(--b1);border-radius:11px;overflow:hidden;margin-bottom:20px}
+.timeline-head{padding:14px 18px;background:var(--s2);border-bottom:1px solid var(--b1);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.timeline-head h3{font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--accent)}
+.timeline-nav{display:flex;align-items:center;gap:8px}
+.tn-btn{background:#fff;border:1px solid var(--b1);border-radius:6px;padding:4px 10px;cursor:pointer;font-family:'Work Sans',sans-serif;font-size:12px;color:var(--t2);transition:all .15s}
+.tn-btn:hover{border-color:var(--accent);color:var(--accent)}
+.tn-label{font-size:13px;font-weight:600;min-width:140px;text-align:center}
+.timeline-body{overflow-x:auto}
+.tl-table{width:100%;border-collapse:collapse;min-width:700px}
+.tl-res-col{width:155px;font-size:11px;font-weight:600;padding:8px 12px;background:var(--s1);border-right:2px solid var(--b1);border-bottom:1px solid var(--b1);color:var(--t2)}
+.tl-date-head{font-size:9px;padding:5px 3px;text-align:center;background:var(--s2);border-bottom:1px solid var(--b1);border-right:1px solid var(--b1);color:var(--t3);white-space:nowrap;min-width:26px}
+.tl-date-head.we{background:var(--s3)}
+.tl-date-head.tdc{background:rgba(205,67,37,.12);color:var(--accent);font-weight:700}
+.tl-cell{border-right:1px solid var(--b1);border-bottom:1px solid var(--b1);height:32px;position:relative;min-width:26px}
+.tl-cell.we{background:rgba(0,0,0,.02)}
+.tl-cell.tdc{background:rgba(205,67,37,.04)}
+.tl-block{height:26px;margin:3px 2px;border-radius:4px;font-size:9px;font-weight:600;display:flex;align-items:center;padding:0 4px;overflow:hidden;cursor:pointer;white-space:nowrap;text-overflow:ellipsis;transition:opacity .15s;position:absolute;left:0;right:0;top:3px;z-index:2}
+.tl-block:hover{opacity:.8}
+.tl-block.bk-confirmed{background:rgba(0,122,85,.2);color:var(--ok);border:1px solid rgba(0,122,85,.3)}
+.tl-block.bk-awaiting{background:rgba(0,85,204,.15);color:var(--info);border:1px solid rgba(0,85,204,.25)}
+.tl-block.bk-pending{background:rgba(0,85,204,.15);color:var(--info);border:1px solid rgba(0,85,204,.25)}
+.tl-block.bk-completed{background:rgba(107,85,80,.15);color:var(--t2);border:1px solid var(--b1)}
+.tl-block.bk-buffer{background:rgba(106,31,101,.1);color:var(--purple);border:1px dashed rgba(106,31,101,.3)}
+.form-wrap{max-width:680px}
+.fsec{background:#fff;border:1px solid var(--b1);border-radius:11px;margin-bottom:14px;overflow:hidden}
+.fsec-head{padding:13px 18px;background:var(--s2);border-bottom:1px solid var(--b1);display:flex;align-items:center;gap:10px}
+.fsec-head h3{font-size:9px;font-weight:500;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);flex:1}
+.fsec-body{padding:20px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.span2{grid-column:span 2}
+.field{display:flex;flex-direction:column;gap:5px}
+label.lbl{font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.1em}
+input[type=text],input[type=date],input[type=number],select,textarea{background:#fff;border:1px solid var(--b1);border-radius:7px;padding:8px 11px;color:var(--text);font-family:'Work Sans',sans-serif;font-size:13px;outline:none;transition:border-color .15s;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+input[disabled],select[disabled],textarea[disabled]{opacity:.5;cursor:not-allowed;background:var(--s2)}
+textarea{resize:vertical;min-height:70px}
+.notice{display:flex;align-items:flex-start;gap:9px;padding:11px 14px;border-radius:8px;font-size:12px;margin-bottom:14px;line-height:1.5}
+.n-info{background:rgba(0,85,204,.06);border:1px solid rgba(0,85,204,.2);color:var(--info)}
+.n-warn{background:#e0f3f5;border:1px solid #a8d8de;color:var(--warn)}
+.n-ok{background:#e0f7ef;border:1px solid #b2e8d4;color:var(--ok)}
+.n-danger{background:rgba(231,34,29,.06);border:1px solid rgba(231,34,29,.2);color:var(--danger)}
+.booking-list{display:flex;flex-direction:column;gap:9px}
+.bk-row{background:#fff;border:1px solid var(--b1);border-radius:10px;padding:13px 15px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all .15s}
+.bk-row:hover{border-color:var(--b2);background:var(--s1)}
+.bk-stripe{width:3px;height:38px;border-radius:2px;flex-shrink:0}
+.bk-name{font-size:13px;font-weight:700;flex:1}
+.bk-sub{font-size:11px;color:var(--t2);margin-top:2px}
+.bk-right{display:flex;flex-direction:column;gap:3px;align-items:flex-end}
+.bk-dates{font-size:11px;color:var(--t3);white-space:nowrap}
+.res-admin-row{background:#fff;border:1px solid var(--b1);border-radius:9px;padding:12px 15px;display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.res-admin-row:hover{border-color:var(--b2)}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:100;align-items:center;justify-content:center}
+.overlay.open{display:flex}
+.modal{background:#fff;border:1px solid var(--b1);border-radius:14px;padding:26px;max-width:580px;width:94%;max-height:85vh;overflow-y:auto}
+.modal h3{font-size:16px;font-weight:700;margin-bottom:16px}
+.modal-foot{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;padding-top:14px;border-top:1px solid var(--b1)}
+.toasts{position:fixed;bottom:22px;right:22px;z-index:300;display:flex;flex-direction:column;gap:7px;pointer-events:none}
+.toast{background:#fff;border:1px solid var(--b1);border-radius:9px;padding:11px 16px;font-size:13px;display:flex;align-items:center;gap:10px;animation:toastIn .2s ease;max-width:320px;box-shadow:0 4px 20px rgba(0,0,0,.12)}
+.toast.ok{border-left:3px solid var(--ok)}.toast.warn{border-left:3px solid var(--warn)}.toast.err{border-left:3px solid var(--danger)}
+@keyframes toastIn{from{transform:translateX(110%);opacity:0}to{transform:translateX(0);opacity:1}}
+.empty{text-align:center;padding:60px 30px;color:var(--t3)}
+.empty .eico{font-size:40px;margin-bottom:12px}
+.empty h3{font-size:15px;color:var(--t2);margin-bottom:6px}
+.empty p{font-size:12px}
+.tabs{display:flex;gap:3px;background:var(--s2);border:1px solid var(--b1);border-radius:9px;padding:3px;width:fit-content;margin-bottom:20px;flex-wrap:wrap}
+.tab-btn{padding:7px 14px;border-radius:7px;border:none;background:transparent;color:var(--t2);font-family:'Work Sans',sans-serif;font-size:12px;cursor:pointer;transition:all .15s}
+.tab-btn.on{background:var(--accent);color:#fff;font-weight:600}
+.tab-btn:hover:not(.on){color:var(--text);background:var(--s1)}
+.appr-card{background:#fff;border:1px solid rgba(0,109,122,.3);border-radius:11px;padding:16px;margin-bottom:12px}
+.appr-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px}
+.appr-title{font-size:14px;font-weight:700}
+.appr-sub{font-size:11px;color:var(--t2);margin-top:2px}
+.appr-detail-row{display:flex;gap:20px;margin-bottom:12px;flex-wrap:wrap}
+.appr-detail .dl{font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:2px}
+.appr-detail .dv{font-size:12px}
+.leg-row{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--t2)}
+.leg-dot{width:12px;height:12px;border-radius:3px;flex-shrink:0}
+#mob-hamburger{display:none}
+@media(max-width:768px){
+  .app{flex-direction:column;height:100dvh}
+  .sidebar{position:fixed;top:0;left:0;bottom:0;width:80vw;max-width:300px;z-index:200;transform:translateX(-100%);transition:transform .25s ease;box-shadow:4px 0 24px rgba(0,0,0,.18)}
+  .sidebar.mob-open{transform:translateX(0)}
+  #mob-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:199}
+  #mob-overlay.mob-open{display:block}
+  .main{width:100%}
+  .topbar{padding:12px 14px}
+  .topbar h2{font-size:18px}
+  #mob-hamburger{display:flex;align-items:center;background:none;border:none;cursor:pointer;padding:4px;color:var(--text)}
+  .content{padding:14px}
+  .res-grid{grid-template-columns:1fr}
+  .fgrid{grid-template-columns:1fr}
+  .span2{grid-column:span 1}
+  .stat-card{flex:1 1 calc(50% - 8px)}
+  .stat-val{font-size:38px}
+}
+.tl-bookable:hover{background:rgba(0,122,85,.1)!important;}
+.tl-bookable:hover::after{content:'+';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:14px;font-weight:700;color:var(--ok);opacity:.7;pointer-events:none;}
+</style>
+</head>
+<body>
+<div class="app">
+<nav class="sidebar" id="sidebar">
+  <div class="sb-logo" onclick="nav(currentRole==='admin'?'admin-dash':'staff-dash')" style="cursor:pointer;transition:opacity .15s" onmouseover="this.style.opacity='.8'" onmouseout="this.style.opacity='1'" title="Go to Dashboard">
+    <img src="data:image/png;base64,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" alt="Whakaata Māori" style="width:100%;max-width:160px;height:auto;display:block;margin-bottom:10px">
+    <div class="sb-title" style="font-size:13px;font-weight:700;color:var(--t2)">Resource Booking</div>
+  </div>
+  <div id="staff-nav">
+    <div class="sb-section">
+      <div class="sb-lbl">Staff</div>
+      <button class="sb-btn on" onclick="nav('staff-dash')" id="nav-staff-dash">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard
+      </button>
+      <button class="sb-btn" onclick="nav('browse')" id="nav-browse">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Browse Resources
+      </button>
+      <button class="sb-btn" onclick="nav('calendar')" id="nav-calendar">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Availability Calendar
+      </button>
+      <button class="sb-btn" onclick="nav('my-bookings')" id="nav-my-bookings">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>My Bookings
+        <span class="sb-num" id="sb-my-count">0</span>
+      </button>
+      <button class="sb-btn" onclick="nav('new-booking')" id="nav-new-booking">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>New Booking
+      </button>
+    </div>
+  </div>
+  <div id="admin-nav" style="display:none">
+    <div class="sb-section">
+      <div class="sb-lbl">Admin</div>
+      <button class="sb-btn" onclick="nav('admin-dash')" id="nav-admin-dash">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard
+      </button>
+      <button class="sb-btn" onclick="nav('admin-approvals')" id="nav-admin-approvals">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Approvals
+        <span class="sb-num" id="sb-appr-count">0</span>
+      </button>
+      <button class="sb-btn" onclick="nav('admin-all')" id="nav-admin-all">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>All Bookings
+      </button>
+      <button class="sb-btn" onclick="nav('admin-timeline')" id="nav-admin-timeline">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Timeline View
+      </button>
+      <button class="sb-btn" onclick="nav('admin-resources')" id="nav-admin-resources">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>Manage Resources
+      </button>
+    </div>
+  </div>
+  <div class="role-wrap">
+    <div class="role-lbl">View As</div>
+    <select class="role-sel" id="role-sel" onchange="switchRole(this.value)">
+      <option value="staff">Staff</option>
+      <option value="admin">Admin</option>
+    </select>
+  </div>
+</nav>
+<div id="mob-overlay" onclick="closeSidebar()"></div>
+<div class="main">
+  <div class="topbar">
+    <button id="mob-hamburger" onclick="openSidebar()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <h2 id="page-title">Browse Resources</h2>
+    <div id="topbar-actions"></div>
+  </div>
+  <div class="content" id="content"></div>
+</div>
+</div>
+<div class="toasts" id="toasts"></div>
+<div class="overlay" id="bk-modal"><div class="modal" id="bk-modal-inner"></div></div>
+<div class="overlay" id="res-modal"><div class="modal" id="res-modal-inner"></div></div>
+<script>
+const CATS={vehicles:{label:'Vehicles',icon:'🚐'},cameras:{label:'Cameras & Imaging',icon:'📷'},broadcast:{label:'Broadcast Kits',icon:'📡'},drone:{label:'Drone & Aerial',icon:'🚁'},studios:{label:'Studios',icon:'🎬'},connectivity:{label:'Connectivity',icon:'🛜'}};
+const RESOURCES=[
+  {id:'r1',name:'NEWS 1',cat:'vehicles',btype:'approval',buf:0,notes:'Requires assigned driver.',desc:'Primary news vehicle.'},
+  {id:'r2',name:'NEWS 2',cat:'vehicles',btype:'approval',buf:0,notes:'Requires assigned driver.',desc:'Secondary news vehicle.'},
+  {id:'r3',name:'NEWS 3',cat:'vehicles',btype:'approval',buf:0,notes:'Requires assigned driver.',desc:'Third news vehicle.'},
+  {id:'r4',name:'Cargo Van',cat:'vehicles',btype:'approval',buf:1,notes:'1-day buffer after return for clean & check.',desc:'Large cargo van for equipment transport.'},
+  {id:'r5',name:'DJI Mavic Pocket',cat:'cameras',btype:'auto',buf:0,notes:'Return fully charged.',desc:'Compact pocket camera.'},
+  {id:'r6',name:'DSLR Camera',cat:'cameras',btype:'auto',buf:0,notes:'Return with all accessories. Clear SD cards.',desc:'Full-frame DSLR kit.'},
+  {id:'r7',name:'VJ Kit 1',cat:'broadcast',btype:'auto',buf:0,notes:'Includes tripod, mic, lav, lights.',desc:'Complete VJ field kit.'},
+  {id:'r8',name:'VJ Kit 2',cat:'broadcast',btype:'auto',buf:0,notes:'Includes tripod, mic, lav, lights.',desc:'Duplicate VJ field kit.'},
+  {id:'r9',name:'DJI Drone Kit',cat:'drone',btype:'approval',buf:1,notes:'Certified pilot required — include pilot name. 1-day buffer for battery charging.',desc:'DJI drone with case, 3 batteries, remote.'},
+  {id:'r10',name:'Activation Kit (inc Starlink)',cat:'connectivity',btype:'approval',buf:1,notes:'Full kit — confirm all items on return. 1-day buffer.',desc:'Field activation kit including Starlink, router, cabling.'},
+  {id:'r11',name:'Starlink Kit',cat:'connectivity',btype:'approval',buf:1,notes:'1-day buffer for reconfiguration.',desc:'Standalone Starlink internet kit.'},
+  {id:'r12',name:'LiveU Roaming 1',cat:'broadcast',btype:'approval',buf:0,notes:'Requires ops sign-off. Return with SIM cards.',desc:'Live video uplink unit for remote broadcasting.'},
+  {id:'r13',name:'Studio 1',cat:'studios',btype:'auto',buf:0,notes:'Reset room after use.',desc:'Main on-air studio.'},
+  {id:'r14',name:'Studio 2',cat:'studios',btype:'approval',buf:0,notes:'LED screen studio — requires tech setup.',desc:'LED volume studio.'},
+  {id:'r15',name:'Studio 3',cat:'studios',btype:'auto',buf:0,notes:'Multi-purpose space. Reset after use.',desc:'Flexible studio / hui space.'},
+];
+const today=new Date();today.setHours(0,0,0,0);
+const ME='Kiri A';
+let currentRole='staff',currentView='browse';
+let calY=today.getFullYear(),calM=today.getMonth();
+function ds(d){return d.toISOString().split('T')[0];}
+function addD(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x;}
+function fmt(d){if(!d)return'—';const p=d.split('-');return p[2]+'/'+p[1]+'/'+p[0];}
+function daysN(s,e){return Math.round((new Date(e)-new Date(s))/86400000)+1;}
+function rById(id){return RESOURCES.find(r=>r.id===id);}
+let BOOKINGS=[
+  {id:'b1',rid:'r1',user:'Erena T',team:'News',title:'Waka Ama Coverage',start:ds(addD(today,-8)),end:ds(addD(today,-5)),driver:'Erena T',status:'completed',btype:'approval',purpose:'News story',notes:'',approvedBy:'Admin',approvedAt:ds(addD(today,-10))},
+  {id:'b2',rid:'r3',user:'Matt K',team:'News',title:'Waka Ama - WLG',start:ds(addD(today,-8)),end:ds(addD(today,-6)),driver:'Darryn',status:'completed',btype:'approval',purpose:'Field shoot',notes:'',approvedBy:'Admin',approvedAt:ds(addD(today,-10))},
+  {id:'b3',rid:'r4',user:'Matt K',team:'News',title:'Waka Ama Equipment',start:ds(addD(today,-8)),end:ds(addD(today,-6)),driver:'TBC',status:'completed',btype:'approval',purpose:'Transport',notes:'',approvedBy:'Admin',approvedAt:ds(addD(today,-10))},
+  {id:'b4',rid:'r9',user:'Ed W',team:'News',title:'Ratana Coverage',start:ds(addD(today,-3)),end:ds(addD(today,-2)),pilot:'Ed W',status:'completed',btype:'approval',purpose:'Aerial footage',notes:'',approvedBy:'Admin',approvedAt:ds(addD(today,-5))},
+  {id:'b5',rid:'r6',user:'Peata H',team:'News',title:'Waka Ama Stills',start:ds(addD(today,-8)),end:ds(addD(today,-7)),status:'completed',btype:'auto',purpose:'Photography',notes:''},
+  {id:'b6',rid:'r6',user:'Natasha R',team:'Current Affairs',title:'Ratana Story',start:ds(addD(today,-3)),end:ds(addD(today,-2)),status:'completed',btype:'auto',purpose:'Documentary',notes:''},
+  {id:'b7',rid:'r14',user:'Ops Team',team:'Operations',title:'LED Screen Install',start:ds(addD(today,0)),end:ds(addD(today,2)),status:'confirmed',btype:'approval',purpose:'Install, test, train',notes:'External contractor on site',approvedBy:'Admin',approvedAt:ds(addD(today,-5))},
+  {id:'b8',rid:'r15',user:'HR Team',team:'HR',title:'Board Hui',start:ds(addD(today,3)),end:ds(addD(today,3)),status:'confirmed',btype:'auto',purpose:'Board meeting',notes:''},
+  {id:'b9',rid:'r2',user:'Hemi P',team:'Sport',title:'NRL Promo Shoot',start:ds(addD(today,5)),end:ds(addD(today,7)),driver:'TBC',status:'awaiting',btype:'approval',purpose:'Sports coverage',notes:'Driver TBC'},
+  {id:'b10',rid:'r10',user:'Sam W',team:'Digital',title:'Remote Activation',start:ds(addD(today,7)),end:ds(addD(today,9)),status:'awaiting',btype:'approval',purpose:'Remote broadcast',notes:'Festival coverage'},
+  {id:'b11',rid:'r7',user:'Kiri A',team:'News',title:'Field Report AKL',start:ds(addD(today,1)),end:ds(addD(today,2)),status:'confirmed',btype:'auto',purpose:'News story',notes:''},
+  {id:'b12',rid:'r13',user:'Māia T',team:'Production',title:'Interview Record',start:ds(addD(today,2)),end:ds(addD(today,2)),status:'confirmed',btype:'auto',purpose:'Production',notes:'Half day AM'},
+  {id:'b13',rid:'r1',user:'Rawiri M',team:'News',title:'Haka Tournament',start:ds(addD(today,10)),end:ds(addD(today,13)),driver:'Rawiri M',status:'awaiting',btype:'approval',purpose:'Sports news',notes:''},
+  {id:'b14',rid:'r11',user:'Tech Team',team:'Operations',title:'Conference Starlink',start:ds(addD(today,14)),end:ds(addD(today,16)),status:'awaiting',btype:'approval',purpose:'Event connectivity',notes:'External event'},
+];
+function isBooked(rid,d){return BOOKINGS.some(b=>b.rid===rid&&b.status!=='cancelled'&&b.status!=='completed'&&d>=b.start&&d<=b.end);}
+function isBuf(rid,d){const r=rById(rid);if(!r||!r.buf)return false;return BOOKINGS.some(b=>{if(b.rid!==rid||b.status==='cancelled'||b.status==='completed')return false;const be=ds(addD(new Date(b.end),r.buf));return d>b.end&&d<=be;});}
+function resSt(rid){const t=ds(today);if(isBooked(rid,t))return'booked';if(isBuf(rid,t))return'buffer';if(BOOKINGS.some(b=>b.rid===rid&&(b.status==='awaiting')))return'pending';return'available';}
+function nextAvail(rid){let d=new Date(today);for(let i=0;i<90;i++){const x=ds(d);if(!isBooked(rid,x)&&!isBuf(rid,x))return x;d=addD(d,1);}return null;}
+function genId(p){return p+Date.now().toString(36);}
+function updateBadges(){
+  const appr=BOOKINGS.filter(b=>b.status==='awaiting').length;
+  document.getElementById('sb-appr-count').textContent=appr;
+  const mine=BOOKINGS.filter(b=>b.user===ME&&b.status!=='cancelled'&&b.status!=='completed'&&b.end>=ds(today)).length;
+  document.getElementById('sb-my-count').textContent=mine;
+}
+function nav(v){
+  currentView=v;
+  document.querySelectorAll('.sb-btn').forEach(b=>b.classList.remove('on'));
+  const el=document.getElementById('nav-'+v);if(el)el.classList.add('on');
+  const titles={'staff-dash':'Dashboard',browse:'Browse Resources',calendar:'Availability Calendar','my-bookings':'My Bookings','new-booking':'New Booking','admin-dash':'Admin Dashboard','admin-approvals':'Pending Approvals','admin-all':'All Bookings','admin-timeline':'Timeline View','admin-resources':'Manage Resources'};
+  document.getElementById('page-title').textContent=titles[v]||'';
+  document.getElementById('topbar-actions').innerHTML='';
+  if(v==='staff-dash'||v==='browse'||v==='admin-dash') document.getElementById('topbar-actions').innerHTML=`<button class="btn btn-primary" onclick="nav('new-booking')">+ New Booking</button>`;
+  if(v==='admin-resources') document.getElementById('topbar-actions').innerHTML=`<button class="btn btn-primary btn-sm" onclick="openEditRes(null)">+ Add Resource</button>`;
+  if(v==='staff-dash')renderStaffDash();
+  else if(v==='browse')renderBrowse();
+  else if(v==='calendar')renderCalendar();
+  else if(v==='my-bookings')renderMyBookings();
+  else if(v==='new-booking')renderNewBooking();
+  else if(v==='admin-dash')renderAdminDash();
+  else if(v==='admin-approvals')renderApprovals();
+  else if(v==='admin-all')renderAllBookings();
+  else if(v==='admin-timeline')renderCalendar();
+  else if(v==='admin-resources')renderAdminResources();
+  updateBadges();
+}
+function switchRole(r){
+  currentRole=r;
+  document.getElementById('staff-nav').style.display=r==='staff'?'':'none';
+  document.getElementById('admin-nav').style.display=r==='admin'?'':'none';
+  nav(r==='admin'?'admin-dash':'staff-dash');
+}
+// STAFF DASHBOARD
+function renderStaffDash(){
+  const c=document.getElementById('content');
+  const mine=BOOKINGS.filter(b=>b.user===ME&&b.status!=='cancelled'&&b.status!=='completed'&&b.end>=ds(today));
+  const awaiting=mine.filter(b=>b.status==='awaiting');
+  const confirmed=mine.filter(b=>b.status==='confirmed');
+  const avail=RESOURCES.filter(r=>resSt(r.id)==='available').length;
+  const todayBks=BOOKINGS.filter(b=>b.status!=='cancelled'&&b.start<=ds(today)&&b.end>=ds(today));
+
+  c.innerHTML=`
+  <div class="stat-row">
+    <div class="stat-card stat-link" onclick="nav('my-bookings')" title="View my active bookings">
+      <div class="stat-lbl">My Active Bookings</div>
+      <div class="stat-val" style="color:var(--accent)">${mine.length}</div>
+    </div>
+    <div class="stat-card stat-link" onclick="nav('my-bookings')" title="Awaiting approval">
+      <div class="stat-lbl">Awaiting Approval</div>
+      <div class="stat-val" style="color:var(--info)">${awaiting.length}</div>
+    </div>
+    <div class="stat-card stat-link" onclick="_bst='available';nav('browse')" title="Browse available resources">
+      <div class="stat-lbl">Available Now</div>
+      <div class="stat-val" style="color:var(--ok)">${avail}</div>
+    </div>
+    <div class="stat-card stat-link" onclick="nav('calendar')" title="View availability calendar">
+      <div class="stat-lbl">Out Today</div>
+      <div class="stat-val" style="color:var(--t2)">${todayBks.length}</div>
+    </div>
+  </div>
+
+  ${mine.length?`
+  <div style="font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px">📋 My Upcoming Bookings</div>
+  ${bkList(mine.sort((a,b)=>a.start.localeCompare(b.start)).slice(0,4))}
+  ${mine.length>4?`<button class="btn btn-ghost btn-sm" onclick="nav('my-bookings')" style="margin-top:10px">View all ${mine.length} bookings →</button>`:''}
+  `:`<div class="notice n-ok" style="margin-bottom:20px">✓ You have no upcoming bookings. <button class="btn btn-primary btn-xs" onclick="nav('new-booking')" style="margin-left:8px">Make one now</button></div>`}
+
+  <div style="font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.1em;margin:24px 0 12px">📅 Quick Availability — Next 14 Days</div>
+  <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:24px">
+    ${Object.entries(CATS).map(([catKey,cat])=>{
+      const catRes=RESOURCES.filter(r=>r.cat===catKey);
+      const availNow=catRes.filter(r=>resSt(r.id)==='available');
+      const allAvail=catRes.every(r=>resSt(r.id)==='available');
+      const noneAvail=catRes.every(r=>resSt(r.id)!=='available');
+      return`<div style="background:#fff;border:1px solid var(--b1);border-radius:9px;padding:11px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all .15s" onclick="nav('browse')" onmouseover="this.style.borderColor='var(--b2)'" onmouseout="this.style.borderColor='var(--b1)'">
+        <span style="font-size:18px;flex-shrink:0">${cat.icon}</span>
+        <div style="flex:1">
+          <div style="font-size:13px;font-weight:700">${cat.label}</div>
+          <div style="font-size:10px;color:var(--t3)">${catRes.length} resource${catRes.length>1?'s':''}</div>
+        </div>
+        <div style="display:flex;gap:3px;align-items:center">
+          ${catRes.map(r=>{
+            const st=resSt(r.id);
+            const col=st==='available'?'#6dd6b5':st==='booked'?'rgba(205,67,37,.4)':st==='buffer'?'rgba(106,31,101,.3)':'rgba(0,85,204,.3)';
+            return`<div title="${r.name}: ${st}" style="width:10px;height:10px;border-radius:50%;background:${col};flex-shrink:0"></div>`;
+          }).join('')}
+        </div>
+        <span class="pill ${noneAvail?'p-booked':allAvail?'p-avail':'p-pending'}" style="margin-left:4px">${availNow.length}/${catRes.length} free</span>
+        <button class="btn btn-primary btn-xs" onclick="event.stopPropagation();_bst='';_bs='';nav('browse')" style="flex-shrink:0">Browse</button>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+// BROWSE
+function renderBrowse(){
+  const c=document.getElementById('content');
+  c.innerHTML=`
+  <div class="filter-bar">
+    <input class="fi" type="text" placeholder="Search resources…" oninput="fBrowse(this.value)" id="bsrch">
+    <select class="fi" onchange="fBrowseSt(this.value)">
+      <option value="">All Status</option>
+      <option value="available">Available</option>
+      <option value="booked">Unavailable</option>
+    </select>
+  </div>
+  <div id="res-grouped"></div>`;
+  renderGrouped(RESOURCES);
+}
+let _bs='',_bst='';
+function fBrowse(s){_bs=s.toLowerCase();applyBF();}
+function fBrowseSt(s){_bst=s;applyBF();}
+function applyBF(){
+  let r=RESOURCES;
+  if(_bs)r=r.filter(x=>x.name.toLowerCase().includes(_bs)||x.desc.toLowerCase().includes(_bs));
+  if(_bst)r=r.filter(x=>{const s=resSt(x.id);return _bst==='available'?s==='available':s!=='available';});
+  renderGrouped(r);
+}
+function renderGrouped(resources){
+  const el=document.getElementById('res-grouped');
+  if(!el)return;
+  if(!resources.length){el.innerHTML=`<div class="empty"><div class="eico">📦</div><h3>No resources found</h3><p>Try adjusting filters.</p></div>`;return;}
+  let html='';
+  Object.entries(CATS).forEach(([catKey,cat])=>{
+    const catRes=resources.filter(r=>r.cat===catKey);
+    if(!catRes.length)return;
+    const avail=catRes.filter(r=>resSt(r.id)==='available').length;
+    html+=`<div style="margin-bottom:28px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:2px solid var(--b1)">
+        <span style="font-size:20px">${cat.icon}</span>
+        <div>
+          <div style="font-size:14px;font-weight:800;letter-spacing:.01em">${cat.label}</div>
+          <div style="font-size:10px;color:var(--t3)">${catRes.length} resource${catRes.length>1?'s':''} · <span style="color:var(--ok);font-weight:600">${avail} available</span></div>
+        </div>
+      </div>
+      <div class="res-grid">${resCards(catRes)}</div>
+    </div>`;
+  });
+  el.innerHTML=html;
+}
+function resCards(resources){
+  return resources.map(r=>{
+    const st=resSt(r.id);const cat=CATS[r.cat];
+    const next=nextAvail(r.id);
+    const upBks=BOOKINGS.filter(b=>b.rid===r.id&&b.status!=='cancelled'&&b.status!=='completed'&&b.start>ds(today)).length;
+    let bar='';for(let i=0;i<14;i++){const d=ds(addD(today,i));let cls='free';if(isBooked(r.id,d))cls='taken';else if(isBuf(r.id,d))cls='buf';bar+=`<div class="avail-day ${cls}${i===0?' tod':''}" title="${d}"></div>`;}
+    const stCls={available:'avail',booked:'booked',pending:'pending',buffer:'buffer'}[st]||'pending';
+    return`<div class="res-card" onclick="openResDetail('${r.id}')">
+      <div class="res-card-stripe stripe-${stCls}"></div>
+      <div class="res-card-body">
+        <div class="res-card-head">
+          <div style="display:flex;align-items:center;gap:8px;flex:1;margin-right:8px">
+            ${r.photo?`<img src="${r.photo}" style="width:28px;height:28px;border-radius:5px;object-fit:cover;flex-shrink:0" alt="${r.name}">`:``}
+            <div class="res-card-name">${r.name}</div>
+          </div>
+          <span class="pill p-${stCls==='avail'?'avail':stCls==='booked'?'booked':stCls==='buffer'?'buffer':'pending'}">${st}</span>
+        </div>
+        <div class="res-info-row">${r.btype==='auto'?'⚡ <b>Self-book</b> — instant confirmation':'✅ <b>Approval required</b>'}</div>
+        ${r.buf>0?`<div class="res-info-row">⏳ ${r.buf}-day buffer after return</div>`:''}
+        ${st!=='available'&&next?`<div class="res-info-row">📅 Next available: <b>${fmt(next)}</b></div>`:''}
+        <div style="font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.1em;margin-top:8px">Next 14 days</div>
+        <div class="avail-bar">${bar}</div>
+        <div class="res-card-foot">
+          <span class="res-foot-meta">${upBks?upBks+' upcoming booking'+(upBks>1?'s':''):'No upcoming bookings'}</span>
+          <button class="btn btn-primary btn-xs" onclick="event.stopPropagation();quickBook('${r.id}')">Book</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+// RESOURCE DETAIL MODAL
+function openResDetail(rid){
+  const r=rById(rid);const cat=CATS[r.cat];const st=resSt(rid);
+  const upcoming=BOOKINGS.filter(b=>b.rid===rid&&b.status!=='cancelled'&&b.status!=='completed'&&b.end>=ds(today)).sort((a,b)=>a.start.localeCompare(b.start));
+  let bar30='';for(let i=0;i<30;i++){const d=ds(addD(today,i));let cls='free';if(isBooked(rid,d))cls='taken';else if(isBuf(rid,d))cls='buf';bar30+=`<div class="avail-day ${cls}${i===0?' tod':''}" title="${fmt(d)}"></div>`;}
+  document.getElementById('res-modal-inner').innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px">
+      <div style="display:flex;align-items:flex-start;gap:12px">
+        ${r.photo?`<img src="${r.photo}" style="width:52px;height:52px;border-radius:8px;object-fit:cover;flex-shrink:0" alt="${r.name}">`:''}
+        <div><div style="font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:3px">${cat.icon} ${cat.label}</div>
+        <h3 style="margin-bottom:3px">${r.name}</h3><div style="font-size:12px;color:var(--t2)">${r.desc}</div></div>
+      </div>
+      <span class="pill p-${st==='available'?'avail':st==='booked'?'booked':st==='buffer'?'buffer':'pending'}" style="margin-top:4px">${st}</span>
+    </div>
+    <div class="notice ${r.btype==='auto'?'n-ok':'n-info'}">${r.btype==='auto'?'⚡ <strong>Self-book:</strong> Automatically confirmed immediately.':'✅ <strong>Approval required:</strong> Sent to admin for review.'}</div>
+    ${r.notes?`<div class="notice n-warn">📋 ${r.notes}</div>`:''}
+    <div style="font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px">30-day availability</div>
+    <div class="avail-bar" style="margin-bottom:16px">${bar30}</div>
+    ${upcoming.length?`<div style="font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px">Upcoming Bookings</div>
+    <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px">
+    ${upcoming.slice(0,4).map(b=>`<div style="background:var(--bg);border:1px solid var(--b1);border-radius:8px;padding:9px 12px;display:flex;align-items:center;gap:10px"><div style="flex:1"><div style="font-size:12px;font-weight:600">${b.title}</div><div style="font-size:10px;color:var(--t2)">${b.user} · ${b.team}</div></div><div style="text-align:right"><div style="font-size:11px">${fmt(b.start)} – ${fmt(b.end)}</div><span class="pill p-${b.status==='confirmed'?'avail':b.status==='awaiting'?'approval':'pending'}">${b.status}</span></div></div>`).join('')}
+    </div>`:''}
+    <div class="modal-foot"><button class="btn btn-ghost btn-sm" onclick="closeResModal()">Close</button><button class="btn btn-primary btn-sm" onclick="closeResModal();quickBook('${rid}')">Book This Resource</button></div>`;
+  document.getElementById('res-modal').classList.add('open');
+}
+function closeResModal(){document.getElementById('res-modal').classList.remove('open');}
+document.getElementById('res-modal').addEventListener('click',function(e){if(e.target===this)closeResModal();});
+// NEW BOOKING
+function quickBook(rid){nav('new-booking');setTimeout(()=>{const s=document.getElementById('nb-res');if(s){s.value=rid;updateNBRes();}},60);}
+function renderNewBooking(){
+  const c=document.getElementById('content');
+  const td=ds(today);
+  c.innerHTML=`<div class="form-wrap">
+    <div class="fsec"><div class="fsec-head"><h3>Booking Details</h3></div><div class="fsec-body">
+    <div class="fgrid">
+      <div class="field span2"><label class="lbl">Resource *</label>
+        <select id="nb-res" onchange="updateNBRes()"><option value="">— Select a resource —</option>
+        ${Object.entries(CATS).map(([ck,cv])=>`<optgroup label="${cv.icon} ${cv.label}">${RESOURCES.filter(r=>r.cat===ck).map(r=>{const st=resSt(r.id);return`<option value="${r.id}">${r.name}${st!=='available'?' ('+st+')':''}</option>`;}).join('')}</optgroup>`).join('')}
+        </select>
+      </div>
+      <div id="nb-res-info" class="span2"></div>
+    </div>
+    <div id="nb-form" style="display:none">
+      <div id="nb-notices"></div>
+      <div class="fgrid" style="margin-top:12px">
+        <div class="field"><label class="lbl">Your Name *</label><input type="text" id="nb-user" value="${ME}"></div>
+        <div class="field"><label class="lbl">Team *</label><select id="nb-team"><option>News</option><option>Current Affairs</option><option>Sport</option><option>Digital</option><option>Production</option><option>Operations</option><option>HR</option><option>Other</option></select></div>
+        <div class="field span2"><label class="lbl">Booking Title *</label><input type="text" id="nb-title" placeholder="e.g. Waka Ama coverage, NRL shoot"></div>
+        <div class="field"><label class="lbl">Purpose</label><input type="text" id="nb-purpose" placeholder="Brief description"></div>
+        <div class="field" id="nb-extra-wrap"></div>
+        <div class="field"><label class="lbl">Start Date *</label><input type="date" id="nb-start" min="${td}" onchange="checkConflict()"></div>
+        <div class="field"><label class="lbl">End Date *</label><input type="date" id="nb-end" min="${td}" onchange="checkConflict()"></div>
+        <div class="field span2"><label class="lbl">Notes</label><textarea id="nb-notes" placeholder="Any requirements, contacts or details…"></textarea></div>
+      </div>
+      <div id="nb-conflict"></div>
+      <div style="display:flex;gap:10px;margin-top:18px">
+        <button class="btn btn-ghost btn-sm" onclick="nav('browse')">Cancel</button>
+        <button class="btn btn-primary btn-sm" id="nb-submit" onclick="submitBooking()">Submit</button>
+      </div>
+    </div>
+    </div></div>
+  </div>`;
+}
+function updateNBRes(){
+  const rid=document.getElementById('nb-res').value;
+  const info=document.getElementById('nb-res-info');
+  const form=document.getElementById('nb-form');
+  if(!rid){info.innerHTML='';form.style.display='none';return;}
+  const r=rById(rid);const cat=CATS[r.cat];
+  info.innerHTML=`<div style="background:var(--s1);border:1px solid var(--b1);border-radius:9px;padding:12px;font-size:12px">
+    <div style="font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px">${cat.icon} ${cat.label}</div>
+    <div style="font-weight:700;margin-bottom:3px">${r.name}</div>
+    <div style="color:var(--t2);margin-bottom:8px">${r.desc}</div>
+    <span class="pill ${r.btype==='auto'?'p-auto':'p-approval'}">${r.btype==='auto'?'⚡ Self-book':'✅ Needs approval'}</span>
+    ${r.buf?`<div style="color:var(--t3);font-size:10px;margin-top:5px">⏳ ${r.buf}-day buffer after return</div>`:''}
+  </div>`;
+  document.getElementById('nb-notices').innerHTML=
+    (r.btype==='auto'?`<div class="notice n-ok">⚡ <strong>Self-book:</strong> Automatically confirmed on submission.</div>`:`<div class="notice n-info">✅ <strong>Approval required:</strong> Request sent to admin for review.</div>`)
+    +(r.notes?`<div class="notice n-warn">📋 ${r.notes}</div>`:'');
+  const extra=r.cat==='vehicles'?`<div class="field"><label class="lbl">Driver Name *</label><input type="text" id="nb-driver" placeholder="Assigned driver"></div>`:r.cat==='drone'?`<div class="field"><label class="lbl">Pilot Name *</label><input type="text" id="nb-pilot" placeholder="Certified pilot name"></div>`:'';
+  document.getElementById('nb-extra-wrap').innerHTML=extra;
+  document.getElementById('nb-submit').textContent=r.btype==='auto'?'⚡ Confirm Booking':'✅ Request Approval';
+  form.style.display='';
+}
+function checkConflict(){
+  const rid=document.getElementById('nb-res').value;
+  const s=document.getElementById('nb-start').value;
+  const e=document.getElementById('nb-end').value;
+  const w=document.getElementById('nb-conflict');
+  if(!rid||!s||!e){w.innerHTML='';return;}
+  if(e<s){w.innerHTML=`<div class="notice n-danger">⚠️ End date must be on or after start date.</div>`;return;}
+  let conf=null,bufC=null,d=new Date(s);
+  while(d<=new Date(e)){const x=ds(d);if(isBooked(rid,x)){conf=x;break;}if(isBuf(rid,x)){bufC=x;break;}d=addD(d,1);}
+  if(conf)w.innerHTML=`<div class="notice n-danger">⚠️ Conflict: already booked on ${fmt(conf)}. Choose different dates.</div>`;
+  else if(bufC)w.innerHTML=`<div class="notice n-warn">⏳ ${fmt(bufC)} falls within a buffer period. Confirm with admin.</div>`;
+  else w.innerHTML=`<div class="notice n-ok">✓ Dates look available!</div>`;
+}
+function submitBooking(){
+  const rid=document.getElementById('nb-res').value;
+  const user=document.getElementById('nb-user').value.trim();
+  const team=document.getElementById('nb-team').value;
+  const title=document.getElementById('nb-title').value.trim();
+  const start=document.getElementById('nb-start').value;
+  const end=document.getElementById('nb-end').value;
+  const notes=document.getElementById('nb-notes').value.trim();
+  const purpose=document.getElementById('nb-purpose').value.trim();
+  if(!rid||!user||!title||!start||!end){toast('Fill in all required fields.','err');return;}
+  if(end<start){toast('End date must be on or after start date.','err');return;}
+  const r=rById(rid);
+  let d=new Date(start);while(d<=new Date(end)){if(isBooked(rid,ds(d))){toast('Conflict with existing booking.','err');return;}d=addD(d,1);}
+  const extra={};
+  const dr=document.getElementById('nb-driver');const pi=document.getElementById('nb-pilot');
+  if(dr)extra.driver=dr.value;if(pi)extra.pilot=pi.value;
+  BOOKINGS.push({id:genId('b'),rid,user,team,title,start,end,notes,purpose,btype:r.btype,status:r.btype==='auto'?'confirmed':'awaiting',...extra});
+  updateBadges();
+  toast(r.btype==='auto'?'✓ Booking confirmed!':'✅ Approval request submitted.','ok');
+  nav('my-bookings');
+}
+// MY BOOKINGS
+function renderMyBookings(){
+  const c=document.getElementById('content');
+  const mine=BOOKINGS.filter(b=>b.user===ME).sort((a,b)=>b.start.localeCompare(a.start));
+  const active=mine.filter(b=>b.status!=='cancelled'&&b.status!=='completed'&&b.end>=ds(today));
+  const past=mine.filter(b=>b.status==='completed'||b.end<ds(today));
+  c.innerHTML=`<div class="tabs">
+    <button class="tab-btn on" onclick="showMyTab('active',this)">Active (${active.length})</button>
+    <button class="tab-btn" onclick="showMyTab('past',this)">Past (${past.length})</button>
+  </div>
+  <div id="my-active">${bkList(active)}</div>
+  <div id="my-past" style="display:none">${bkList(past)}</div>`;
+}
+function showMyTab(t,btn){document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('on'));btn.classList.add('on');['active','past'].forEach(x=>document.getElementById('my-'+x).style.display=x===t?'':'none');}
+function bkList(bks){
+  if(!bks.length)return`<div class="empty"><div class="eico">📋</div><h3>Nothing here yet</h3><p>Your bookings will appear here.</p></div>`;
+  const statusCol={confirmed:'var(--ok)',awaiting:'var(--info)',pending:'var(--warn)',completed:'var(--b2)',cancelled:'var(--danger)'};
+  return`<div class="booking-list">${bks.map(b=>{
+    const r=rById(b.rid);const cat=CATS[r?.cat];const days=daysN(b.start,b.end);
+    const sc=statusCol[b.status]||'var(--b2)';
+    return`<div class="bk-row" onclick="openBkModal('${b.id}')">
+      <div class="bk-stripe" style="background:${sc}"></div>
+      <div style="flex:1"><div class="bk-name">${r?.name||'Unknown'}</div><div class="bk-sub">${b.title} · ${cat?.icon||''} ${cat?.label||''}</div></div>
+      <div class="bk-right">
+        <span class="pill p-${b.status==='confirmed'?'avail':b.status==='awaiting'?'approval':b.status==='cancelled'?'cancelled':'maintenance'}">${b.status}</span>
+        <div class="bk-dates">${fmt(b.start)} – ${fmt(b.end)}</div>
+        <div style="font-size:10px;color:var(--t3)">${days}d</div>
+      </div>
+    </div>`;
+  }).join('')}</div>`;
+}
+// BOOKING MODAL
+function openBkModal(bid){
+  const b=BOOKINGS.find(x=>x.id===bid);if(!b)return;
+  const r=rById(b.rid);const cat=CATS[r?.cat];const days=daysN(b.start,b.end);
+  const isAdmin=currentRole==='admin';const isOwner=b.user===ME;
+  document.getElementById('bk-modal-inner').innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px">
+      <div><div style="font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.1em">${cat?.icon} ${cat?.label}</div>
+      <h3 style="margin-bottom:2px">${r?.name}</h3><div style="font-size:12px;color:var(--t2)">${b.title}</div></div>
+      <span class="pill p-${b.status==='confirmed'?'avail':b.status==='awaiting'?'approval':b.status==='cancelled'?'cancelled':'maintenance'}">${b.status}</span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;background:var(--s1);border-radius:9px;padding:14px;margin-bottom:14px">
+      <div><div style="font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:2px">Booked By</div><div style="font-size:13px;font-weight:600">${b.user}</div><div style="font-size:11px;color:var(--t2)">${b.team}</div></div>
+      <div><div style="font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:2px">Dates</div><div style="font-size:13px;font-weight:600">${fmt(b.start)} – ${fmt(b.end)}</div><div style="font-size:11px;color:var(--t2)">${days}d</div></div>
+      ${b.purpose?`<div><div style="font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:2px">Purpose</div><div style="font-size:12px">${b.purpose}</div></div>`:''}
+      ${b.driver?`<div><div style="font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:2px">Driver</div><div style="font-size:13px;font-weight:600">${b.driver}</div></div>`:''}
+      ${b.pilot?`<div><div style="font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:2px">Pilot</div><div style="font-size:13px;font-weight:600">${b.pilot}</div></div>`:''}
+      ${b.approvedBy?`<div><div style="font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:2px">Approved</div><div style="font-size:12px">${b.approvedBy} · ${fmt(b.approvedAt)}</div></div>`:''}
+    </div>
+    ${b.notes?`<div class="notice n-warn" style="margin-bottom:12px">📋 ${b.notes}</div>`:''}
+    ${r?.notes?`<div class="notice n-info" style="margin-bottom:12px">ℹ️ ${r.notes}</div>`:''}
+    <div class="modal-foot">
+      <button class="btn btn-ghost btn-sm" onclick="closeBkModal()">Close</button>
+      ${isAdmin&&b.status==='awaiting'?`<button class="btn btn-danger btn-sm" onclick="adminDecline('${b.id}')">✗ Decline</button><button class="btn btn-ok btn-sm" onclick="adminApprove('${b.id}')">✓ Approve</button>`:''}
+      ${(isOwner||isAdmin)&&b.status!=='cancelled'&&b.status!=='completed'?`<button class="btn btn-danger btn-sm" onclick="cancelBk('${b.id}')">Cancel Booking</button>`:''}
+    </div>`;
+  document.getElementById('bk-modal').classList.add('open');
+}
+function closeBkModal(){document.getElementById('bk-modal').classList.remove('open');}
+document.getElementById('bk-modal').addEventListener('click',function(e){if(e.target===this)closeBkModal();});
+function adminApprove(bid){const b=BOOKINGS.find(x=>x.id===bid);if(!b)return;b.status='confirmed';b.approvedBy='Admin';b.approvedAt=ds(today);toast('✓ Booking approved!','ok');closeBkModal();updateBadges();nav(currentView);}
+function adminDecline(bid){const b=BOOKINGS.find(x=>x.id===bid);if(!b)return;b.status='cancelled';toast('Booking declined.','warn');closeBkModal();updateBadges();nav(currentView);}
+function cancelBk(bid){if(!confirm('Cancel this booking?'))return;const b=BOOKINGS.find(x=>x.id===bid);if(b)b.status='cancelled';toast('Booking cancelled.','warn');closeBkModal();updateBadges();nav(currentView);}
+// CALENDAR
+function renderCalendar(){
+  const c=document.getElementById('content');
+  c.innerHTML=`<div class="filter-bar">
+    <select class="fi" id="cal-cat" onchange="renderTLTable()"><option value="">All Categories</option>${Object.entries(CATS).map(([k,v])=>`<option value="${k}">${v.icon} ${v.label}</option>`).join('')}</select>
+  </div>
+  <div class="timeline-wrap">
+    <div class="timeline-head"><h3>Resource Availability</h3>
+      <div class="timeline-nav">
+        <button class="tn-btn" onclick="calNav(-1)">◀</button>
+        <span class="tn-label" id="tl-lbl"></span>
+        <button class="tn-btn" onclick="calNav(1)">▶</button>
+        <button class="tn-btn" onclick="calToday()">Today</button>
+      </div>
+    </div>
+    <div class="timeline-body"><table class="tl-table" id="tl-tbl"></table></div>
+  </div>
+  <div class="leg-row">
+    <div class="leg-item"><div class="leg-dot" style="background:rgba(0,122,85,.25)"></div>Confirmed</div>
+    <div class="leg-item"><div class="leg-dot" style="background:rgba(0,85,204,.2)"></div>Awaiting Approval</div>
+    <div class="leg-item"><div class="leg-dot" style="background:rgba(106,31,101,.15)"></div>Buffer</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#6dd6b5"></div>Available</div>
+  </div>`;
+  renderTLTable();
+}
+function calNav(dir){calM+=dir;if(calM>11){calM=0;calY++;}if(calM<0){calM=11;calY--;}renderTLTable();}
+function calToday(){calY=today.getFullYear();calM=today.getMonth();renderTLTable();}
+function renderTLTable(){
+  const MTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const lbl=document.getElementById('tl-lbl');if(lbl)lbl.textContent=MTHS[calM]+' '+calY;
+  const catF=document.getElementById('cal-cat')?.value||'';
+  const resources=catF?RESOURCES.filter(r=>r.cat===catF):RESOURCES;
+  const dim=new Date(calY,calM+1,0).getDate();
+  const tds=ds(today);
+  const table=document.getElementById('tl-tbl');if(!table)return;
+  const DNs=['Su','Mo','Tu','We','Th','Fr','Sa'];
+  let h='<thead><tr><th class="tl-res-col">Resource</th>';
+  for(let d=1;d<=dim;d++){const dt=new Date(calY,calM,d);const dw=dt.getDay();const xds=`${calY}-${String(calM+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;const isWe=dw===0||dw===6;const isTd=xds===tds;h+=`<th class="tl-date-head${isWe?' we':''}${isTd?' tdc':''}">${d}<br><span style="font-size:7px">${DNs[dw]}</span></th>`;}
+  h+='</tr></thead>';
+  let body='<tbody>';
+  resources.forEach(r=>{
+    body+=`<tr><td class="tl-res-col" title="${r.desc}">${r.name}</td>`;
+    for(let d=1;d<=dim;d++){
+      const xds=`${calY}-${String(calM+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const dt=new Date(calY,calM,d);const dw=dt.getDay();const isWe=dw===0||dw===6;const isTd=xds===tds;
+      const bk=BOOKINGS.find(b=>b.rid===r.id&&b.status!=='cancelled'&&xds>=b.start&&xds<=b.end);
+      const buf=!bk&&isBuf(r.id,xds);
+      let cell='';
+      if(bk&&xds===bk.start){
+        const len=daysN(bk.start,bk.end);const w=Math.max(22,len*26-4);
+        cell=`<div class="tl-block bk-${bk.status}" title="${bk.user}: ${bk.title}" onclick="openBkModal('${bk.id}')" style="width:${w}px">${bk.user.split(' ')[0]}</div>`;
+      }else if(buf){cell=`<div class="tl-block bk-buffer" title="Buffer period" style="font-size:8px">buf</div>`;}
+      const canBook=currentRole==='admin'&&!bk&&!buf;
+      const clickAttr=canBook?`onclick="tlQuickBook('${r.id}','${xds}')" title="Click to book ${r.name} from ${xds}"` : '';
+      body+=`<td class="tl-cell${isWe?' we':''}${isTd?' tdc':''}${canBook?' tl-bookable':''}" style="position:relative;overflow:visible;${canBook?'cursor:pointer':''}" ${clickAttr}>${cell}</td>`;
+    }
+    body+='</tr>';
+  });
+  body+='</tbody>';
+  table.innerHTML=h+body;
+}
+// ADMIN DASH
+function renderAdminDash(){
+  const c=document.getElementById('content');
+  const awaiting=BOOKINGS.filter(b=>b.status==='awaiting');
+  const active=BOOKINGS.filter(b=>b.status==='confirmed'&&b.start<=ds(today)&&b.end>=ds(today));
+  const mo=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}`;
+  const thisMonth=BOOKINGS.filter(b=>b.start.startsWith(mo));
+  c.innerHTML=`<div class="stat-row">
+    <div class="stat-card stat-link" onclick="nav('admin-approvals')" title="View pending approvals"><div class="stat-lbl">Awaiting Approval</div><div class="stat-val" style="color:var(--warn)">${awaiting.length}</div></div>
+    <div class="stat-card stat-link" onclick="_ast='confirmed';_as='';_ac='';nav('admin-all')" title="View currently active bookings"><div class="stat-lbl">Out Now</div><div class="stat-val" style="color:var(--accent)">${active.length}</div></div>
+    <div class="stat-card stat-link" onclick="nav('admin-resources')" title="Manage resources"><div class="stat-lbl">Resources</div><div class="stat-val">${RESOURCES.length}</div></div>
+    <div class="stat-card stat-link" onclick="_ast='';_as='';_ac='';nav('admin-all')" title="View all bookings this month"><div class="stat-lbl">This Month</div><div class="stat-val" style="color:var(--ok)">${thisMonth.length}</div></div>
+  </div>
+
+  <div class="timeline-wrap" style="margin-bottom:28px">
+    <div class="timeline-head">
+      <h3>Resource Timeline</h3>
+      <div class="timeline-nav">
+        <button class="tn-btn" onclick="dashCalNav(-1)">◀</button>
+        <span class="tn-label" id="dash-tl-lbl"></span>
+        <button class="tn-btn" onclick="dashCalNav(1)">▶</button>
+        <button class="tn-btn" onclick="dashCalToday()">Today</button>
+        <button class="tn-btn" onclick="nav('admin-timeline')" style="margin-left:4px">Full View →</button>
+      </div>
+    </div>
+    <div class="timeline-body"><table class="tl-table" id="dash-tl-tbl"></table></div>
+    <div class="leg-row" style="padding:10px 16px;border-top:1px solid var(--b1)">
+      <div class="leg-item"><div class="leg-dot" style="background:rgba(0,122,85,.25)"></div>Confirmed</div>
+      <div class="leg-item"><div class="leg-dot" style="background:rgba(0,85,204,.2)"></div>Awaiting</div>
+      <div class="leg-item"><div class="leg-dot" style="background:rgba(106,31,101,.15)"></div>Buffer</div>
+    </div>
+  </div>
+
+  ${awaiting.length?`<div style="font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px">⏳ Awaiting Approval</div>${apprCards(awaiting.slice(0,3))}${awaiting.length>3?`<button class="btn btn-ghost btn-sm" onclick="nav('admin-approvals')" style="margin-bottom:20px">View all ${awaiting.length} pending…</button>`:''}`:
+  `<div class="notice n-ok" style="margin-bottom:20px">✓ No bookings awaiting approval.</div>`}
+  <div style="font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px">Recent Bookings</div>
+  ${bkList(BOOKINGS.filter(b=>b.status!=='cancelled').sort((a,b2)=>b2.start.localeCompare(a.start)).slice(0,5))}`;
+
+  renderDashTL();
+}
+let dashCalY=today.getFullYear(),dashCalM=today.getMonth();
+function dashCalNav(dir){dashCalM+=dir;if(dashCalM>11){dashCalM=0;dashCalY++;}if(dashCalM<0){dashCalM=11;dashCalY--;}renderDashTL();}
+function dashCalToday(){dashCalY=today.getFullYear();dashCalM=today.getMonth();renderDashTL();}
+function renderDashTL(){
+  const MTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const lbl=document.getElementById('dash-tl-lbl');if(lbl)lbl.textContent=MTHS[dashCalM]+' '+dashCalY;
+  const dim=new Date(dashCalY,dashCalM+1,0).getDate();
+  const tds=ds(today);
+  const table=document.getElementById('dash-tl-tbl');if(!table)return;
+  const DNs=['Su','Mo','Tu','We','Th','Fr','Sa'];
+  let h='<thead><tr><th class="tl-res-col">Resource</th>';
+  for(let d=1;d<=dim;d++){const dt=new Date(dashCalY,dashCalM,d);const dw=dt.getDay();const xds=`${dashCalY}-${String(dashCalM+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;const isWe=dw===0||dw===6;const isTd=xds===tds;h+=`<th class="tl-date-head${isWe?' we':''}${isTd?' tdc':''}">${d}<br><span style="font-size:7px">${DNs[dw]}</span></th>`;}
+  h+='</tr></thead>';
+  let body='<tbody>';
+  RESOURCES.forEach(r=>{
+    body+=`<tr><td class="tl-res-col" title="${r.desc}">${r.name}</td>`;
+    for(let d=1;d<=dim;d++){
+      const xds=`${dashCalY}-${String(dashCalM+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const dt=new Date(dashCalY,dashCalM,d);const dw=dt.getDay();const isWe=dw===0||dw===6;const isTd=xds===tds;
+      const bk=BOOKINGS.find(b=>b.rid===r.id&&b.status!=='cancelled'&&xds>=b.start&&xds<=b.end);
+      const buf=!bk&&isBuf(r.id,xds);
+      let cell='';
+      if(bk&&xds===bk.start){const len=daysN(bk.start,bk.end);const w=Math.max(22,len*26-4);cell=`<div class="tl-block bk-${bk.status}" title="${bk.user}: ${bk.title}" onclick="openBkModal('${bk.id}')" style="width:${w}px">${bk.user.split(' ')[0]}</div>`;}
+      else if(buf){cell=`<div class="tl-block bk-buffer" title="Buffer period" style="font-size:8px">buf</div>`;}
+      const canBook2=!bk&&!buf;
+      body+=`<td class="tl-cell${isWe?' we':''}${isTd?' tdc':''}${canBook2?' tl-bookable':''}" style="position:relative;overflow:visible;${canBook2?'cursor:pointer':''}" ${canBook2?`onclick="tlQuickBook('${r.id}','${xds}')" title="Click to book ${r.name} from ${xds}"`:''}>${cell}</td>`;
+    }
+    body+='</tr>';
+  });
+  body+='</tbody>';
+  table.innerHTML=h+body;
+}
+// APPROVALS
+function renderApprovals(){
+  const c=document.getElementById('content');
+  const aw=BOOKINGS.filter(b=>b.status==='awaiting');
+  c.innerHTML=aw.length?apprCards(aw):`<div class="empty"><div class="eico">✅</div><h3>All clear</h3><p>No bookings awaiting approval.</p></div>`;
+}
+function apprCards(bks){
+  return bks.map(b=>{
+    const r=rById(b.rid);const cat=CATS[r?.cat];const days=daysN(b.start,b.end);
+    return`<div class="appr-card">
+      <div class="appr-head"><div><div class="appr-title">${r?.name} — ${b.title}</div><div class="appr-sub">${cat?.icon} ${cat?.label} · ${b.user}, ${b.team}</div></div><span class="pill p-approval">Awaiting</span></div>
+      <div class="appr-detail-row">
+        <div class="appr-detail"><div class="dl">Dates</div><div class="dv">${fmt(b.start)} – ${fmt(b.end)} (${days}d)</div></div>
+        <div class="appr-detail"><div class="dl">Purpose</div><div class="dv">${b.purpose||'—'}</div></div>
+        ${b.driver?`<div class="appr-detail"><div class="dl">Driver</div><div class="dv">${b.driver}</div></div>`:''}
+        ${b.pilot?`<div class="appr-detail"><div class="dl">Pilot</div><div class="dv">${b.pilot}</div></div>`:''}
+      </div>
+      ${b.notes?`<div style="font-size:12px;color:var(--t2);background:var(--s1);border-radius:6px;padding:8px 10px;margin-bottom:10px">📋 ${b.notes}</div>`:''}
+      ${r?.notes?`<div class="notice n-warn" style="font-size:11px;margin-bottom:10px">ℹ️ ${r.notes}</div>`:''}
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-xs" onclick="openBkModal('${b.id}')">View Details</button>
+        <button class="btn btn-danger btn-xs" onclick="adminDecline('${b.id}')">✗ Decline</button>
+        <button class="btn btn-ok btn-xs" onclick="adminApprove('${b.id}')">✓ Approve</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+// ALL BOOKINGS
+function renderAllBookings(){
+  const c=document.getElementById('content');
+  c.innerHTML=`<div class="filter-bar">
+    <input class="fi" type="text" placeholder="Search…" oninput="fAll(this.value,null,null)">
+    <select class="fi" onchange="fAll(null,this.value,null)">
+      <option value="">All Status</option>
+      <option value="confirmed">Confirmed</option><option value="awaiting">Awaiting Approval</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option>
+    </select>
+    <select class="fi" onchange="fAll(null,null,this.value)">
+      <option value="">All Categories</option>
+      ${Object.entries(CATS).map(([k,v])=>`<option value="${k}">${v.icon} ${v.label}</option>`).join('')}
+    </select>
+  </div>
+  <div id="all-list">${bkList(BOOKINGS.sort((a,b)=>b.start.localeCompare(a.start)))}</div>`;
+}
+let _as='',_ast='',_ac='';
+function fAll(s,st,c){if(s!==null)_as=s.toLowerCase();if(st!==null)_ast=st;if(c!==null)_ac=c;
+  let bks=BOOKINGS;
+  if(_as)bks=bks.filter(b=>{const r=rById(b.rid);return(r?.name||'').toLowerCase().includes(_as)||b.user.toLowerCase().includes(_as)||b.title.toLowerCase().includes(_as);});
+  if(_ast)bks=bks.filter(b=>b.status===_ast);
+  if(_ac)bks=bks.filter(b=>rById(b.rid)?.cat===_ac);
+  bks=bks.sort((a,b)=>b.start.localeCompare(a.start));
+  document.getElementById('all-list').innerHTML=bkList(bks);
+}
+// ADMIN RESOURCES
+function renderAdminResources(){
+  const c=document.getElementById('content');
+  const cats=Object.keys(CATS);
+  c.innerHTML=`<div class="tabs">${cats.map((k,i)=>`<button class="tab-btn${i===0?' on':''}" onclick="fAdminRes('${k}',this)">${CATS[k].icon} ${CATS[k].label}</button>`).join('')}<button class="tab-btn" onclick="fAdminRes('',this)">All</button></div>
+  <div id="ares-list">${adminResList(RESOURCES.filter(r=>r.cat===cats[0]))}</div>`;
+}
+function fAdminRes(cat,btn){document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('on'));btn.classList.add('on');document.getElementById('ares-list').innerHTML=adminResList(cat?RESOURCES.filter(r=>r.cat===cat):RESOURCES);}
+function adminResList(res){
+  return res.map(r=>{
+    const cat=CATS[r.cat];const bkc=BOOKINGS.filter(b=>b.rid===r.id&&b.status!=='cancelled'&&b.status!=='completed').length;
+    return`<div class="res-admin-row">
+      ${r.photo?`<div style="width:36px;height:36px;border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:var(--s1);flex-shrink:0"><img src="${r.photo}" style="width:100%;height:100%;object-fit:cover" alt="${r.name}"></div>`:`<div style="font-size:20px;flex-shrink:0">${cat.icon}</div>`}
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:700">${r.name}</div>
+        <div style="font-size:10px;color:var(--t3);margin-bottom:4px">${cat.label} · ${r.desc}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <span class="pill ${r.btype==='auto'?'p-auto':'p-approval'}">${r.btype==='auto'?'⚡ Self-book':'✅ Approval'}</span>
+          ${r.buf>0?`<span class="pill p-buffer">⏳ ${r.buf}d buffer</span>`:''}
+          ${bkc>0?`<span class="pill p-pending">${bkc} active</span>`:''}
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-xs" onclick="openEditRes('${r.id}')">Edit</button>
+    </div>`;
+  }).join('');
+}
+// Returns an <img> tag if the resource has a photo, otherwise the category emoji
+function resIcon(r,size=20){
+  if(r&&r.photo) return `<img src="${r.photo}" style="width:${size}px;height:${size}px;border-radius:4px;object-fit:cover;flex-shrink:0" alt="${r.name}">`;
+  const cat=CATS[r?.cat];return`<span style="font-size:${size}px;line-height:1">${cat?.icon||'📦'}</span>`;
+}
+let _erPhoto=null; // holds base64 of pending upload
+function openEditRes(rid){
+  const r=rid?rById(rid):null;
+  _erPhoto=null;
+  document.getElementById('bk-modal-inner').innerHTML=`
+    <h3>${r?'Edit Resource':'Add Resource'}</h3>
+    <div style="display:flex;align-items:flex-start;gap:16px;margin-bottom:16px">
+      <div style="flex:1">
+        <div class="field" style="margin-bottom:12px"><label class="lbl">Name *</label><input type="text" id="er-name" value="${r?.name||''}"></div>
+        <div class="fgrid" style="margin-bottom:12px">
+          <div class="field"><label class="lbl">Category</label><select id="er-cat">${Object.entries(CATS).map(([k,v])=>`<option value="${k}"${r?.cat===k?' selected':''}>${v.icon} ${v.label}</option>`).join('')}</select></div>
+          <div class="field"><label class="lbl">Booking Type</label><select id="er-type"><option value="auto"${r?.btype==='auto'?' selected':''}>⚡ Self-book</option><option value="approval"${r?.btype==='approval'?' selected':''}>✅ Requires Approval</option></select></div>
+          <div class="field"><label class="lbl">Buffer Days</label><input type="number" id="er-buf" value="${r?.buf||0}" min="0" max="14"></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px;flex-shrink:0">
+        <label class="lbl" style="align-self:flex-start">Photo <span style="color:var(--t3);font-size:8px">(optional)</span></label>
+        <div id="er-photo-preview" style="width:72px;height:72px;border-radius:8px;border:2px dashed var(--b1);display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--s1);cursor:pointer;transition:border-color .15s" onclick="document.getElementById('er-photo-input').click()" title="Click to upload photo">
+          ${r?.photo?`<img src="${r.photo}" style="width:100%;height:100%;object-fit:cover">`:`<span style="font-size:28px">${CATS[r?.cat||'vehicles']?.icon||'📦'}</span>`}
+        </div>
+        <input type="file" id="er-photo-input" accept="image/*" style="display:none" onchange="handlePhotoUpload(event)">
+        <button class="btn-xs btn-ghost" style="font-size:10px;padding:2px 8px;border-radius:5px;border:1px solid var(--b1);background:#fff;cursor:pointer;color:var(--t3)" onclick="document.getElementById('er-photo-input').click()">Upload</button>
+        ${r?.photo?`<button class="btn-xs" style="font-size:10px;padding:2px 8px;border-radius:5px;border:1px solid rgba(231,34,29,.25);background:rgba(231,34,29,.06);cursor:pointer;color:var(--danger)" id="er-remove-photo" onclick="removePhoto('${rid||''}')">Remove</button>`:'<span id="er-remove-photo"></span>'}
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:12px"><label class="lbl">Description</label><input type="text" id="er-desc" value="${r?.desc||''}"></div>
+    <div class="field" style="margin-bottom:14px"><label class="lbl">Notes / Requirements</label><textarea id="er-notes">${r?.notes||''}</textarea></div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost btn-sm" onclick="closeBkModal()">Cancel</button>
+      ${r?`<button class="btn btn-danger btn-sm" onclick="delRes('${r.id}')">Delete</button>`:''}
+      <button class="btn btn-primary btn-sm" onclick="saveRes('${rid||''}')">Save</button>
+    </div>`;
+  document.getElementById('bk-modal').classList.add('open');
+}
+function handlePhotoUpload(e){
+  const file=e.target.files[0];if(!file)return;
+  if(file.size>3*1024*1024){toast('Image must be under 3MB','err');return;}
+  const reader=new FileReader();
+  reader.onload=function(ev){
+    _erPhoto=ev.target.result;
+    const prev=document.getElementById('er-photo-preview');
+    if(prev) prev.innerHTML=`<img src="${_erPhoto}" style="width:100%;height:100%;object-fit:cover">`;
+    const rem=document.getElementById('er-remove-photo');
+    if(rem) rem.outerHTML=`<button class="btn-xs" style="font-size:10px;padding:2px 8px;border-radius:5px;border:1px solid rgba(231,34,29,.25);background:rgba(231,34,29,.06);cursor:pointer;color:var(--danger)" id="er-remove-photo" onclick="clearPhotoPreview()">Remove</button>`;
+  };
+  reader.readAsDataURL(file);
+}
+function clearPhotoPreview(){
+  _erPhoto='__remove__';
+  const rid=document.getElementById('bk-modal-inner').querySelector('[onclick^="saveRes"]')?.getAttribute('onclick')?.match(/'([^']*)'/)?.[1]||'';
+  const r=rid?rById(rid):null;
+  const prev=document.getElementById('er-photo-preview');
+  if(prev) prev.innerHTML=`<span style="font-size:28px">${CATS[r?.cat||'vehicles']?.icon||'📦'}</span>`;
+  const rem=document.getElementById('er-remove-photo');
+  if(rem) rem.outerHTML=`<span id="er-remove-photo"></span>`;
+}
+function removePhoto(rid){
+  _erPhoto='__remove__';
+  const r=rById(rid);
+  const prev=document.getElementById('er-photo-preview');
+  if(prev) prev.innerHTML=`<span style="font-size:28px">${CATS[r?.cat||'vehicles']?.icon||'📦'}</span>`;
+  const rem=document.getElementById('er-remove-photo');
+  if(rem) rem.outerHTML=`<span id="er-remove-photo"></span>`;
+}
+function saveRes(rid){
+  const name=document.getElementById('er-name').value.trim();
+  if(!name){toast('Name required','err');return;}
+  const photoVal=_erPhoto==='__remove__'?null:(_erPhoto||undefined);
+  if(rid){
+    const r=rById(rid);
+    r.name=name;r.cat=document.getElementById('er-cat').value;r.btype=document.getElementById('er-type').value;
+    r.buf=parseInt(document.getElementById('er-buf').value)||0;r.desc=document.getElementById('er-desc').value;r.notes=document.getElementById('er-notes').value;
+    if(_erPhoto==='__remove__') delete r.photo;
+    else if(_erPhoto) r.photo=_erPhoto;
+    toast('Resource updated.','ok');
+  } else {
+    const newR={id:genId('r'),name,cat:document.getElementById('er-cat').value,btype:document.getElementById('er-type').value,buf:parseInt(document.getElementById('er-buf').value)||0,desc:document.getElementById('er-desc').value,notes:document.getElementById('er-notes').value};
+    if(_erPhoto&&_erPhoto!=='__remove__') newR.photo=_erPhoto;
+    RESOURCES.push(newR);
+    toast('Resource added!','ok');
+  }
+  _erPhoto=null;
+  closeBkModal();nav('admin-resources');
+}
+function delRes(rid){if(!confirm('Remove this resource?'))return;const i=RESOURCES.findIndex(r=>r.id===rid);if(i>-1)RESOURCES.splice(i,1);toast('Removed.','warn');closeBkModal();nav('admin-resources');}
+// TIMELINE QUICK BOOK
+function tlQuickBook(rid, startDate){
+  const r=rById(rid);if(!r)return;
+  const cat=CATS[r.cat];
+  const td=ds(today);
+  document.getElementById('qb-modal-inner').innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <div>
+        <div style="font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.1em">${cat.icon} ${cat.label}</div>
+        <h3 style="margin:2px 0 0">${r.name}</h3>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="closeQbModal()">✕</button>
+    </div>
+    <div class="notice ${r.btype==='auto'?'n-ok':'n-info'}" style="margin-bottom:14px">${r.btype==='auto'?'⚡ <strong>Self-book:</strong> Confirms instantly.':'✅ <strong>Approval required:</strong> Sent to admin for review.'}</div>
+    <div class="fgrid">
+      <div class="field"><label class="lbl">Your Name *</label><input type="text" id="qb-user" value="${ME}"></div>
+      <div class="field"><label class="lbl">Team *</label><select id="qb-team"><option>News</option><option>Current Affairs</option><option>Sport</option><option>Digital</option><option>Production</option><option>Operations</option><option>HR</option><option>Other</option></select></div>
+      <div class="field span2"><label class="lbl">Booking Title *</label><input type="text" id="qb-title" placeholder="e.g. Waka Ama coverage, NRL shoot"></div>
+      <div class="field"><label class="lbl">Start Date *</label><input type="date" id="qb-start" value="${startDate}" min="${td}" onchange="qbCheckConflict('${rid}')"></div>
+      <div class="field"><label class="lbl">End Date *</label><input type="date" id="qb-end" value="${startDate}" min="${startDate}" onchange="qbCheckConflict('${rid}')"></div>
+    </div>
+    <div id="qb-conflict" style="margin-top:8px"></div>
+    <div class="modal-foot" style="margin-top:16px">
+      <button class="btn btn-ghost btn-sm" onclick="closeQbModal()">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="submitQbBooking('${rid}')">📅 ${r.btype==='auto'?'Confirm Booking':'Submit for Approval'}</button>
+    </div>`;
+  document.getElementById('qb-modal').classList.add('open');
+  setTimeout(()=>qbCheckConflict(rid),50);
+}
+function closeQbModal(){document.getElementById('qb-modal').classList.remove('open');}
+document.getElementById('qb-modal').addEventListener('click',function(e){if(e.target===this)closeQbModal();});
+function qbCheckConflict(rid){
+  const start=document.getElementById('qb-start')?.value;
+  const end=document.getElementById('qb-end')?.value;
+  const el=document.getElementById('qb-conflict');
+  if(!start||!end||!el)return;
+  if(end<start){el.innerHTML=`<div class="notice n-warn">⚠ End date must be on or after start date.</div>`;return;}
+  let d=new Date(start);const endD=new Date(end);
+  let conflict=false;
+  while(d<=endD){if(isBooked(rid,ds(d))){conflict=true;break;}d=addD(d,1);}
+  el.innerHTML=conflict?`<div class="notice n-warn">⚠ Conflict: resource is already booked during this period.</div>`:`<div class="notice n-ok">✓ Available for selected dates.</div>`;
+}
+function submitQbBooking(rid){
+  const r=rById(rid);if(!r)return;
+  const user=document.getElementById('qb-user').value.trim();
+  const team=document.getElementById('qb-team').value;
+  const title=document.getElementById('qb-title').value.trim();
+  const start=document.getElementById('qb-start').value;
+  const end=document.getElementById('qb-end').value;
+  if(!user||!title||!start||!end){toast('Please fill in all required fields.','err');return;}
+  if(end<start){toast('End date must be on or after start date.','err');return;}
+  let d=new Date(start);while(d<=new Date(end)){if(isBooked(rid,ds(d))){toast('Conflict with existing booking.','err');return;}d=addD(d,1);}
+  BOOKINGS.push({id:genId('b'),rid,user,team,title,start,end,notes:'',purpose:'',btype:r.btype,status:'confirmed'});
+  updateBadges();
+  toast('✓ Booking confirmed!','ok');
+  closeQbModal();
+  nav(currentView);
+}
+// TOAST
+function toast(msg,type='ok'){const t=document.getElementById('toasts');const el=document.createElement('div');el.className='toast '+type;el.innerHTML=`<span>${{ok:'✓',warn:'⚠',err:'✗'}[type]||''}</span><span>${msg}</span>`;t.appendChild(el);setTimeout(()=>el.remove(),3500);}
+// MOBILE
+function openSidebar(){document.getElementById('sidebar').classList.add('mob-open');document.getElementById('mob-overlay').classList.add('mob-open');document.body.style.overflow='hidden';}
+function closeSidebar(){document.getElementById('sidebar').classList.remove('mob-open');document.getElementById('mob-overlay').classList.remove('mob-open');document.body.style.overflow='';}
+// INIT
+updateBadges();nav('staff-dash');
+</script>
+<!-- QUICK BOOK MODAL -->
+<div class="modal-overlay" id="qb-modal">
+  <div class="modal-box" style="max-width:500px">
+    <div id="qb-modal-inner"></div>
+  </div>
+</div>
+</body>
+</html>

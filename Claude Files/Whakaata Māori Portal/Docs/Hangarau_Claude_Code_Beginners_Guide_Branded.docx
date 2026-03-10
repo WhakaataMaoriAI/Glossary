@@ -1,0 +1,593 @@
+**Claude Code**
+
+**Beginner's Guide**
+
+Building the Hangarau Platform from scratch \| for someone who has never
+written code
+
+  ------------------------ ----------------------------------------------
+  **Who this is for**      Martin Hale - total Claude Code novice,
+                           comfortable with computers, not a developer
+
+  **What you'll build**    Hangarau Platform \| 13-module internal web
+                           app for Whakaata Māori
+
+  **What you need**        A MacBook, an internet connection, and about
+                           45 minutes of setup
+
+  **What you don't need**  Any coding experience. Claude Code does the
+                           coding. You direct it.
+  ------------------------ ----------------------------------------------
+
+**1. What Is Claude Code and How Does It Work**
+
+Claude Code is an AI coding assistant that runs in the Terminal on your
+Mac. You describe what you want to build in plain English, and Claude
+Code writes the code, creates the files, runs tests, and fixes errors :
+all on its own. You don't write any code yourself.
+
+Think of it like having a very fast, very capable developer sitting next
+to you. You tell them what you need, they build it, you review it, you
+give more instructions, they refine it. The difference is they never get
+tired and they can hold the entire platform design in their head at
+once.
+
+> You are the architect and the decision-maker. Claude Code is the
+> builder. Your job is to give clear instructions, review what gets
+> built, and tell it what to change. You do not need to understand the
+> code itself.
+
+**The Basic Loop**
+
+-   You type an instruction in plain English
+
+-   Claude Code reads your instruction, thinks about it, and writes code
+
+-   The code is saved to files on your computer
+
+-   Claude Code runs the code and checks for errors
+
+-   You look at the result in your browser
+
+-   You give the next instruction
+
+> **Key insight:** You can describe changes exactly like you described
+> them to me in this conversation. 'Add a discount tick to each line
+> item in the quote builder' is a perfectly valid Claude Code
+> instruction.
+
+**2. One-Time Setup : Do This Before You Start Building**
+
+This section walks you through everything you need to install on your
+MacBook. You only do this once. Each step takes 5--10 minutes. Total
+time: about 45 minutes.
+
+**What You're Installing and Why**
+
+  ------------------------ ----------------------------------------------
+  **Homebrew**             A package manager : makes installing developer
+                           tools on a Mac simple. Think of it as the App
+                           Store for developer tools.
+
+  **Node.js**              The engine that runs JavaScript applications.
+                           Your platform is built in JavaScript/React.
+                           Node.js makes it run on your Mac.
+
+  **Claude Code**          The AI coding tool itself. Runs in your
+                           Terminal.
+
+  **VS Code**              Visual Studio Code : a free text editor that
+                           shows your project files. You won't edit files
+                           directly; it's mainly for looking at what's
+                           been built.
+
+  **GitHub account**       Free cloud storage for your code. Every change
+                           is backed up automatically. Azure deploys from
+                           here.
+  ------------------------ ----------------------------------------------
+
+**STEP 1 : Open Terminal**
+
+Press Command + Space, type 'Terminal', press Enter. A black or white
+window with a text cursor appears. This is where all commands are typed.
+
+> **What is Terminal?** Terminal is a text-based way to control your
+> Mac. You type commands and press Enter to run them. It looks technical
+> but you're just following a list of instructions.
+
+**STEP 2 : Install Homebrew**
+
+Copy and paste this command into Terminal, then press Enter. It will ask
+for your Mac password : type it (nothing appears as you type, that's
+normal) and press Enter.
+
+> /bin/bash -c \"\$(curl -fsSL
+> https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)\"
+
+This takes 3--5 minutes. You'll see a lot of text scrolling. That's
+normal. Wait until you see a message saying installation is complete and
+the '\$' prompt returns.
+
+> ⚠️ If you're on an Apple Silicon Mac (M1/M2/M3/M4 chip), after
+> Homebrew installs it will tell you to run two additional commands.
+> Copy and run those commands : they add Homebrew to your PATH so your
+> Mac can find it.
+
+**STEP 3 : Install Node.js**
+
+Once Homebrew is installed, type this command and press Enter:
+
+> brew install node
+
+Takes 2--3 minutes. When done, verify it worked by typing:
+
+> node \--version
+
+You should see something like v22.0.0. If you do, Node is installed
+correctly.
+
+**STEP 4 : Install Claude Code**
+
+Type this command and press Enter:
+
+> npm install -g \@anthropic/claude-code
+
+Takes 1--2 minutes. When done, verify it worked:
+
+> claude \--version
+
+You should see a version number. Claude Code is now installed.
+
+**STEP 5 : Install VS Code**
+
+Go to code.visualstudio.com in your browser and click the Download for
+Mac button. Open the downloaded file and drag VS Code to your
+Applications folder.
+
+Once installed, open VS Code, press Command + Shift + P, type 'shell
+command', and select 'Install code command in PATH'. This lets you open
+VS Code from Terminal with a single command.
+
+**STEP 6 : Create a GitHub Account**
+
+Go to github.com and click Sign Up. Use your Whakaata Māori email.
+Choose the free plan. Verify your email.
+
+> **Why GitHub?** Every time Claude Code saves your work, it can push a
+> copy to GitHub. If anything goes wrong on your Mac, your code is safe
+> in the cloud. Azure also reads from GitHub to automatically deploy
+> your platform.
+
+**3. Your First Claude Code Session**
+
+With everything installed, here's how to start building the Hangarau
+Platform. This is the process you'll follow for every build session.
+
+**STEP 1 : Create Your Project Folder**
+
+In Terminal, type these commands one at a time, pressing Enter after
+each:
+
+> cd \~/Desktop
+>
+> mkdir hawaikirangi
+>
+> cd hawaikirangi
+
+This creates a folder called 'hawaikirangi' on your Desktop and moves
+you into it. All your platform files will live here.
+
+**STEP 2 : Open the Folder in VS Code**
+
+Type this command:
+
+> code .
+
+VS Code opens showing your empty hawaikirangi folder on the left. You'll
+be able to see all the files Claude Code creates in here as you work.
+
+**STEP 3 : Start Claude Code**
+
+Back in Terminal (not VS Code), make sure you're still in the
+hawaikirangi folder, then type:
+
+> claude
+
+The first time you run this, Claude Code will ask you to log in with
+your Anthropic account. Follow the prompts : it opens a browser window
+to authenticate. Once logged in, you'll see the Claude Code prompt: a
+'\>' symbol waiting for your instructions.
+
+**STEP 4 : Give Your First Instruction**
+
+Type your first instruction and press Enter. For Stage 1 of the build,
+paste in the HTML source of your existing Ops Form tool and say:
+
+> *I want to build a React web application called Hangarau Platform.
+> Here is my existing Event Operations Form as HTML. Please convert this
+> into a React component that saves data to a SharePoint List called
+> 'Events' via Microsoft Graph API. Use the Microsoft Authentication
+> Library (MSAL) for login. Here is the HTML: \[paste your HTML here\]*
+
+Claude Code will read your instruction, create a project structure,
+write the React code, set up authentication, and wire up the SharePoint
+connection. Watch the Terminal : it will show you what it's doing at
+each step.
+
+> You don't need to understand what Claude Code is building. You need to
+> understand what it produces : does it look right? Does it do what you
+> asked? If something is missing or wrong, just describe what you want
+> changed.
+
+**STEP 5 : View Your Work in the Browser**
+
+Claude Code will tell you when it's ready to preview. It will usually
+run a command like:
+
+> npm start
+
+This starts a local preview server. Open your browser and go to
+http://localhost:3000 to see your platform. This is a private preview on
+your Mac : nobody else can see it yet.
+
+**4. How to Give Good Instructions**
+
+The quality of what Claude Code builds is directly related to the
+quality of your instructions. You already know how to do this : you've
+been doing it in this planning conversation. Here's how to think about
+it.
+
+**Be Specific and Descriptive**
+
+> Good: 'In the quote builder, add a checkbox next to each line item
+> labelled 'Discountable'. Only lines with this ticked should be
+> included in any discount calculation.' Too vague: 'Add a discount
+> feature to the quote builder.'
+
+The more context you give, the better the result. Describe the
+behaviour, not just the feature. Describe what should happen when a user
+interacts with it.
+
+**Reference the Module Architecture Document**
+
+You have a full Module Architecture document with exact specifications
+for every feature. When starting a new module, paste the relevant
+section into Claude Code as context:
+
+> *Here is the specification for Module 10 Studio Hire from my design
+> document. Please build the Quote Builder component as described.
+> \[paste section 5, Module 10c from the Module Architecture document\]*
+>
+> **Pro tip:** Start each new module by pasting its specification from
+> the Module Architecture document. Claude Code will read the whole spec
+> and build to it, rather than making assumptions.
+
+**Iterate - Don't Try to Build Everything at Once**
+
+-   Ask for one feature at a time, test it, then ask for the next
+
+-   If something doesn't look right, describe what's wrong: 'The GST is
+    being included in the discount calculation : it should only apply to
+    the net-after-discount total'
+
+-   If you want to change something you approved earlier, just ask:
+    'Change the colour of the confirmed booking status from green to
+    teal'
+
+-   You can ask Claude Code to explain what it built: 'Explain what this
+    file does in plain English'
+
+**Useful Instructions to Know**
+
+  ------------------------ ----------------------------------------------
+  **Show me a preview**    Claude Code will run the local server so you
+                           can view it in a browser
+
+  **Fix this error**       Paste any error message and Claude Code will
+                           diagnose and fix it
+
+  **Explain what you just  Claude Code will describe the code in plain
+  built**                  English
+
+  **Undo that last         Claude Code can revert changes (or you can use
+  change**                 VS Code's timeline)
+
+  **Save to GitHub**       Claude Code can commit and push your work to
+                           GitHub
+
+  **Deploy to Azure**      Claude Code can configure the GitHub → Azure
+                           auto-deploy pipeline
+
+  **Run the tests**        Claude Code can write and run automated tests
+                           to check features work
+
+  **Make this              Claude Code will add responsive CSS to any
+  mobile-friendly**        component
+  ------------------------ ----------------------------------------------
+
+**5. Giving Claude Code Your Design Documents**
+
+Claude Code works best when it has your full design context. You have
+several documents it should know about. Here's how to use them.
+
+**Uploading Documents to a Session**
+
+At the start of a build session for a new module, give Claude Code the
+relevant documents by pasting their content. The most important ones
+are:
+
+  ------------------------ ----------------------------------------------
+  **Module Architecture    Paste the relevant module section when
+  v3**                     starting that module's build
+
+  **IT Technical Brief     Paste when setting up authentication,
+  v3**                     SharePoint, or Azure connections
+
+  **Brand Guidelines**     Upload when building any new UI component so
+                           fonts and colours are applied
+
+  **IT config values**     When IT returns the App Registration IDs,
+                           tenant IDs, and secrets, paste them into
+                           Claude Code so it can wire up the real
+                           connections
+  ------------------------ ----------------------------------------------
+
+> **Opening session tip:** Start every Claude Code session by typing:
+> 'I'm continuing work on the Hangarau Platform. Here is the current
+> module architecture document for context.' Then paste the relevant
+> section. This ensures Claude Code has the full picture each time.
+
+**Sharing the IT Configuration**
+
+Once IT returns the configuration values from the IT Technical Brief,
+you'll need to put them into the platform. Tell Claude Code:
+
+> *Please update the environment configuration with these values from
+> IT. Client ID: \[paste\]. Tenant ID: \[paste\]. Client Secret:
+> \[paste\]. SharePoint Site URL: \[paste\].*
+>
+> ⚠️ Never share Client Secrets in a chat, email, or document that other
+> people might see. Give them directly to Claude Code in your private
+> Terminal session, or store them in a .env file that Claude Code
+> creates for you.
+
+**Uploading Brand Guidelines**
+
+When you have your brand guidelines document and logo files from
+OneDrive, tell Claude Code:
+
+> *Here are our brand guidelines. Please apply the Whakaata Māori brand
+> colours, Work Sans as the primary font, and Lovelo Line Light as the
+> display font to the entire platform. Use this logo file for the
+> navigation bar. \[paste guidelines / drag logo file into the Terminal
+> window\]*
+
+Claude Code will update all CSS files and component styles to match your
+brand in one go. Every new component built after this will automatically
+follow the brand standards.
+
+**6. Stage-by-Stage Build Guide**
+
+The platform is built in 10 stages as defined in the Module Architecture
+document. Here is a practical guide for what to do at the start of each
+stage.
+
+**Before Every Stage**
+
+1.  Open Terminal and navigate to your project: cd
+    \~/Desktop/hawaikirangi
+
+2.  Start Claude Code: claude
+
+3.  Open the project in VS Code: code . (in a separate Terminal tab or
+    window)
+
+4.  Paste the relevant module spec from the Module Architecture document
+
+5.  Say: 'I'm ready to build \[module name\]. Here is the
+    specification.'
+
+**Stage 1 : Event Operations Form**
+
+> Starting instruction: 'I want to convert my existing Ops Form tool
+> into the first module of a React platform. Here is the HTML source.
+> Please create a React project with MSAL authentication (Entra ID) and
+> save form submissions to a SharePoint List called 'Events' via
+> Microsoft Graph API. Apply Work Sans as the font. Teal colour:
+> #1F6B75.'
+
+-   Provide: HTML source of your existing Ops Form (copy the page source
+    from your browser)
+
+-   Provide: App Registration Client ID, Tenant ID, and SharePoint Site
+    URL from IT
+
+-   Test: Fill in the form, submit it, check the Events SharePoint List
+    to confirm data saved
+
+**Stage 2 : Staff & Contacts**
+
+> Starting instruction: 'Please build Module 03 : Staff & Contractor
+> Contacts as per the specification. It should be a CRUD directory
+> connected to the Staff and Contractors SharePoint Lists. Include a CSV
+> import function for loading existing contacts.'
+
+-   Provide: CSV export of any existing staff/contractor lists you have
+
+-   Test: Add a contact, edit it, search for it, confirm it appears in
+    SharePoint
+
+**Stage 3 : Resource Booking + Asset Register**
+
+> Starting instruction: 'Please build Module 02 Resource Booking and
+> Module 08 Equipment Asset Register as per the specification. Wire the
+> Resource Booking to receive auto-bookings from Module 01 (Ops Form)
+> and to check asset service status before confirming.'
+
+-   Test: Create an event in Ops Form, confirm a booking auto-appears in
+    Resource Booking
+
+**Stages 4--10**
+
+Follow the same pattern for each stage: paste the specification, provide
+any existing data or files, test the key data flows, then move to the
+next stage. Each stage delivers a working module before the next begins.
+
+> **Progress saves automatically:** Every time Claude Code creates or
+> modifies a file, it's saved to your hawaikirangi folder on your Mac.
+> If you need to stop mid-session, just close Terminal. Next time you
+> open Claude Code in the same folder, the work will still be there.
+
+**7. When Things Go Wrong**
+
+Things will go wrong occasionally. This is normal and expected : it
+happens even to experienced developers. Here is how to handle the most
+common situations.
+
+**There's an Error Message in Terminal**
+
+> Best response: Copy the entire error message and paste it back to
+> Claude Code with: 'I got this error. Please fix it.' Claude Code will
+> read the error, understand what went wrong, and fix the code.
+
+Do not try to interpret the error yourself. Just paste it. Claude Code
+is better at reading error messages than almost any human developer.
+
+**The Feature Doesn't Look or Work Right**
+
+-   Describe what you expected vs what you got: 'The discount should
+    only apply to lines with the Discountable tick, but it's applying to
+    all lines.'
+
+-   If it's visual: 'The quote totals table is too narrow on mobile.
+    Make it full width below 768px.'
+
+-   Be specific : 'it doesn't look right' is hard for Claude Code to act
+    on; 'the GST row is missing from the totals' is actionable
+
+**Claude Code Seems to Have Gone in the Wrong Direction**
+
+> You can ask Claude Code to stop and start the feature again: 'Let's
+> scrap what you just built for the quote discount and start again. Here
+> is exactly what I need.' Claude Code will not take this personally.
+> Restarting a feature is often faster than trying to fix a bad
+> approach.
+
+**You Want to Go Back to a Previous Version**
+
+-   VS Code has a built-in Timeline view : click on any file and look
+    for the Timeline panel to see previous versions
+
+-   If you're using GitHub, ask Claude Code: 'Please revert to the
+    version from yesterday'
+
+-   You can also ask Claude Code to undo the last change: 'Please undo
+    the last thing you changed in the quote builder component'
+
+**Claude Code Asks You a Question You Don't Understand**
+
+Sometimes Claude Code needs to make a decision and will ask for your
+input. If you don't understand the technical options it's presenting,
+say:
+
+> *'Explain those options in plain English without technical jargon,
+> then tell me which one you recommend for our setup and why.'*
+
+Claude Code will explain the tradeoffs, give you a recommendation, and
+you can confirm or choose differently.
+
+**8. Deploying to Azure : Making It Live**
+
+Once a stage is built and tested on your Mac, you deploy it to Azure so
+staff can access it. Claude Code handles all of this.
+
+**First-Time Deployment**
+
+6.  Make sure IT has created the Azure Static Web App resource and given
+    you the URL
+
+7.  Make sure you have a GitHub account set up (Section 2, Step 6)
+
+8.  Tell Claude Code: 'Please set up the GitHub repository and configure
+    automatic deployment to Azure Static Web Apps. The Azure URL is
+    \[paste URL from IT\].'
+
+9.  Claude Code will create a GitHub repository, push your code to it,
+    and configure the deployment pipeline
+
+10. From that point on, every time Claude Code finishes a change, push
+    to GitHub and Azure auto-deploys in 2--3 minutes
+
+**Ongoing Deployments**
+
+> After every working session, tell Claude Code: 'Please commit all
+> changes to GitHub with a summary of what was built today.' This backs
+> up your work and deploys any completed features to Azure
+> automatically.
+
+**Checking the Live Platform**
+
+Once deployed, open staff.whakaatamaori.co.nz (once IT has added the DNS
+record) to see the live version. Log in with your Whakaata Māori email.
+If the DNS isn't set up yet, you can use the Azure-generated URL IT
+provides.
+
+**9. Quick Reference : Commands You'll Use Often**
+
+  --------------------------- ----------------------------------------------
+  **cd                        Navigate to your project folder in Terminal
+  \~/Desktop/hawaikirangi**   
+
+  **claude**                  Start Claude Code in the current folder
+
+  **code .**                  Open the current folder in VS Code
+
+  **npm start**               Start the local preview server (run this to
+                              view your platform in a browser)
+
+  **Ctrl + C**                Stop the preview server (press Control and C
+                              together in Terminal)
+
+  **claude \--version**       Check Claude Code is installed and see its
+                              version
+
+  **node \--version**         Check Node.js is installed
+
+  **npm install**             If Claude Code tells you to run this, it
+                              installs project dependencies
+  --------------------------- ----------------------------------------------
+
+**10. Getting Help**
+
+**From Claude Code Itself**
+
+-   Ask Claude Code anything about the platform or the code: it has full
+    context of everything it built
+
+-   Ask it to explain any file or function in plain English
+
+-   Ask it to write a summary of what was built in the last session
+
+**From Claude (this conversation)**
+
+-   Return to this conversation to discuss architecture decisions, add
+    new features, or get design advice
+
+-   Paste error messages or describe problems, and you can get advice
+    here to take into Claude Code
+
+-   Use this conversation to update your design documents before
+    briefing Claude Code
+
+**Documentation**
+
+-   Claude Code docs: docs.anthropic.com/claude-code
+
+-   Microsoft Graph API for SharePoint: learn.microsoft.com/graph
+
+-   Azure Static Web Apps: learn.microsoft.com/azure/static-web-apps
+
+> You have everything you need to build this. The planning is done, the
+> architecture is documented, IT knows what to configure, and Claude
+> Code knows how to build it. Your job from here is to follow the
+> stages, give clear instructions, and trust the process.

@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Waharoa Build Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --primary: #CD4325;
+  --sidebar-dark: #1A1A20;
+  --neutral-bg: #F7F7F8;
+  --card-bg: #FFFFFF;
+  --card-border: #EFEFF1;
+  --radius-card: 14px;
+  --radius-btn: 10px;
+  --shadow: 0 2px 8px rgba(0,0,0,0.07);
+  --transition: 200ms ease;
+}
+
+body {
+  font-family: 'Work Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--neutral-bg);
+  color: #1A1A20;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Topbar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: 56px;
+  background: rgba(255,255,255,0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--card-border);
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+}
+
+.topbar-inner {
+  max-width: 1100px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.koru-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--primary);
+  flex-shrink: 0;
+}
+
+.topbar-title {
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--sidebar-dark);
+}
+
+.topbar-subtitle {
+  font-size: 13px;
+  color: #888;
+  font-weight: 500;
+}
+
+/* Main */
+.main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 24px 48px;
+}
+
+/* Grid */
+.grid {
+  display: grid;
+  gap: 16px;
+}
+
+.row-3 { grid-template-columns: repeat(3, 1fr); }
+.row-2 { grid-template-columns: repeat(2, 1fr); }
+.row-1 { grid-template-columns: 1fr; }
+
+/* Card */
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow);
+  padding: 20px;
+  transition: box-shadow var(--transition);
+}
+
+.card:hover {
+  box-shadow: 0 4px 16px rgba(0,0,0,0.10);
+}
+
+.card-title {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #888;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-icon {
+  font-size: 16px;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--neutral-bg);
+  border-radius: 8px;
+}
+
+/* Buttons */
+.btn {
+  height: 40px;
+  padding: 0 20px;
+  border: none;
+  border-radius: var(--radius-btn);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-decoration: none;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+}
+.btn-primary:hover { background: #b83a1f; }
+
+.btn-secondary {
+  background: var(--neutral-bg);
+  color: var(--sidebar-dark);
+  border: 1px solid var(--card-border);
+}
+.btn-secondary:hover { background: #ededef; }
+
+.btn-sm {
+  height: 34px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+
+.btn-big {
+  width: 100%;
+  height: 48px;
+  font-size: 15px;
+}
+
+/* Status dot */
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.status-dot.green { background: #34C759; }
+.status-dot.red { background: #FF3B30; }
+.status-dot.grey { background: #C7C7CC; }
+
+/* Card specifics */
+.card-subtitle {
+  font-size: 12px;
+  color: #aaa;
+  margin-top: 8px;
+}
+
+.card-value {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--sidebar-dark);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Progress bar */
+.progress-track {
+  width: 100%;
+  height: 6px;
+  background: var(--neutral-bg);
+  border-radius: 3px;
+  overflow: hidden;
+  margin: 8px 0;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: 3px;
+  transition: width var(--transition);
+}
+
+/* Usage grid */
+.usage-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.usage-stat label {
+  font-size: 11px;
+  color: #999;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.usage-stat .val {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--sidebar-dark);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Module list */
+.module-list { list-style: none; }
+
+.module-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--card-border);
+}
+.module-item:last-child { border-bottom: none; }
+
+.module-badge {
+  background: var(--primary);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 6px;
+  flex-shrink: 0;
+  min-width: 36px;
+  text-align: center;
+}
+
+.module-name {
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.module-desc {
+  font-size: 13px;
+  color: #888;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.module-status {
+  flex-shrink: 0;
+}
+
+/* Planner */
+.planner-date {
+  font-size: 14px;
+  color: #888;
+  margin-bottom: 12px;
+  font-weight: 500;
+}
+
+.planner-input-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.planner-input-row input {
+  flex: 1;
+  height: 40px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-btn);
+  padding: 0 14px;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  transition: border-color var(--transition);
+}
+.planner-input-row input:focus {
+  border-color: var(--primary);
+}
+
+.task-list { list-style: none; }
+
+.task-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--card-border);
+}
+.task-item:last-child { border-bottom: none; }
+
+.task-item input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.task-item span {
+  font-size: 14px;
+  transition: all var(--transition);
+}
+
+.task-item.done span {
+  text-decoration: line-through;
+  color: #bbb;
+}
+
+.planner-footer {
+  margin-top: 12px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Time tracker */
+.tracker-display {
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.tracker-controls {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.tracker-total {
+  text-align: center;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--card-border);
+}
+
+.tracker-total label {
+  font-size: 12px;
+  color: #999;
+  font-weight: 500;
+}
+
+.tracker-total .val {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--sidebar-dark);
+}
+
+/* Quick look status row */
+.status-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 12px;
+  color: #888;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .row-3, .row-2 { grid-template-columns: 1fr; }
+  .main { padding: 16px 12px 32px; }
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="koru-icon"></div>
+    <span class="topbar-title">Waharoa</span>
+    <span class="topbar-subtitle">Build Portal</span>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- Row 1: Terminal, Quick Look, New Chat -->
+  <div class="grid row-3" style="margin-bottom:16px">
+
+    <!-- Terminal Launch -->
+    <div class="card">
+      <div class="card-title"><span class="card-icon">&#9002;</span> Open Terminal</div>
+      <a href="terminal://" class="btn btn-primary btn-big">Launch Hangarau</a>
+      <div class="card-subtitle">~/Desktop/hangarau</div>
+    </div>
+
+    <!-- Quick Look -->
+    <div class="card">
+      <div class="card-title"><span class="card-icon">&#9673;</span> Local Preview</div>
+      <a href="http://localhost:3000" target="_blank" class="btn btn-primary btn-big">Open localhost:3000</a>
+      <div class="status-row">
+        <span class="status-dot" id="previewDot"></span>
+        <span id="previewStatus">Checking...</span>
+        <span style="margin-left:auto" id="previewTime"></span>
+      </div>
+    </div>
+
+    <!-- New Chat -->
+    <div class="card">
+      <div class="card-title"><span class="card-icon">&#10010;</span> New Session</div>
+      <a href="https://claude.ai/project/01jnz6gz9mfxavsqb5g1b0021q" target="_blank" class="btn btn-primary btn-big">New Claude Chat</a>
+      <div class="card-subtitle">Opens Waharoa project in Claude.ai</div>
+      <a href="waharoa-design-system.html" class="btn btn-secondary btn-sm" style="margin-top:10px;width:100%">View Design System</a>
+    </div>
+
+  </div>
+
+  <!-- Row 2: Claude Usage, Time Tracker -->
+  <div class="grid row-2" style="margin-bottom:16px">
+
+    <!-- Claude Usage -->
+    <div class="card">
+      <div class="card-title"><span class="card-icon">&#9670;</span> Claude Usage</div>
+      <div class="usage-grid">
+        <div class="usage-stat">
+          <label>Tokens Used</label>
+          <div class="val" id="tokensUsed">--</div>
+        </div>
+        <div class="usage-stat">
+          <label>% of Limit</label>
+          <div class="val" id="tokenPct">--%</div>
+        </div>
+        <div class="usage-stat">
+          <label>Burn Rate</label>
+          <div class="val" id="burnRate">-- t/min</div>
+        </div>
+        <div class="usage-stat">
+          <label>Session Timer</label>
+          <div class="val" id="sessionTimer">5:00:00</div>
+        </div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="tokenBar" style="width:0%"></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="btn btn-secondary btn-sm" onclick="resetSessionTimer()">Reset Timer</button>
+      </div>
+      <div class="card-subtitle">Run <code>npx ccusage</code> in terminal for live data</div>
+    </div>
+
+    <!-- Time Tracker -->
+    <div class="card">
+      <div class="card-title"><span class="card-icon">&#9201;</span> Build Time</div>
+      <div class="tracker-display">
+        <div class="card-value" id="stopwatch">00:00:00</div>
+      </div>
+      <div class="tracker-controls">
+        <button class="btn btn-primary btn-sm" id="timerToggle" onclick="toggleTimer()">Stop</button>
+        <button class="btn btn-secondary btn-sm" onclick="resetTimer()">Reset</button>
+      </div>
+      <div class="tracker-total">
+        <label>Total Cumulative</label>
+        <div class="val" id="totalTime">00:00:00</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Row 3: Daily Planner -->
+  <div class="grid row-1" style="margin-bottom:16px">
+    <div class="card">
+      <div class="card-title"><span class="card-icon">&#9745;</span> Today's Plan</div>
+      <div class="planner-date" id="plannerDate"></div>
+      <div class="planner-input-row">
+        <input type="text" id="taskInput" placeholder="Add a task..." onkeydown="if(event.key==='Enter')addTask()">
+        <button class="btn btn-primary btn-sm" onclick="addTask()">Add</button>
+      </div>
+      <ul class="task-list" id="taskList"></ul>
+      <div class="planner-footer">
+        <button class="btn btn-secondary btn-sm" onclick="clearCompleted()">Clear Completed</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 4: Module Listing -->
+  <div class="grid row-1">
+    <div class="card">
+      <div class="card-title"><span class="card-icon">&#9641;</span> Modules</div>
+      <ul class="module-list" id="moduleList"></ul>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  // ── Helpers ──
+  var LS_PREFIX = 'waharoa_bp_';
+  function lsGet(key) { try { return JSON.parse(localStorage.getItem(LS_PREFIX + key)); } catch(e) { return null; } }
+  function lsSet(key, val) { localStorage.setItem(LS_PREFIX + key, JSON.stringify(val)); }
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function fmtTime(secs) {
+    var h = Math.floor(secs / 3600);
+    var m = Math.floor((secs % 3600) / 60);
+    var s = secs % 60;
+    return pad(h) + ':' + pad(m) + ':' + pad(s);
+  }
+
+  // ── Quick Look ping ──
+  var previewDot = document.getElementById('previewDot');
+  var previewStatus = document.getElementById('previewStatus');
+  var previewTime = document.getElementById('previewTime');
+
+  function checkPreview() {
+    var now = new Date();
+    var timeStr = pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
+    previewTime.textContent = timeStr;
+
+    fetch('http://localhost:3000', { mode: 'no-cors', cache: 'no-store' })
+      .then(function() {
+        previewDot.className = 'status-dot green';
+        previewStatus.textContent = 'Reachable';
+      })
+      .catch(function() {
+        previewDot.className = 'status-dot red';
+        previewStatus.textContent = 'Unreachable';
+      });
+  }
+  checkPreview();
+  setInterval(checkPreview, 30000);
+
+  // ── Session Timer (5hr countdown) ──
+  var sessionEnd = lsGet('sessionEnd');
+  if (!sessionEnd) {
+    sessionEnd = Date.now() + 5 * 3600 * 1000;
+    lsSet('sessionEnd', sessionEnd);
+  }
+
+  function updateSessionTimer() {
+    var remaining = Math.max(0, Math.floor((sessionEnd - Date.now()) / 1000));
+    document.getElementById('sessionTimer').textContent = fmtTime(remaining);
+  }
+  updateSessionTimer();
+  setInterval(updateSessionTimer, 1000);
+
+  window.resetSessionTimer = function() {
+    sessionEnd = Date.now() + 5 * 3600 * 1000;
+    lsSet('sessionEnd', sessionEnd);
+    updateSessionTimer();
+  };
+
+  // ── Claude Usage placeholder ──
+  var pct = 12;
+  document.getElementById('tokensUsed').textContent = '148.2k';
+  document.getElementById('tokenPct').textContent = pct + '%';
+  document.getElementById('burnRate').textContent = '~620 t/min';
+  document.getElementById('tokenBar').style.width = pct + '%';
+
+  // ── Build Time Tracker ──
+  var timerRunning = true;
+  var timerStart = lsGet('timerStart');
+  var timerElapsed = lsGet('timerElapsed') || 0;
+  var totalSeconds = lsGet('totalSeconds') || 0;
+  var timerInterval;
+
+  if (!timerStart) {
+    timerStart = Date.now();
+    lsSet('timerStart', timerStart);
+  }
+
+  function renderStopwatch() {
+    var elapsed;
+    if (timerRunning) {
+      elapsed = timerElapsed + Math.floor((Date.now() - timerStart) / 1000);
+    } else {
+      elapsed = timerElapsed;
+    }
+    document.getElementById('stopwatch').textContent = fmtTime(elapsed);
+  }
+
+  function renderTotal() {
+    document.getElementById('totalTime').textContent = fmtTime(totalSeconds);
+  }
+
+  function startTimerLoop() {
+    timerInterval = setInterval(renderStopwatch, 1000);
+  }
+
+  window.toggleTimer = function() {
+    var btn = document.getElementById('timerToggle');
+    if (timerRunning) {
+      timerElapsed += Math.floor((Date.now() - timerStart) / 1000);
+      lsSet('timerElapsed', timerElapsed);
+      totalSeconds += Math.floor((Date.now() - timerStart) / 1000);
+      timerStart = Date.now();
+      lsSet('timerStart', timerStart);
+      lsSet('totalSeconds', totalSeconds);
+      timerRunning = false;
+      clearInterval(timerInterval);
+      btn.textContent = 'Start';
+      renderTotal();
+    } else {
+      timerStart = Date.now();
+      lsSet('timerStart', timerStart);
+      timerRunning = true;
+      startTimerLoop();
+      btn.textContent = 'Stop';
+    }
+    renderStopwatch();
+  };
+
+  window.resetTimer = function() {
+    timerElapsed = 0;
+    timerStart = Date.now();
+    lsSet('timerElapsed', 0);
+    lsSet('timerStart', timerStart);
+    renderStopwatch();
+  };
+
+  renderStopwatch();
+  renderTotal();
+  if (timerRunning) startTimerLoop();
+
+  // ── Daily Planner ──
+  var today = new Date();
+  var dateStr = today.toLocaleDateString('en-NZ', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  document.getElementById('plannerDate').textContent = dateStr;
+
+  var todayKey = 'tasks_' + today.toISOString().slice(0, 10);
+  var tasks = lsGet(todayKey) || [];
+
+  function renderTasks() {
+    var list = document.getElementById('taskList');
+    list.innerHTML = '';
+    tasks.forEach(function(t, i) {
+      var li = document.createElement('li');
+      li.className = 'task-item' + (t.done ? ' done' : '');
+      var cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = t.done;
+      cb.onchange = function() {
+        tasks[i].done = cb.checked;
+        lsSet(todayKey, tasks);
+        renderTasks();
+      };
+      var sp = document.createElement('span');
+      sp.textContent = t.text;
+      li.appendChild(cb);
+      li.appendChild(sp);
+      list.appendChild(li);
+    });
+  }
+
+  window.addTask = function() {
+    var input = document.getElementById('taskInput');
+    var val = input.value.trim();
+    if (!val) return;
+    tasks.push({ text: val, done: false });
+    lsSet(todayKey, tasks);
+    input.value = '';
+    renderTasks();
+  };
+
+  window.clearCompleted = function() {
+    tasks = tasks.filter(function(t) { return !t.done; });
+    lsSet(todayKey, tasks);
+    renderTasks();
+  };
+
+  renderTasks();
+
+  // ── Module Listing ──
+  var modules = [
+    { num: 'M01', name: 'Ops Form Manager', desc: 'Production request and approval workflow' },
+    { num: 'M03', name: 'Call Sheet Manager', desc: 'Role-based call sheets with PDF export' },
+    { num: 'M05', name: 'Travel', desc: 'Crew travel and accommodation management' },
+    { num: 'M06', name: 'Admin Dashboard', desc: 'Platform admin, Confluence integration' },
+    { num: 'M07', name: 'Per Diem', desc: 'Standalone per diem linked to AP' },
+    { num: 'M10', name: 'Facilities', desc: 'Studio and set management' },
+    { num: 'M15', name: 'Notifications', desc: 'System-wide notification engine' },
+    { num: 'M17', name: 'Service Levels', desc: 'OB/studio service level templates' },
+    { num: 'BP', name: 'Build Portal', desc: 'Developer dashboard (this file)' },
+    { num: 'MIR', name: 'Maori+ Issue Reporter', desc: 'Teams app for app issue reporting' },
+    { num: 'WMG', name: 'WM Glossary', desc: '200+ broadcast terms' },
+    { num: 'RB', name: 'Resource Booking', desc: 'Equipment and crew booking portal' }
+  ];
+
+  var ml = document.getElementById('moduleList');
+  modules.forEach(function(m) {
+    var li = document.createElement('li');
+    li.className = 'module-item';
+    li.innerHTML =
+      '<span class="module-badge">' + m.num + '</span>' +
+      '<span class="module-name">' + m.name + '</span>' +
+      '<span class="module-desc">' + m.desc + '</span>' +
+      '<span class="module-status"><span class="status-dot grey"></span></span>';
+    ml.appendChild(li);
+  });
+
+})();
+</script>
+</body>
+</html>

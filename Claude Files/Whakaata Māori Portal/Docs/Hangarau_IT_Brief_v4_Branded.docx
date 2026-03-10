@@ -1,0 +1,598 @@
+**IT Technical Brief**
+
+Hangarau Platform \| Full Configuration Guide \| Version 3.1
+
+  ------------------------ ----------------------------------------------
+  **Prepared by**          Martin Hale : Head of Facilities & Operations
+
+  **Date**                 March 2026
+
+  **Version**              3.1 : Updated to include WM Glossary (Module
+                           14), 14 modules total
+
+  **Audience**             Whakaata Māori IT Administrator / Microsoft
+                           365 Admin
+
+  **Classification**       Confidential \| Internal Use Only
+  ------------------------ ----------------------------------------------
+
+**1. Purpose & Overview**
+
+The Hangarau Platform is an internal web application consolidating all
+of Whakaata Māori's production and operations tools into a single
+connected system. This version 3 brief covers 13 modules including a new
+mobile access layer for staff.
+
+This document reflects all Microsoft Azure, Entra ID, and infrastructure
+configuration required to support:
+
+-   Staff internal platform : full desktop/laptop access via
+    staff.whakaatamaori.co.nz
+
+-   Staff mobile access : Progressive Web App (PWA) installed via
+    browser on iOS/Android
+
+-   Client portal : external studio clients via hire.whakaatamaori.co.nz
+    (Azure B2C)
+
+> *A Progressive Web App (PWA) requires no App Store submission, no app
+> store accounts, and no additional hosting. Staff install it directly
+> from the browser on their phone by tapping 'Add to Home Screen'. It
+> uses the same codebase, the same Entra ID login, and the same
+> SharePoint data as the desktop platform.*
+
+**2. Platform Scope : 13 Modules**
+
+  ---------------- ---------------------------- -------------------------
+  **Module**       **Name**                     **Access Layer**
+
+  01               Event Operations Form        Desktop (staff)
+
+  02               Resource Booking             Desktop + Mobile (request
+                                                only)
+
+  03               Staff & Contractor Contacts  Desktop
+
+  04               Call Sheet Generator         Desktop + Mobile (read
+                                                only)
+
+  05               Travel & Accommodation       Desktop
+
+  06               Admin Dashboard              Desktop (leads only)
+
+  07               Per Diem & Expenses          Desktop
+
+  08               Equipment Asset Register     Desktop
+
+  09               Production Budget Tracker    Desktop
+
+  10               Studio Hire & Client Jobs    Desktop (staff)
+
+  11               File Vault & Documents       Desktop + Mobile (view
+                                                only)
+
+  12               Client Portal                Desktop + Mobile (client)
+
+  13               Staff Mobile App (PWA)       Mobile : iOS & Android
+
+  14               WM Glossary                  Desktop all surfaces +
+                                                Mobile read-only
+
+  15               Notifications & Messaging    All staff : in-app,
+                                                email, Teams
+
+  16               AI Assistant & Help Centre   All staff : desktop +
+                                                mobile PWA
+  ---------------- ---------------------------- -------------------------
+
+**3. Microsoft Entra ID : Staff Authentication**
+
+> *No changes to the Entra ID App Registration are required specifically
+> for the mobile PWA. The same App Registration and redirect URIs
+> support both desktop and mobile browser sessions. One registration
+> covers all staff access surfaces.*
+
+**3a. App Registration**
+
+1.  Sign in to portal.azure.com with your admin account
+
+2.  Microsoft Entra ID → App Registrations → New Registration
+
+3.  Name: Hangarau Platform
+
+4.  Supported account types: Accounts in this organisational directory
+    only
+
+5.  Redirect URI: Web - leave blank initially. Martin will provide once
+    hosting is confirmed
+
+6.  Click Register. Note and share: Application (client) ID and
+    Directory (tenant) ID
+
+**3b. Client Secret**
+
+7.  Certificates & Secrets → New Client Secret
+
+8.  Description: Hangarau Platform Secret \| Expiry: 24 months
+
+9.  Copy the Value immediately : it cannot be retrieved later. Share
+    securely with Martin.
+
+**3c. API Permissions : Microsoft Graph**
+
+  --------------------- ---------------------------- -------------------------
+  **Permission**        **Type**                     **Purpose**
+
+  User.Read             Delegated                    Signed-in user profile
+
+  Sites.ReadWrite.All   Delegated                    SharePoint Lists and Doc
+                                                     Libraries
+
+  Files.ReadWrite.All   Delegated                    File Vault document
+                                                     operations
+
+  Mail.Read             Delegated                    Email watch for studio
+                                                     enquiry intake
+
+  Mail.Send             Delegated                    Send documents from File
+                                                     Vault via M365
+
+  Calendars.ReadWrite   Delegated                    Scheduling integration
+                                                     (optional)
+  --------------------- ---------------------------- -------------------------
+
+10. API Permissions → Add a permission → Microsoft Graph → Delegated
+
+11. Search for and add each permission listed above
+
+12. Click Grant admin consent for Whakaata Māori
+
+**3d. Mobile PWA : Redirect URI Addition**
+
+When the PWA is deployed, add the mobile app URL as an additional
+redirect URI:
+
+13. Entra ID App Registration → Authentication → Add a platform → Web
+
+14. Add: https://staff.whakaatamaori.co.nz (desktop) and
+    https://hire.whakaatamaori.co.nz (client portal)
+
+15. Enable: Access tokens and ID tokens under Implicit grant (required
+    for MSAL in browser)
+
+**4. Azure AD B2C : Client Portal (Module 12)**
+
+Module 12 (Client Portal) is accessed by external studio clients. Azure
+AD B2C is Microsoft's external identity service and sits in the same
+Azure tenancy alongside Entra ID.
+
+> *The client portal is also mobile-accessible : clients can view their
+> booking dashboard, invoice status, and upload documents from a phone
+> browser. No separate configuration is needed; the same B2C login and
+> responsive design handles mobile client access.*
+
+**4a. Create B2C Tenant**
+
+16. portal.azure.com → Create a resource → search Azure AD B2C → Create
+
+17. Select: Create a new Azure AD B2C Tenant
+
+18. Organisation name: Hangarau Client Portal
+
+19. Initial domain name: hawaikirangi (becomes
+    hawaikirangi.onmicrosoft.com)
+
+20. Resource group: same group as the Static Web App
+
+21. Free tier: first 50,000 monthly active users at no cost - exceeds
+    all expected volumes
+
+**4b. Register the Client Portal App**
+
+22. Switch to the B2C tenant directory in portal.azure.com
+
+23. App registrations → New registration
+
+24. Name: Hangarau Client Portal
+
+25. Redirect URI: Web - leave blank initially. Martin to provide
+
+26. Note and share: Application (client) ID for this B2C app
+    registration
+
+**4c. User Flows**
+
+27. B2C tenant → User flows → New user flow
+
+28. Sign in - Recommended name: B2C_1_clientsignin
+
+29. Identity providers: Email signup
+
+30. Claims to return: Email Addresses, Display Name
+
+31. Password reset - Recommended name: B2C_1_passwordreset
+
+> *When Martin's team creates a client account by entering their
+> nominated email, B2C sends a Microsoft-hosted password-setup link
+> automatically. No custom email infrastructure needed. Clients
+> self-service password resets.*
+
+**5. SharePoint : Lists and Document Libraries**
+
+**5a. SharePoint Team Site**
+
+  ------------------------ ----------------------------------------------
+  **Site name**            Hangarau Platform
+
+  **Site type**            Team site (not communication site)
+
+  **Access**               Staff only : not publicly accessible
+
+  **Owner**                Martin Hale (IT admin as secondary)
+  ------------------------ ----------------------------------------------
+
+**5b. SharePoint Lists (17+)**
+
+The development team creates these programmatically via Graph API. IT
+does not need to create them manually : the site must exist first.
+
+  ------------------------- ---------------------------- -------------------------
+  **List Name**             **Purpose**                  **Module**
+
+  Events                    Production event records     01
+
+  Bookings                  Resource and studio booking  02, 10
+                            records                      
+
+  Staff                     Staff directory              03
+
+  Contractors               Contractor directory         03
+
+  CallSheets                Generated call sheet records 04
+
+  TravelBookings            Flight, accommodation,       05
+                            transfer records             
+
+  PerDiems                  Per diem entitlements and    07
+                            acknowledgements             
+
+  Assets                    Equipment asset register     08
+
+  Budgets                   Production budget tracking   09
+
+  StudioEnquiries           Incoming studio hire         10
+                            enquiries                    
+
+  Quotes                    Quote versions per enquiry   10
+
+  RateCards                 Studio hire rates and        10
+                            packages                     
+
+  Contracts                 Hire agreement records and   10
+                            Adobe Sign status            
+
+  Payments                  Payment schedule and         10
+                            milestone records            
+
+  PortalUsers               Client portal accounts and   12
+                            booking access               
+
+  ConsumableOrders          Client consumable and        12
+                            equipment add-on orders      
+
+  MobileRequests            Staff mobile equipment and   13
+                            vehicle requests             
+
+  GlossaryTerms             WM Te Reo and tikanga        14
+                            glossary terms, definitions, 
+                            categories, pronunciation    
+                            guides                       
+
+  AccessRequests            Production access request    Access
+                            records with approval status 
+                            and decision audit trail     
+
+  Notifications             In-app notification records  Notifications
+                            per user. Module, priority,  
+                            read status, expiry.         
+
+  NotificationPreferences   Per-user notification        Notifications
+                            channel override preferences 
+
+  FlowErrors                Power Automate failure log   System
+                            for monitoring and alerting  
+  ------------------------- ---------------------------- -------------------------
+
+**5c. Document Library : File Vault**
+
+-   Library name: BookingVault
+
+-   Enable major versioning (keeps all document revisions)
+
+-   Access: Inherit from site - staff only. Client portal users access
+    only through the platform API.
+
+**6. Module 13 : Staff Mobile PWA (Progressive Web App)**
+
+**6a. What is a PWA**
+
+A Progressive Web App is a standard web application enhanced with a
+manifest file and service worker to allow installation on iOS and
+Android home screens. It loads and behaves like a native app without
+requiring App Store or Play Store submission.
+
+-   Staff open the staff platform URL in Safari (iOS) or Chrome
+    (Android)
+
+-   Browser prompts 'Add to Home Screen' or staff tap Share → Add to
+    Home Screen
+
+-   App icon appears on home screen. Opens full-screen with no browser
+    chrome.
+
+-   Subsequent loads are fast - app shell is cached via service worker
+
+-   Same Entra ID SSO - no second login
+
+**6b. Mobile-Available Features**
+
+  ---------------- ---------------------------- -------------------------
+  **Feature**      **Access Level**             **Module**
+
+  Call Sheet       Read only - full call sheet  04
+  Viewer           with crew, locations, times  
+
+  Event Schedule   Read only - upcoming events  01
+                   and sessions for the user    
+
+  Equipment        Submit request: vehicle or   02
+  Request          small equipment item         
+
+  My Documents     View and download own call   11
+                   sheets and documents         
+
+  WM Directory     View staff and contractor    03
+                   contacts                     
+
+  Notification     Booking confirmations,       All
+  Centre           schedule updates, request    
+                   status                       
+  ---------------- ---------------------------- -------------------------
+
+> *The mobile app is intentionally limited. Full form entry, quote
+> building, budget management, and all administrative functions remain
+> desktop-only. This is a deliberate design decision to keep the mobile
+> experience fast, focused, and appropriate for on-location use.*
+
+**6c. Equipment Request : Mobile Form**
+
+Staff on mobile can submit a lightweight request for:
+
+-   Vehicle request - date, time required, destination, purpose,
+    requester
+
+-   Equipment item : item type (camera, audio, lighting, other), date
+    required, purpose
+
+These requests are logged to the MobileRequests SharePoint list and
+create a pending booking in Module 02 (Resource Booking) for a desktop
+operator to confirm or query. The requesting staff member receives an
+in-app notification when their request is actioned.
+
+**6d. IT Infrastructure Requirements for PWA**
+
+  ------------------------ ----------------------------------------------
+  **Web app manifest**     No IT action required : built into the
+                           platform codebase as manifest.json
+
+  **Service worker**       No IT action required : built into the
+                           codebase
+
+  **HTTPS**                Already enforced by Azure Static Web Apps : no
+                           action
+
+  **Entra ID redirect      Add https://staff.whakaatamaori.co.nz to Entra
+  URI**                    ID App Registration (see Section 3d)
+
+  **Push notifications     If in-app push notifications are added later,
+  (future)**               Azure Notification Hubs can be configured : no
+                           action required at this stage
+  ------------------------ ----------------------------------------------
+
+> *No additional Azure resources, no App Store developer accounts, and
+> no MDM (mobile device management) configuration are required to deploy
+> the PWA. If Whakaata Māori uses Intune or another MDM solution, the
+> PWA can optionally be pushed to enrolled devices via MDM \| but this
+> is optional.*
+
+**7. Hosting : Azure Static Web Apps**
+
+The Hangarau Platform \| including the mobile PWA \| is hosted on Azure
+Static Web Apps. The PWA and desktop platform share a single deployment.
+No separate hosting instance is needed.
+
+32. portal.azure.com → Create a resource → Static Web App
+
+33. Name: hawaikirangi-platform
+
+34. Plan type: Free
+
+35. Region: Australia East
+
+36. Deployment: link to platform GitHub repository (Martin to provide)
+
+37. Note and share: Azure Static Web Apps auto-generated URL
+
+**7a. Custom Domains**
+
+  ------------------------ ----------------------------------------------
+  **Staff platform +       staff.whakaatamaori.co.nz → DNS CNAME to Azure
+  mobile PWA**             Static Web Apps URL
+
+  **Client portal**        hire.whakaatamaori.co.nz → same Azure Static
+                           Web Apps URL (separate route)
+  ------------------------ ----------------------------------------------
+
+> *Both subdomains point to the same Azure deployment. The platform
+> handles routing internally. Staff access staff.whakaatamaori.co.nz
+> from desktop or mobile : the responsive design and PWA manifest handle
+> the experience difference. Requires one CNAME record per subdomain
+> added by your DNS/web host administrator.*
+
+**8. Adobe Sign Integration**
+
+**8a. Enterprise App (SSO for Staff)**
+
+38. Entra ID → Enterprise Applications → New Application → Adobe Sign
+
+39. Configure SAML SSO using Adobe's SAML metadata
+
+40. Assign to relevant staff users or groups
+
+**8b. API Integration for Module 10**
+
+41. Adobe Sign admin console → Account → Adobe Sign API → API
+    Applications
+
+42. New application: Hangarau Platform
+
+43. Note and share: Client ID (API key) and Client Secret
+
+> *The platform sends hire agreements programmatically via the Adobe
+> Sign API. Signed PDFs webhook back and land in the File Vault
+> automatically. Staff are notified. No manual document handling.*
+
+**9. Connecteam SSO**
+
+Adding Connecteam as an Entra ID Enterprise App enables SSO from the
+staff portal. On mobile, the Connecteam tile in the PWA dashboard can
+open the Connecteam mobile web or app directly.
+
+44. Entra ID → Enterprise Applications → New Application → search
+    Connecteam
+
+45. Configure SAML SSO from Connecteam's admin settings
+
+46. Assign to all staff users
+
+> *Confirm Connecteam SAML SSO is included in your current plan before
+> configuring. If not available, the portal tile can still link directly
+> to the Connecteam login URL.*
+
+**10. Brand & Design Notes**
+
+Recorded here for development reference. No IT action required.
+
+  ------------------------ ----------------------------------------------
+  **Primary typeface**     Work Sans : Google Fonts (applied via CSS
+                           import, no licence required)
+
+  **Display typeface**     Lovelo Line Light : licensed; Martin to supply
+                           files from brand guidelines
+
+  **Brand guidelines**     Martin to upload to File Vault once available
+
+  **Logo assets**          Martin's OneDrive. Also recovered from public
+                           CDN (see Section 11)
+
+  **WM teal**              Approx. #1F6B75 : exact hex to be confirmed
+                           from brand guidelines
+
+  **Mobile icon**          PWA app icon (192x192 and 512x512 PNG) to be
+                           prepared from WM logo files
+  ------------------------ ----------------------------------------------
+
+**11. Website Assets Recovered from Public CDN**
+
+The following files were identified on the Whakaata Māori public website
+CDN and are available for immediate use in platform development. For
+production use, source originals from Martin's OneDrive.
+
+  ---------------- --------------------------------- -------------------------
+  **File**         **CDN Filename**                  **Notes**
+
+  WM Logo (white   62ab559c\...\_logo_white-01.svg   For dark backgrounds,
+  SVG)                                               navigation bar
+
+  WM Logo (colour  6296a545\...\_Maori-TV-logo.png   Colour version
+  PNG)                                               
+
+  WM Logo (white   62b3cf63\...\_Whakaata Maori Logo Full name white version
+  full PNG)        White.png                         
+
+  Hangarau BG A    65586ee4\...\_home-a.jpg          Studio background image A
+
+  Hangarau BG B    65586ee4\...\_home-b.jpg          Studio background image B
+  ---------------- --------------------------------- -------------------------
+
+> *CDN base:
+> https://cdn.prod.website-files.com/62969a8dede69cd076e8781e/ : append
+> the filename above. For the mobile PWA, Martin should supply
+> high-resolution square logo crops (192×192px and 512×512px PNG) for
+> the home screen icon manifest.*
+
+**12. Information to Return to Martin**
+
+  ------------------------ ----------------------------------------------
+  **Application (client)   Entra ID App Registration
+  ID**                     
+
+  **Directory (tenant)     Entra ID App Registration
+  ID**                     
+
+  **Client Secret Value**  Certificates & Secrets : copy on creation
+
+  **B2C Tenant name**      e.g. hawaikirangi.onmicrosoft.com
+
+  **B2C App client ID**    B2C App Registration
+
+  **B2C User flow names**  Sign-in and password reset flow names
+
+  **SharePoint Site URL**  Hangarau Platform team site
+
+  **Azure Static Web Apps  Generated URL before custom domain
+  URL**                    
+
+  **Adobe Sign API Client  Adobe Sign admin : API Applications
+  ID + Secret**            
+
+  **Confirmation**         Custom domain DNS added (both subdomains)
+  ------------------------ ----------------------------------------------
+
+**13. Estimated IT Time Required**
+
+  ------------------------ ----------------------------------------------
+  **Entra ID App           \~30 minutes
+  Registration +           
+  Permissions + Redirect   
+  URIs**                   
+
+  **Azure AD B2C Tenant +  \~35--45 minutes
+  App + User Flows**       
+
+  **SharePoint Team Site** \~10 minutes
+
+  **Adobe Sign Enterprise  \~30 minutes
+  App + API credentials**  
+
+  **Azure Static Web Apps  \~20 minutes
+  resource**               
+
+  **DNS subdomain records  \~15 minutes (may need web host)
+  ×2 (CNAME)**             
+
+  **Connecteam SSO         \~20 minutes
+  (optional)**             
+
+  **Total estimated**      Approx. 2.5--3.0 hours across all items
+  ------------------------ ----------------------------------------------
+
+**14. Questions & Contact**
+
+  ------------------------ ----------------------------------------------
+  **Name**                 Martin Hale
+
+  **Role**                 Head of Facilities & Operations
+
+  **Project**              Hangarau Platform \| Version 3 Build
+  ------------------------ ----------------------------------------------
